@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     # "live" allows real connectors that are configured, verified and approved.
     external_actions: Literal["disabled", "sandbox", "live"] = "sandbox"
     sandbox_url: str = "http://127.0.0.1:4102"
+    # model provider calls: "disabled" = local providers only, "sandbox" = local providers and the sandbox's
+    # simulated providers (no paid call can happen), "live" = every permitted provider. Empty = follow
+    # external_actions.
+    model_calls: Literal["", "disabled", "sandbox", "live"] = ""
     local_only: bool = False  # deployment-wide hard switch; tenants can also opt in individually
     # hosts (comma separated) that count as "local" in addition to loopback/private ranges
     local_hosts: str = ""
@@ -72,6 +76,10 @@ class Settings(BaseSettings):
     @classmethod
     def _abs(cls, v: Path) -> Path:
         return v.expanduser().resolve()
+
+    @property
+    def model_mode(self) -> str:
+        return self.model_calls or self.external_actions
 
     @property
     def is_prod(self) -> bool:

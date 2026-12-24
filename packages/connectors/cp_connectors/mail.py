@@ -17,6 +17,8 @@ import base64
 import email
 import email.policy
 import imaplib
+import socket
+import ssl
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from email.message import EmailMessage as MimeMessage
@@ -207,8 +209,12 @@ class SmtpImapProvider:
     evidence_label = "live"
     supports_lookup = False
 
-    def __init__(self, config: SmtpImapConfig, secret: TokenSupplier, *, timeout_s: float = 30.0):
+    def __init__(self, config: SmtpImapConfig, secret: TokenSupplier, *, timeout_s: float = 30.0,
+                 pinned: dict[str, str] | None = None):
         self.cfg, self._secret, self.timeout_s = config, secret, timeout_s
+        # host name -> address validated by the caller just before this use; the connection goes to that
+        # address and the host name is used only for TLS (SNI and certificate check)
+        self.pinned = pinned or {}
 
     async def send(self, msg: OutMessage, idempotency_key: str) -> SendResult:
         import aiosmtplib
@@ -216,8 +222,16 @@ class SmtpImapProvider:
         mime = build_mime(msg)
         mime["X-CareerPilot-Idempotency"] = idempotency_key
         secret = await self._secret()
-        smtp = aiosmtplib.SMTP(hostname=self.cfg.smtp_host, port=self.cfg.smtp_port, timeout=self.timeout_s,
-                               use_tls=self.cfg.smtp_tls == "tls", start_tls=self.cfg.smtp_tls == "starttls")
+        sock = None
+        ip = self.pinned.get(self.cfg.smtp_host)
+        if ip:
+            try:
+                sock = await asyncio.to_thread(socket.create_connection, (ip, self.cfg.smtp_port), self.timeout_s)
+            except (OSError, TimeoutError) as e:
+                return SendResult(outcome="rejected", detail=f"could not connect: {type(e).__name__}")
+        smtp = aiosmtplib.SMTP(hostname=self.cfg.smtp_host, port=None if sock else self.cfg.smtp_port,
+                               timeout=self.timeout_s, use_tls=self.cfg.smtp_tls == "tls",
+                               start_tls=self.cfg.smtp_tls == "starttls", sock=sock)
         try:
             await smtp.connect()
         except (aiosmtplib.SMTPConnectError, OSError, TimeoutError) as e:
@@ -260,7 +274,8 @@ class SmtpImapProvider:
         return await asyncio.to_thread(self._fetch_sync, secret, dict(cursor))
 
     def _fetch_sync(self, secret: str, cursor: dict[str, Any]) -> tuple[list[InMessage], dict[str, Any]]:
-        box = imaplib.IMAP4_SSL(self.cfg.imap_host or "", self.cfg.imap_port, timeout=self.timeout_s)
+        box = _PinnedImap(self.cfg.imap_host or "", self.cfg.imap_port, timeout=self.timeout_s,
+                          address=self.pinned.get(self.cfg.imap_host or ""))
         try:
             if self.cfg.auth == "xoauth2":
                 box.authenticate("XOAUTH2", lambda _: f"user={self.cfg.username}\x01auth=Bearer {secret}\x01\x01".encode())
@@ -287,6 +302,18 @@ class SmtpImapProvider:
                 box.logout()
             except (imaplib.IMAP4.error, OSError):
                 pass
+
+
+class _PinnedImap(imaplib.IMAP4_SSL):
+    """IMAP over TLS with certificate verification, connecting to an address the caller validated."""
+
+    def __init__(self, host: str, port: int, *, timeout: float, address: str | None):
+        self._address = address
+        super().__init__(host, port, ssl_context=ssl.create_default_context(), timeout=timeout)
+
+    def _create_socket(self, timeout: float | None) -> socket.socket:
+        raw = socket.create_connection((self._address or self.host, self.port), timeout)
+        return self.ssl_context.wrap_socket(raw, server_hostname=self.host)
 
 
 async def _quit(smtp: Any) -> None:

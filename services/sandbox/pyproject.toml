@@ -7,7 +7,11 @@ dependencies = [
     "uvicorn[standard]>=0.32,<1",
     "pydantic>=2.9,<3",
     "aiosmtpd>=1.4.6,<2",
+    "cp-gateway",
 ]
+
+[tool.uv.sources]
+cp-gateway = { workspace = true }
 
 [build-system]
 requires = ["hatchling>=1.25"]

@@ -6,7 +6,7 @@ import uuid
 from typing import Any
 
 from fastapi import APIRouter, Depends, Request, Response
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -173,19 +173,77 @@ async def sso_providers() -> list[dict[str, Any]]:
             for p, meta in identity.OIDC.items()]
 
 
+SSO_COOKIE = "cp_sso"
+
+
+class SsoCompleteIn(BaseModel):
+    pending: str = Field(min_length=20, max_length=200)
+    code: str = Field(min_length=6, max_length=20)
+
+
+class SsoUnlinkIn(BaseModel):
+    password: str
+
+
+def _sso_started(started: dict[str, str]) -> JSONResponse:
+    s = get_settings()
+    resp = JSONResponse({"authorization_url": started["authorization_url"]})
+    resp.set_cookie(SSO_COOKIE, started["binding"], max_age=identity.SSO_TTL_S, httponly=True, secure=s.cookie_secure,
+                    samesite="lax", path="/api/auth/sso")
+    return resp
+
+
 @router.get("/sso/{provider}/start")
-async def sso_start(provider: str, request: Request) -> dict[str, str]:
+async def sso_start(provider: str, request: Request) -> JSONResponse:
     await rate_limit(f"sso:{client_ip(request)}", 30, 300)
-    return await identity.sso_start(provider)
+    return _sso_started(await identity.sso_start(provider))
+
+
+@router.post("/sso/{provider}/link")
+async def sso_link(provider: str, ctx: Ctx = Depends(get_ctx)) -> JSONResponse:
+    """Start linking an identity to the signed-in account. Linking is never done from an e-mail claim."""
+    await rate_limit(f"ssolink:{ctx.user_id}", 10, 300)
+    return _sso_started(await identity.sso_start(provider, link_user_id=ctx.user_id))
+
+
+@router.post("/sso/unlink")
+async def sso_unlink(body: SsoUnlinkIn, ctx: Ctx = Depends(get_ctx)) -> dict[str, bool]:
+    await identity.sso_unlink(ctx, body.password)
+    return {"ok": True}
 
 
 @router.get("/sso/{provider}/callback")
 async def sso_callback(provider: str, request: Request, code: str = "", state: str = "",
                        db: AsyncSession = Depends(get_db)) -> Response:
+    await rate_limit(f"ssocb:{client_ip(request)}", 30, 300)
     if not code or not state:
         raise Unauthorized("sign-in was cancelled or failed")
-    _sess, raw, _user_row = await identity.sso_callback(db, provider, code, state, ip=client_ip(request),
-                                                        user_agent=request.headers.get("user-agent"))
-    resp = RedirectResponse(get_settings().web_origin + "/", status_code=303)
-    _set_cookie(resp, raw)
+    current = None
+    raw_cookie = request.cookies.get(COOKIE)
+    if raw_cookie:
+        found = await identity.resolve_session(db, raw_cookie)
+        current = found[1].id if found else None
+    out = await identity.sso_callback(db, provider, code, state, binding=request.cookies.get(SSO_COOKIE),
+                                      current_user_id=current, ip=client_ip(request),
+                                      user_agent=request.headers.get("user-agent"))
+    origin = get_settings().web_origin
+    if out.get("linked"):
+        resp = RedirectResponse(origin + "/settings?sso=linked", status_code=303)
+    elif out.get("pending"):
+        # the pending token travels in the fragment so it never reaches server logs or referrers
+        resp = RedirectResponse(origin + "/login#sso_pending=" + out["pending"], status_code=303)
+    else:
+        resp = RedirectResponse(origin + "/", status_code=303)
+        _set_cookie(resp, out["raw"])
+    resp.delete_cookie(SSO_COOKIE, path="/api/auth/sso")
     return resp
+
+
+@router.post("/sso/complete")
+async def sso_complete(body: SsoCompleteIn, request: Request, response: Response,
+                       db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
+    await rate_limit(f"ssomfa:{client_ip(request)}", 20, 300)
+    out = await identity.sso_complete(db, body.pending, body.code, ip=client_ip(request),
+                                      user_agent=request.headers.get("user-agent"))
+    _set_cookie(response, out["raw"])
+    return {"ok": True, "csrf_token": out["session"].csrf_token}

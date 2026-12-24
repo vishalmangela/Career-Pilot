@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import uuid
 from typing import Any
 
 from cp_connectors.importers import RawJob, parse_alert_email, parse_csv, parse_xlsx, source_for_url
+from cp_docs.parse import RejectedUpload, check_archive
 from fastapi import APIRouter, Depends, File, Query, UploadFile
 from pydantic import BaseModel, Field
 
@@ -64,9 +66,13 @@ async def import_file(file: UploadFile = File(...), ctx: Ctx = Depends(get_ctx))
         raise Unprocessable("import files are limited to 5 MB")
     name = (file.filename or "").lower()
     if name.endswith(".xlsx") and data[:2] == b"PK":
-        items, errors = parse_xlsx(data)
+        try:
+            check_archive(data)  # entry count, expanded size and ratio (decompression-bomb guard)
+        except RejectedUpload as e:
+            raise Unprocessable(f"this workbook was refused: {e}") from e
+        items, errors = await asyncio.to_thread(parse_xlsx, data)
     elif name.endswith(".csv"):
-        items, errors = parse_csv(data)
+        items, errors = await asyncio.to_thread(parse_csv, data)
     else:
         raise Unprocessable("only .csv and .xlsx files are accepted")
     if not items:

@@ -44,6 +44,7 @@ class EgressPolicy:
     allow_private: bool = False  # caller declares the destination as a local/private service
     allow_hosts: set[str] = field(default_factory=set)  # operator allow-list (SSRF exemptions)
     local_hosts: set[str] = field(default_factory=set)  # extra hosts that count as local
+    require_local: bool = False  # the destination was declared local: a public address is refused
     purpose: str = ""
     resolver: Callable[[str], list[str]] | None = None  # injectable for tests
 
@@ -119,6 +120,9 @@ def check_url(url: str | httpx.URL, policy: EgressPolicy) -> str:
     if policy.local_only:
         _record(host, policy, "local_only")
         raise EgressBlocked("local-only mode is on: public destinations are blocked", host, policy.purpose)
+    if policy.require_local:
+        _record(host, policy, "declared_local_is_public")
+        raise EgressBlocked("this destination is declared local but resolves to a public address", host, policy.purpose)
     return "public"
 
 

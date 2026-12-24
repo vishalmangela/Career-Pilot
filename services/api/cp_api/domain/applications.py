@@ -796,7 +796,7 @@ async def reconcile_attempt(ctx: Ctx, attempt_id: uuid.UUID) -> dict[str, Any]:
         raise PolicyBlocked("the connector for this attempt is no longer available", code="no_connector")
     await guard.ensure_external_allowed(ctx, "application", evidence_label=connector.evidence_label)
     attempt.reconcile_count += 1
-    key, app_id, n = attempt.idempotency_key, app.id, attempt.reconcile_count
+    key, app_id, n, approved_hash = attempt.idempotency_key, app.id, attempt.reconcile_count, attempt.request_hash
     if app.status == AppStatus.SUBMITTING:
         # interrupted before an outcome was recorded
         await transition(ctx, app, AppStatus.UNCERTAIN, reason="recovered an interrupted dispatch")
@@ -820,7 +820,16 @@ async def reconcile_attempt(ctx: Ctx, attempt_id: uuid.UUID) -> dict[str, Any]:
                 "dispatched": False, "detail": "destination lookup unavailable; nothing was re-sent"}
     # definitively not received: safe to send again, with the same key so the destination can dedupe
     st_app = await owned(ctx, m.Application, app_id, lock=True, what="application")
-    binding, st, _ = await current_binding(ctx, st_app)
+    binding, st, problems = await current_binding(ctx, st_app)
+    if problems or binding.digest() != approved_hash:
+        # the package no longer matches what was approved for this attempt: never send different content
+        # under an old approval. The attempt is closed and the application goes back for review.
+        await audit(ctx, "submission.redispatch_blocked", "application", app_id,
+                    {"attempt": str(attempt_id), "reason": "package_changed" if not problems else "package_not_ready"})
+        return await _record_outcome(
+            ctx, app_id, attempt_id, "rejected", external_ref=None, received_at=None, raw={},
+            detail="the package changed after it was approved; nothing was sent again and a new approval is required",
+            evidence_label=connector.evidence_label)
     files = await _files_for(ctx, st)
     job: m.Job = st["job"]
     qrev = None

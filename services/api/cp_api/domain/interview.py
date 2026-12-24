@@ -232,11 +232,13 @@ async def workspace_view(ctx: Ctx, application_id: uuid.UUID, *, presentation: b
                       "label": "Submitted documents (pinned)" if ws.documents_state == "submitted" else "Draft documents - not yet submitted",
                       "jd_revision_id": str(ws.jd_revision_id) if ws.jd_revision_id else None,
                       "resume_revision_id": str(ws.resume_revision_id) if ws.resume_revision_id else None},
-        "interviews": [interview_view(i) for i in interviews],
     }
     if presentation:
-        # the presentation view carries nothing private: no notes, no gaps, no research, no evidence internals
-        return {**base, "view": "presentation", "screen_share_warning": SCREEN_SHARE_WARNING}
+        # built from an explicit allow-list: no notes, gaps, research, evidence internals, meeting links or
+        # interviewer details
+        return {**base, "interviews": [interview_public_view(i) for i in interviews], "view": "presentation",
+                "screen_share_warning": SCREEN_SHARE_WARNING}
+    base["interviews"] = [interview_view(i) for i in interviews]
     threads = (await ctx.db.execute(scoped(ctx, m.EmailThread).where(m.EmailThread.application_id == app.id)
                                     .order_by(m.EmailThread.last_message_at.desc().nulls_last()).limit(20))).scalars().all()
     cases = await _cases(ctx)
@@ -476,6 +478,13 @@ def interview_view(i: m.Interview) -> dict[str, Any]:
     return {"id": str(i.id), "application_id": str(i.application_id), "round_name": i.round_name, "round_type": i.round_type,
             "scheduled_at": i.scheduled_at.isoformat() if i.scheduled_at else None, "duration_min": i.duration_min, "platform": i.platform,
             "meeting_url": i.meeting_url, "interviewers": i.interviewers, "status": i.status, "notes": i.notes}
+
+
+def interview_public_view(i: m.Interview) -> dict[str, Any]:
+    """What may appear on a shared screen: no notes, no meeting link, no interviewer details."""
+    return {"id": str(i.id), "round_name": i.round_name, "round_type": i.round_type,
+            "scheduled_at": i.scheduled_at.isoformat() if i.scheduled_at else None, "duration_min": i.duration_min,
+            "status": i.status}
 
 
 async def create_interview(ctx: Ctx, application_id: uuid.UUID, body: InterviewIn, *, source_message_id: uuid.UUID | None = None) -> m.Interview:

@@ -9,7 +9,14 @@ hard rejections and an unavailable lookup, which is what the reconciliation logi
   Mail     POST /mail/send                   (HTTP submission used by the sandbox mail provider)
            GET  /mail/outbox, /mail/inbox?address=…&after=…
            POST /mail/inject                 (simulate an inbound reply)
+  Models   ANY  /llm/{slot}/{kind}/...       simulated model provider in the wire format of ``kind``
+                                             (openai, anthropic, gemini, bedrock, cohere, ollama, ...);
+                                             ``slot`` names one simulated provider instance
+  Speech   POST /stt/{slot}/transcribe       simulated speech-to-text: returns the transcript that the
+                                             fixture declares, with timings; it does no recognition
   Control  POST /_control/faults, /_control/reset   GET /_control/stats
+           POST /_control/llm                (behaviour and faults of one slot)
+           GET  /_control/llm/requests       (payloads the simulated providers received)
 """
 
 from __future__ import annotations
@@ -22,7 +29,9 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any, Literal
 
+from cp_gateway.contract import SimTimeout, WireSimulator
 from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
 
 FaultMode = Literal["timeout_after_accept", "timeout_before_accept", "error_500", "reject_422", "lookup_down",
@@ -88,6 +97,34 @@ JOBS: dict[str, dict[str, Any]] = {
 }
 
 
+class LlmControl(BaseModel):
+    slot: str = Field(pattern=r"^[a-z0-9-]{1,40}$")
+    behaviour: Literal["echo", "invent", "empty"] = "echo"
+    fault: Literal["outage", "timeout", "rate_limit", "auth", "bad_json", "mid_stream"] | None = None
+    fault_count: int | None = Field(default=None, ge=1, le=1000)  # None = until changed
+    delay_ms: int = Field(default=0, ge=0, le=30000)  # before the first byte
+    chunk_delay_ms: int = Field(default=0, ge=0, le=5000)  # between streamed chunks
+    timeout_hold_s: float = Field(default=5.0, ge=0, le=60)  # how long a "timeout" fault keeps the caller waiting
+
+
+class LlmSlot:
+    def __init__(self) -> None:
+        self.control = LlmControl(slot="default")
+        self.requests: list[dict[str, Any]] = []
+        self.remaining: int | None = None
+
+    def take_fault(self) -> str | None:
+        c = self.control
+        if not c.fault:
+            return None
+        if self.remaining is None:
+            return c.fault
+        if self.remaining <= 0:
+            return None
+        self.remaining -= 1
+        return c.fault
+
+
 class State:
     def __init__(self) -> None:
         self.reset()
@@ -101,6 +138,8 @@ class State:
         self.mail_keys: dict[str, dict[str, Any]] = {}
         self.mail_deliveries: dict[str, int] = {}
         self.seq = 0
+        self.llm: dict[str, LlmSlot] = {}
+        self.stt_requests: list[dict[str, Any]] = []
 
     def take_fault(self, *modes: str) -> Fault | None:
         for f in self.faults:
@@ -264,6 +303,95 @@ async def faults(body: Fault) -> dict[str, Any]:
     return {"queued": [f.model_dump() for f in S.faults]}
 
 
+# --------------------------------------------------------------------------- simulated model providers
+
+
+@app.api_route("/llm/{slot}/{kind}/{rest:path}", methods=["GET", "POST"])
+async def llm(slot: str, kind: str, rest: str, request: Request) -> Response:
+    st = S.llm.setdefault(slot, LlmSlot())
+    c = st.control
+    try:
+        sim = WireSimulator(kind, behaviour=c.behaviour, fault=st.take_fault(), fault_count=1)
+        getattr(sim, f"_{sim.family}")
+    except AttributeError as e:
+        raise HTTPException(404, f"no simulated wire format for '{kind}'") from e
+    body = await request.body()
+    if c.delay_ms:
+        await asyncio.sleep(c.delay_ms / 1000)
+    try:
+        resp = sim.handle(request.method, str(request.url), dict(request.headers), body)
+    except SimTimeout:
+        st.requests += [{**r, "kind": kind, "slot": slot, "outcome": "timeout", "at": _now()} for r in sim.requests]
+        await asyncio.sleep(c.timeout_hold_s)
+        return Response(status_code=504, content=b'{"error": {"message": "simulated timeout"}}', media_type="application/json")
+    for r in sim.requests:
+        r["headers"] = {k: ("[present]" if k in ("authorization", "api-key", "x-api-key", "x-goog-api-key") else v)
+                        for k, v in r["headers"].items()}
+        st.requests.append({**r, "kind": kind, "slot": slot, "outcome": resp.status, "at": _now()})
+    del st.requests[:-500]
+    if resp.chunks is None:
+        return Response(status_code=resp.status, content=resp.body, headers=resp.headers)
+
+    async def body_iter():  # type: ignore[no-untyped-def]
+        for chunk in resp.chunks or []:
+            if chunk == b"\x00<<cut>>":
+                raise RuntimeError("simulated connection loss")  # the server drops the connection mid-stream
+            yield chunk
+            if c.chunk_delay_ms:
+                await asyncio.sleep(c.chunk_delay_ms / 1000)
+
+    return StreamingResponse(body_iter(), status_code=resp.status, headers=resp.headers)
+
+
+class SttIn(BaseModel):
+    """A consented audio fixture. ``declared_transcript`` is the fixture's sidecar text: this endpoint
+    performs no speech recognition and exists to exercise the adapter, streaming and latency paths."""
+
+    audio_sha256: str
+    duration_ms: int = Field(ge=0, le=4 * 3600 * 1000)
+    language: str = "en-IN"
+    declared_transcript: str = Field(max_length=20000)
+    interim: bool = True
+
+
+@app.post("/stt/{slot}/transcribe")
+async def stt(slot: str, body: SttIn) -> dict[str, Any]:
+    st = S.llm.setdefault(f"stt-{slot}", LlmSlot())
+    fault = st.take_fault()
+    S.stt_requests.append({"slot": slot, "audio_sha256": body.audio_sha256, "duration_ms": body.duration_ms,
+                           "language": body.language, "chars": len(body.declared_transcript), "at": _now()})
+    del S.stt_requests[:-500]
+    if st.control.delay_ms:
+        await asyncio.sleep(st.control.delay_ms / 1000)
+    if fault == "timeout":
+        await asyncio.sleep(st.control.timeout_hold_s)
+        raise HTTPException(504, "simulated timeout")
+    if fault in ("outage", "mid_stream"):
+        raise HTTPException(503, "simulated outage")
+    if fault == "rate_limit":
+        raise HTTPException(429, "simulated rate limit", headers={"retry-after": "1"})
+    if fault == "auth":
+        raise HTTPException(401, "simulated credential failure")
+    words = body.declared_transcript.split()
+    per = (body.duration_ms / len(words)) if words else 0
+    segments = [{"text": w, "start_ms": int(i * per), "end_ms": int((i + 1) * per)} for i, w in enumerate(words)]
+    return {"text": body.declared_transcript, "language": body.language, "segments": segments,
+            "engine": "sandbox-declared-transcript", "recognised": False}
+
+
+@app.post("/_control/llm")
+async def llm_control(body: LlmControl) -> dict[str, Any]:
+    st = S.llm.setdefault(body.slot, LlmSlot())
+    st.control, st.remaining = body, body.fault_count
+    return {"slot": body.slot, "control": body.model_dump()}
+
+
+@app.get("/_control/llm/requests")
+async def llm_requests(slot: str | None = None) -> dict[str, Any]:
+    rows = [r for name, st in S.llm.items() if slot in (None, name) for r in st.requests]
+    return {"requests": rows, "stt": S.stt_requests if slot is None else [r for r in S.stt_requests if r["slot"] == slot]}
+
+
 @app.post("/_control/reset")
 async def reset() -> dict[str, bool]:
     S.reset()
@@ -274,6 +402,7 @@ async def reset() -> dict[str, bool]:
 async def stats() -> dict[str, Any]:
     return {"applications": len(S.applications), "deliveries": S.deliveries, "mail_sent": len(S.outbox),
             "mail_deliveries": S.mail_deliveries, "inbox": len(S.inbox), "faults": [f.model_dump() for f in S.faults],
+            "llm_requests": {name: len(st.requests) for name, st in S.llm.items()},
             "pid": os.getpid(), "time": time.time()}
 
 

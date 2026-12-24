@@ -105,6 +105,33 @@ async def _default_tenant(db: AsyncSession, user_id: uuid.UUID) -> m.Membership:
     return row
 
 
+async def _auth_failed(db: AsyncSession, user: m.User, *, ip: str | None, event: str) -> None:
+    """One failure path for the password, TOTP and SSO second-factor branches: counts, locks, audits."""
+    user.failed_logins += 1
+    if user.failed_logins >= MAX_FAILED:
+        user.locked_until = utcnow() + timedelta(minutes=LOCK_MINUTES)
+        user.failed_logins = 0
+    mem = (await db.execute(select(m.Membership).where(m.Membership.user_id == user.id))).scalars().first()
+    if mem:
+        await audit(Ctx(db=db, tenant_id=mem.tenant_id, user_id=user.id, ip=ip), event, "user", user.id, {})
+    await db.commit()
+
+
+async def _second_factor_ok(db: AsyncSession, user: m.User, code: str) -> bool:
+    """A TOTP code is accepted once per time step; a recovery code is consumed on use."""
+    secret = decrypt_str(user.mfa_secret_enc or "", purpose="mfa", context=str(user.id))
+    if verify_totp(secret, code):
+        from ..deps import redis_client
+
+        digits = (code or "").replace(" ", "")
+        try:
+            fresh = await redis_client().set(f"cp:totp:{user.id}:{digits}", "1", nx=True, ex=120)
+        except Exception:  # noqa: BLE001 - Redis down: fail closed for replay protection
+            return False
+        return bool(fresh)
+    return await _use_recovery(db, user, code)
+
+
 async def login(db: AsyncSession, *, email: str, password: str, totp: str | None = None, ip: str | None = None,
                 user_agent: str | None = None) -> tuple[m.Session, str, m.User]:
     email = email.strip().lower()
@@ -116,24 +143,14 @@ async def login(db: AsyncSession, *, email: str, password: str, totp: str | None
     ok = verify_password(password, user.password_hash if user else None)
     if not ok or user is None or user.status != "active":
         if user is not None:
-            user.failed_logins += 1
-            if user.failed_logins >= MAX_FAILED:
-                user.locked_until = now + timedelta(minutes=LOCK_MINUTES)
-                user.failed_logins = 0
-            mem = (await db.execute(select(m.Membership).where(m.Membership.user_id == user.id))).scalars().first()
-            if mem:
-                await audit(Ctx(db=db, tenant_id=mem.tenant_id, user_id=user.id, ip=ip), "auth.login_failed", "user",
-                            user.id, {})
-            await db.commit()
+            await _auth_failed(db, user, ip=ip, event="auth.login_failed")
         raise Unauthorized("invalid e-mail or password", code="invalid_credentials")
     mem = await _default_tenant(db, user.id)
     if user.mfa_enabled:
         if not totp:
             raise Unauthorized("a verification code is required", code="mfa_required")
-        secret = decrypt_str(user.mfa_secret_enc or "", purpose="mfa", context=str(user.id))
-        if not verify_totp(secret, totp) and not await _use_recovery(db, user, totp):
-            user.failed_logins += 1
-            await db.commit()
+        if not await _second_factor_ok(db, user, totp):
+            await _auth_failed(db, user, ip=ip, event="auth.mfa_failed")
             raise Unauthorized("invalid verification code", code="mfa_invalid")
     user.failed_logins = 0
     user.locked_until = None
@@ -362,8 +379,29 @@ async def _discovery(provider: str) -> dict[str, Any]:
         return r.json()
 
 
-async def sso_start(provider: str) -> dict[str, str]:
-    """Build the authorisation URL (authorisation-code flow with PKCE, state and nonce)."""
+SSO_TTL_S = 600
+
+
+def _sso_subject(provider: str, claims: dict[str, Any]) -> str:
+    """The immutable identity key. E-mail style claims are never used to find an account."""
+    sub = str(claims.get("sub") or "")
+    if not sub:
+        raise Unauthorized("the provider returned no subject")
+    if provider == "microsoft":
+        tid = str(claims.get("tid") or "")
+        if not tid:
+            raise Unauthorized("the provider returned no tenant")
+        return f"{tid}|{sub}"
+    return sub
+
+
+async def sso_start(provider: str, *, link_user_id: uuid.UUID | None = None) -> dict[str, str]:
+    """Build the authorisation URL (authorisation-code flow with PKCE, state and nonce).
+
+    The verifier and nonce stay on the server and are consumed once. The returned ``binding`` must be set
+    as an HttpOnly cookie by the caller; the callback is refused unless the same browser presents it."""
+    from ..deps import redis_client
+
     if provider not in OIDC or not sso_configured(provider):
         raise NotFound("this sign-in provider is not configured")
     s = get_settings()
@@ -371,33 +409,51 @@ async def sso_start(provider: str) -> dict[str, str]:
     verifier = secrets.token_urlsafe(48)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
     nonce = secrets.token_urlsafe(16)
-    state = _sign_state({"p": provider, "v": verifier, "n": nonce, "exp": int(time.time()) + 600})
+    binding = secrets.token_urlsafe(32)
+    sid = secrets.token_urlsafe(24)
+    await redis_client().set(f"cp:sso:{sid}", json.dumps({
+        "p": provider, "v": verifier, "n": nonce, "b": hashlib.sha256(binding.encode()).hexdigest(),
+        "link": str(link_user_id) if link_user_id else None,
+    }), ex=SSO_TTL_S)
+    state = _sign_state({"s": sid, "p": provider, "exp": int(time.time()) + SSO_TTL_S})
     params = httpx.QueryParams({
         "client_id": getattr(s, f"oidc_{provider}_client_id"), "response_type": "code", "scope": "openid email profile",
         "redirect_uri": f"{s.public_url}/api/auth/sso/{provider}/callback", "state": state, "nonce": nonce,
         "code_challenge": challenge, "code_challenge_method": "S256",
     })
-    return {"authorization_url": f"{disc['authorization_endpoint']}?{params}", "state": state}
+    return {"authorization_url": f"{disc['authorization_endpoint']}?{params}", "state": state, "binding": binding}
 
 
-async def sso_callback(db: AsyncSession, provider: str, code: str, state: str, *, ip: str | None = None,
-                       user_agent: str | None = None) -> tuple[m.Session, str, m.User]:
-    """Exchange the code, validate the ID token and sign the user in.
+async def sso_callback(db: AsyncSession, provider: str, code: str, state: str, *, binding: str | None,
+                       current_user_id: uuid.UUID | None = None, ip: str | None = None,
+                       user_agent: str | None = None) -> dict[str, Any]:
+    """Exchange the code, validate the ID token, then either link or sign in.
 
-    Only an existing account with a matching verified e-mail (or an already linked subject) is signed
-    in; SSO never creates privileges on its own."""
+    * Sign-in matches only an identity that was linked earlier from an authenticated session.
+      An account is never found, created or linked through an e-mail claim.
+    * Linking happens only when the flow was started by a signed-in user and the same user returns.
+    * An account with local MFA still has to pass it: the result is then ``{"pending": token}``."""
     import os
+
+    from ..deps import redis_client
 
     if provider not in OIDC or not sso_configured(provider):
         raise NotFound("this sign-in provider is not configured")
     s = get_settings()
     st = _read_state(state)
-    if st.get("p") != provider:
+    if st.get("p") != provider or not st.get("s"):
         raise Unauthorized("invalid SSO state")
+    raw_rec = await redis_client().getdel(f"cp:sso:{st['s']}")
+    if not raw_rec:
+        raise Unauthorized("SSO state expired or already used")
+    rec = json.loads(raw_rec)
+    if rec.get("p") != provider or not binding or not constant_eq(
+            hashlib.sha256(binding.encode()).hexdigest(), rec.get("b", "")):
+        raise Unauthorized("this sign-in was not started in this browser")
     disc = await _discovery(provider)
     secret_env = getattr(s, f"oidc_{provider}_client_secret_ref", "")
     data = {
-        "grant_type": "authorization_code", "code": code, "code_verifier": st["v"],
+        "grant_type": "authorization_code", "code": code, "code_verifier": rec["v"],
         "client_id": getattr(s, f"oidc_{provider}_client_id"),
         "redirect_uri": f"{s.public_url}/api/auth/sso/{provider}/callback",
     }
@@ -409,25 +465,84 @@ async def sso_callback(db: AsyncSession, provider: str, code: str, state: str, *
             raise Unauthorized("sign-in provider rejected the request")
         tokens = r.json()
         jwks = (await client.get(disc["jwks_uri"])).json()
-    claims = _verify_id_token(tokens.get("id_token", ""), jwks, audience=data["client_id"], nonce=st["n"],
+    claims = _verify_id_token(tokens.get("id_token", ""), jwks, audience=data["client_id"], nonce=rec["n"],
                               issuer=disc.get("issuer", ""))
-    email = (claims.get("email") or claims.get("preferred_username") or "").lower()
-    if provider == "google" and claims.get("email_verified") is not True:
-        raise Unauthorized("the provider did not confirm this e-mail address")
-    user = (await db.execute(select(m.User).where(m.User.sso_provider == provider,
-                                                  m.User.sso_subject == claims["sub"]))).scalar_one_or_none()
-    if user is None and email:
-        user = (await db.execute(select(m.User).where(m.User.email == email))).scalar_one_or_none()
-        if user is not None:
-            user.sso_provider, user.sso_subject = provider, claims["sub"]
+    subject = _sso_subject(provider, claims)
+    linked = (await db.execute(select(m.User).where(m.User.sso_provider == provider,
+                                                    m.User.sso_subject == subject))).scalar_one_or_none()
+
+    if rec.get("link"):
+        if current_user_id is None or str(current_user_id) != rec["link"]:
+            raise Unauthorized("sign in to CareerPilot again before linking an identity")
+        if linked is not None and linked.id != current_user_id:
+            raise Conflict("this identity is already linked to another account")
+        user = await db.get(m.User, current_user_id)
+        if user is None or user.status != "active":
+            raise Forbidden("this account cannot link an identity")
+        user.sso_provider, user.sso_subject = provider, subject
+        mem = await _default_tenant(db, user.id)
+        await audit(Ctx(db=db, tenant_id=mem.tenant_id, user_id=user.id, role=mem.role, ip=ip), "auth.sso_linked",
+                    "user", user.id, {"provider": provider})
+        return {"linked": True, "user": user}
+
+    user = linked
     if user is None or user.status != "active":
-        raise Forbidden("no CareerPilot account is linked to this identity")
+        raise Forbidden("no CareerPilot account is linked to this identity; sign in with your password and link it "
+                        "under Settings, Security")
+    if user.locked_until and user.locked_until > utcnow():
+        raise AppError("too many failed attempts; try again later", code="locked", status=429)
+    if user.mfa_enabled:
+        pending = secrets.token_urlsafe(32)
+        await redis_client().set(f"cp:ssopending:{token_hash(pending)}",
+                                 json.dumps({"u": str(user.id), "p": provider}), ex=300)
+        return {"pending": pending, "user": user}
+    return await _sso_session(db, user, provider, ip=ip, user_agent=user_agent)
+
+
+async def _sso_session(db: AsyncSession, user: m.User, provider: str, *, ip: str | None,
+                       user_agent: str | None) -> dict[str, Any]:
     mem = await _default_tenant(db, user.id)
     sess, raw = await _new_session(db, user, mem.tenant_id, kind="web", ip=ip, user_agent=user_agent)
+    user.failed_logins = 0
     user.last_login_at = utcnow()
     await audit(Ctx(db=db, tenant_id=mem.tenant_id, user_id=user.id, role=mem.role, ip=ip), "auth.sso_login",
-                "session", sess.id, {"provider": provider})
-    return sess, raw, user
+                "session", sess.id, {"provider": provider, "mfa": user.mfa_enabled})
+    return {"session": sess, "raw": raw, "user": user}
+
+
+async def sso_complete(db: AsyncSession, pending: str, code: str, *, ip: str | None = None,
+                       user_agent: str | None = None) -> dict[str, Any]:
+    """Second step of an SSO sign-in for an account with local MFA."""
+    from ..deps import redis_client
+
+    key = f"cp:ssopending:{token_hash(pending)}"
+    raw_rec = await redis_client().get(key)
+    if not raw_rec:
+        raise Unauthorized("this sign-in has expired; start again", code="sso_pending_expired")
+    rec = json.loads(raw_rec)
+    user = (await db.execute(select(m.User).where(m.User.id == uuid.UUID(rec["u"])).with_for_update())
+            ).scalar_one_or_none()
+    if user is None or user.status != "active":
+        await redis_client().delete(key)
+        raise Unauthorized("this sign-in has expired; start again", code="sso_pending_expired")
+    if user.locked_until and user.locked_until > utcnow():
+        raise AppError("too many failed attempts; try again later", code="locked", status=429)
+    if not await _second_factor_ok(db, user, code):
+        await _auth_failed(db, user, ip=ip, event="auth.mfa_failed")
+        raise Unauthorized("invalid verification code", code="mfa_invalid")
+    await redis_client().delete(key)
+    return await _sso_session(db, user, rec["p"], ip=ip, user_agent=user_agent)
+
+
+async def sso_unlink(ctx: Ctx, password: str) -> None:
+    user = await ctx.db.get(m.User, ctx.user_id)
+    if user is None:
+        raise NotFound("user not found")
+    if not user.password_hash or not verify_password(password, user.password_hash):
+        raise Unauthorized("the password is not correct", code="invalid_credentials")
+    provider = user.sso_provider
+    user.sso_provider, user.sso_subject = None, None
+    await audit(ctx, "auth.sso_unlinked", "user", user.id, {"provider": provider})
 
 
 def _verify_id_token(token: str, jwks: dict[str, Any], *, audience: str, nonce: str, issuer: str) -> dict[str, Any]:

@@ -90,7 +90,17 @@ async def configure_agent(ctx: Ctx, agent_key: str, changes: dict[str, Any]) -> 
         if k in changes and changes[k] is not None:
             setattr(cfg, k, changes[k])
     if "provider_id" in changes:
-        cfg.provider_id = uuid.UUID(changes["provider_id"]) if changes["provider_id"] else None
+        pid = None
+        if changes["provider_id"]:
+            try:
+                pid = uuid.UUID(str(changes["provider_id"]))
+            except ValueError as e:
+                raise Unprocessable("unknown provider") from e
+            known = (await ctx.db.execute(select(m.Provider.id).where(
+                m.Provider.id == pid, m.Provider.tenant_id == ctx.tenant_id))).scalar_one_or_none()
+            if known is None:
+                raise Unprocessable("unknown provider")
+        cfg.provider_id = pid
     await ctx.db.flush()
     await audit(ctx, "agent.configured", "agent", agent_key, {k: v for k, v in changes.items()})
     return _merge(cap, cfg)

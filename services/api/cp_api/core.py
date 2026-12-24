@@ -278,8 +278,10 @@ async def put_secret(ctx: Ctx, name: str, *, value: str | None = None, env: str 
         row.backend, row.locator = "vault", None
         row.ciphertext = encrypt_str(value, purpose="secret", context=str(ctx.tenant_id))
     elif env is not None:
-        if not re.fullmatch(r"[A-Z][A-Z0-9_]{2,80}", env):
-            raise Unprocessable("env must be an upper-case environment variable name")
+        # only variables the operator provisioned for this purpose: a reference must never be able to
+        # read the process's own secrets (master key, database URL, other tenants' credentials)
+        if not re.fullmatch(r"CP_SECRET_[A-Z0-9_]{1,70}", env):
+            raise Unprocessable("env must name a variable that starts with CP_SECRET_")
         row.backend, row.locator, row.ciphertext = "env", env, None
     else:
         row.backend, row.locator, row.ciphertext = "file", file, None
@@ -304,7 +306,8 @@ async def resolve_secret(db: AsyncSession, tenant_id: uuid.UUID, ref_id: uuid.UU
     if row is None:
         return None
     if row.backend == "env":
-        return os.environ.get(row.locator or "")
+        name = row.locator or ""
+        return os.environ.get(name) if name.startswith("CP_SECRET_") else None
     if row.backend == "file":
         allowed = [Path("/run/secrets").resolve(), (get_settings().data_dir / "secrets").resolve()]
         p = Path(row.locator or "").resolve()

@@ -104,3 +104,29 @@ def sse_events(raw: bytes | str) -> list[dict[str, Any]]:
             if line.startswith("data: "):
                 out.append(json.loads(line[6:]))
     return out
+
+
+async def add_provider(api: Any, sandbox: Any, slot: str, *, kind: str = "openai", privacy: str = "public_cloud",
+                       approve: bool = True, enabled: bool = True, credential: bool = True, **over: Any) -> dict[str, Any]:
+    """Configure a model provider that points at one of the sandbox's simulated providers."""
+    body: dict[str, Any] = {"name": slot, "kind": kind, "endpoint": sandbox.llm_url(slot, kind), "privacy": privacy,
+                            "model": "sim-chat-1", "embedding_model": "sim-embed-1", "enabled": enabled, "timeout_s": 5,
+                            "price_in_per_mtok": 1.0, "price_out_per_mtok": 2.0}
+    if kind == "rest":
+        from cp_gateway.contract import REST_MAPPING
+
+        body["extra"] = {"mapping": REST_MAPPING}
+    if credential and privacy != "local":
+        ref = await api.call("PUT", "/secrets", json={"name": f"{slot}-key", "value": SANDBOX_CREDENTIAL})
+        body["secret_ref_id"] = ref["id"]
+    else:
+        body["auth_type"] = "none"
+    body.update(over)
+    p = await api.post("/providers", body)
+    if approve and privacy != "local":
+        p = await api.post(f"/providers/{p['id']}/destination", {"approved": True})
+    return p
+
+
+# a made-up value that only the sandbox ever receives; it is not a credential for any real service
+SANDBOX_CREDENTIAL = "sandbox-only-credential-0000"

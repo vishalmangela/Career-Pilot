@@ -89,6 +89,20 @@ def sniff(data: bytes, filename: str = "") -> str:
     return kind
 
 
+def check_archive(data: bytes, *, max_uncompressed: int = 50 * 1024 * 1024) -> None:
+    """Refuse a zip container that is malformed or expands beyond the limits (used for XLSX imports)."""
+    try:
+        zf = zipfile.ZipFile(io.BytesIO(data))
+    except zipfile.BadZipFile as e:
+        raise RejectedUpload("file is not a valid archive", "bad_archive") from e
+    infos = zf.infolist()
+    if len(infos) > MAX_ZIP_ENTRIES:
+        raise RejectedUpload("archive has too many entries", "zip_bomb")
+    total = sum(i.file_size for i in infos)
+    if total > max_uncompressed or (len(data) and total / max(1, len(data)) > MAX_ZIP_RATIO):
+        raise RejectedUpload("archive expands beyond the allowed size", "zip_bomb")
+
+
 def _zip_kind(data: bytes) -> str:
     try:
         zf = zipfile.ZipFile(io.BytesIO(data))

@@ -245,6 +245,18 @@ class Sandbox:
         r.raise_for_status()
         return r.json()
 
+    def llm_url(self, slot: str, kind: str = "openai") -> str:
+        """Endpoint of one simulated model provider (``slot``) in the wire format of ``kind``."""
+        tail = {"openai": "/v1", "anthropic": "", "gemini": "/v1beta", "ollama": "", "cohere": "", "rest": "", "example": ""}
+        return f"{self.base}/llm/{slot}/{kind}{tail.get(kind, '/v1')}"
+
+    async def llm(self, slot: str, **control: Any) -> None:
+        (await self.http.post("/_control/llm", json={"slot": slot, **control})).raise_for_status()
+
+    async def llm_requests(self, slot: str | None = None) -> list[dict[str, Any]]:
+        r = await self.http.get("/_control/llm/requests", params={"slot": slot} if slot else None)
+        return r.json()["requests"]
+
     async def aclose(self) -> None:
         await self.http.aclose()
 
@@ -329,7 +341,7 @@ class Api:
 
     async def register(self, *, email: str | None = None, name: str = "Aarav Deshmukh", account: str | None = None) -> Api:
         self.email = email or f"user-{uuid.uuid4().hex[:12]}@example.com"
-        self.password = "Synthetic-" + secrets.token_urlsafe(12)  # generated per test, never a real credential
+        self.password = "Synthetic-" + secrets.token_urlsafe(12) + "-7q"  # generated per test, never a real credential
         d = await self.post("/auth/register", {"email": self.email, "password": self.password, "full_name": name,
                                                "account_name": account or f"Test {uuid.uuid4().hex[:6]}"}, expect=201)
         self.csrf, self.user, self.account = d["csrf_token"], d["user"], d["account"]

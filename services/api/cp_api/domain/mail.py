@@ -128,16 +128,36 @@ async def connect_sandbox(ctx: Ctx, address: str) -> m.MailAccount:
                                  config={"base_url": get_settings().sandbox_url}, last_error=None)
 
 
+SMTP_PORTS = {25, 465, 587, 2525}
+IMAP_PORTS = {143, 993}
+
+
+def mail_host_address(host: str, port: int, *, role: str, local_only: bool) -> str | None:
+    """Validate one mail host and return the address the connection must use.
+
+    Runs when an account is saved **and again before every connection**, so a name that is re-pointed
+    at a private address after it was saved is refused. The connection is then made to the returned
+    address while the host name is kept for TLS verification."""
+    allow = {h.lower() for h in get_settings().host_list(get_settings().ssrf_allow_hosts)}
+    exempt = host.lower() in allow
+    kind, addrs = classify(host, EgressPolicy(purpose="smtp"))
+    if kind == "unresolvable" or (kind == "mixed" and not exempt):
+        raise Unprocessable(f"mail host '{host}' could not be resolved safely")
+    if kind == "local" and not exempt:
+        raise Unprocessable(f"mail host '{host}' is a private address; an administrator must allow-list it first")
+    if kind != "local" and local_only:
+        raise PolicyBlocked("local-only mode is on: external mail servers are blocked", code="local_only")
+    if not exempt and port not in (SMTP_PORTS if role == "smtp" else IMAP_PORTS):
+        raise Unprocessable(f"port {port} is not a standard {role.upper()} port")
+    return addrs[0] if addrs else None
+
+
 async def connect_smtp(ctx: Ctx, body: SmtpIn) -> m.MailAccount:
     ctx.require(Role.MEMBER)
-    for host in filter(None, [body.smtp_host, body.imap_host]):
-        kind, _ = classify(host, EgressPolicy(purpose="smtp"))
-        if kind in ("unresolvable", "mixed"):
-            raise Unprocessable(f"mail host '{host}' could not be resolved safely")
-        if kind == "public" and await is_local_only(ctx.db, ctx.tenant_id):
-            raise PolicyBlocked("local-only mode is on: an external mail server cannot be connected", code="local_only")
-        if kind == "local" and host.lower() not in get_settings().host_list(get_settings().ssrf_allow_hosts):
-            raise Unprocessable(f"mail host '{host}' is a private address; an administrator must allow-list it first")
+    local_only = await is_local_only(ctx.db, ctx.tenant_id)
+    mail_host_address(body.smtp_host, body.smtp_port, role="smtp", local_only=local_only)
+    if body.imap_host:
+        mail_host_address(body.imap_host, body.imap_port, role="imap", local_only=local_only)
     ref = await _store_secret(ctx, f"mail:{ctx.user_id}:{_norm(body.address)}", body.password.get_secret_value())
     cfg = body.model_dump(exclude={"password", "address"})
     return await _upsert_account(ctx, "smtp_imap", body.address, status="connected", can_send=True, verification="untested",
@@ -188,13 +208,18 @@ async def provider_for(ctx: Ctx, acct: m.MailAccount) -> mailc.MailProvider:
     local_only = await is_local_only(ctx.db, ctx.tenant_id)
     if acct.provider == "smtp_imap":
         cfg = mailc.SmtpImapConfig(**acct.config)
-        if local_only and classify(cfg.smtp_host, EgressPolicy())[0] != "local":
-            raise PolicyBlocked("local-only mode is on: external mail servers are blocked", code="local_only")
+        try:
+            pinned = {cfg.smtp_host: mail_host_address(cfg.smtp_host, cfg.smtp_port, role="smtp", local_only=local_only)}
+            if cfg.imap_host:
+                pinned[cfg.imap_host] = mail_host_address(cfg.imap_host, cfg.imap_port, role="imap",
+                                                          local_only=local_only)
+        except Unprocessable as e:
+            raise PolicyBlocked(e.message, code="mail_host_blocked") from e
 
         async def secret() -> str:
             return await resolve_secret(db, tenant_id, ref_id) or ""
 
-        return mailc.SmtpImapProvider(cfg, secret)
+        return mailc.SmtpImapProvider(cfg, secret, pinned={k: v for k, v in pinned.items() if v})
     if acct.provider in ("graph", "gmail"):
         client_id = s.oidc_microsoft_client_id if acct.provider == "graph" else s.oidc_google_client_id
         secret_name = s.oidc_microsoft_client_secret_ref if acct.provider == "graph" else s.oidc_google_client_secret_ref
@@ -1044,8 +1069,15 @@ async def _apply_inbound(ctx: Ctx, acct: m.MailAccount, thread: m.EmailThread, m
     effects: list[str] = []
     label = cls.label
     if label == EmailClass.BOUNCE:
-        failed = cls.failed_recipients or ([a for a in parent.to_addrs] if parent is not None else [])
-        if parent is not None and parent.status == "sent":
+        if parent is None:
+            # nothing we sent matches this report: anyone can forge one, so it changes no state
+            await notify(ctx, "bounce_unmatched", "A delivery report could not be matched",
+                         "It does not correspond to a message sent from here, so no address was suppressed.",
+                         severity="info", link=f"/inbox/threads/{thread.id}", dedupe_key=f"bounceunmatched:{msg.id}")
+            return ["bounce:unmatched"]
+        sent_to = {_norm(a) for a in [*(parent.to_addrs or []), *(parent.cc_addrs or [])]}
+        failed = [a for a in (cls.failed_recipients or sorted(sent_to)) if _norm(a) in sent_to]
+        if parent.status == "sent":
             parent.status, parent.error = "bounced", (cls.evidence[0] if cls.evidence else "bounced")[:1000]
             effects.append("message:bounced")
         if cls.permanent_bounce is True:
