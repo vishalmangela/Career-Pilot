@@ -1,0 +1,82 @@
+# CareerPilot AI — development stack. Backing services plus a `dev` runner container that hosts the API,
+# worker, sandbox and the test suite on the compose network (host port-forwarding is slow on Windows/ARM).
+# Host ports sit in the 41xx range so they never collide with other local projects.
+#   docker compose -p careerpilot-dev -f infrastructure/docker/compose.dev.yml up -d
+name: careerpilot-dev
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: careerpilot
+      POSTGRES_PASSWORD: ${CP_DEV_DB_PASSWORD:-careerpilot-dev-only}
+      POSTGRES_DB: careerpilot
+    ports:
+      - "127.0.0.1:4132:5432"
+    volumes:
+      - cp_dev_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U careerpilot -d careerpilot"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "127.0.0.1:4179:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  temporal:
+    image: temporalio/temporal:1.5.1
+    profiles: ["temporal"]
+    command: ["server", "start-dev", "--ip", "0.0.0.0", "--namespace", "careerpilot", "--db-filename", "/data/temporal.db"]
+    ports:
+      - "127.0.0.1:4133:7233"
+      - "127.0.0.1:4134:8233"
+    volumes:
+      - cp_dev_temporal:/data
+
+  dev:
+    profiles: ["dev"]
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.python
+      target: dev
+    image: careerpilot-dev-runner:local
+    init: false
+    working_dir: /workspace
+    environment:
+      CP_ENV: development
+      CP_DATABASE_URL: postgresql+asyncpg://careerpilot:${CP_DEV_DB_PASSWORD:-careerpilot-dev-only}@postgres:5432/careerpilot
+      CP_REDIS_URL: redis://redis:6379/0
+      CP_DATA_DIR: /data
+      PYTHONDONTWRITEBYTECODE: ""
+      CP_EXTERNAL_ACTIONS: sandbox
+      CP_SANDBOX_URL: http://127.0.0.1:4102
+      CP_TEMPORAL_ADDRESS: temporal:7233
+      CP_CONVERTER_URL: http://converter:4105
+      CP_PUBLIC_URL: http://localhost:4101
+      CP_WEB_ORIGIN: http://localhost:4100
+      CP_TEST_ADMIN_DSN: postgresql://careerpilot:${CP_DEV_DB_PASSWORD:-careerpilot-dev-only}@postgres:5432/postgres
+    volumes:
+      - ../..:/workspace
+      - cp_dev_data:/data
+    ports:
+      - "127.0.0.1:4101:4101"
+      - "127.0.0.1:4102:4102"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  cp_dev_data:
+  cp_dev_pg:
+  cp_dev_temporal:

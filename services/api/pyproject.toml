@@ -1,0 +1,51 @@
+[project]
+name = "cp-api"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "cp-contracts",
+    "cp-policies",
+    "cp-docs",
+    "cp-gateway",
+    "cp-agents",
+    "cp-connectors",
+    "fastapi>=0.115,<1",
+    "uvicorn[standard]>=0.32,<1",
+    "pydantic>=2.9,<3",
+    "pydantic-settings>=2.6,<3",
+    "sqlalchemy[asyncio]>=2.0.36,<2.2",
+    "asyncpg>=0.30,<1",
+    "alembic>=1.14,<2",
+    "pgvector>=0.3.6,<1",
+    "redis>=5.2,<8",
+    "httpx>=0.27,<1",
+    "argon2-cffi>=23.1,<26",
+    "cryptography>=43,<50",
+    "pyotp>=2.9,<3",
+    "python-multipart>=0.0.12,<1",
+    "email-validator>=2.2,<3",
+    "structlog>=24.4,<27",
+    "prometheus-client>=0.21,<1",
+    "opentelemetry-api>=1.28,<2",
+    "opentelemetry-sdk>=1.28,<2",
+    "opentelemetry-exporter-otlp-proto-http>=1.28,<2",
+    "temporalio>=1.9,<2",
+    "tzdata>=2024.2",
+    "numpy>=2.1,<3",
+    "psutil>=6,<8",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["cp_api"]
+
+[tool.uv.sources]
+cp-contracts = { workspace = true }
+cp-policies = { workspace = true }
+cp-docs = { workspace = true }
+cp-gateway = { workspace = true }
+cp-agents = { workspace = true }
+cp-connectors = { workspace = true }

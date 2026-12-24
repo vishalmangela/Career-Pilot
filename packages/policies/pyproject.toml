@@ -1,0 +1,19 @@
+[project]
+name = "cp-policies"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "cp-contracts",
+    "pydantic>=2.9,<3",
+    "tzdata>=2024.2",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["cp_policies"]
+
+[tool.uv.sources]
+cp-contracts = { workspace = true }

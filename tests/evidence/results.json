@@ -1,0 +1,165 @@
+{
+ "runs": [
+  {
+   "at": "2026-12-24T14:18:29+00:00",
+   "command": "pytest tests/acceptance/test_first_path.py -x -q -p no:cacheprovider",
+   "counts": {
+    "error": 1
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T141759Z-5bbf22",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T14:19:06+00:00",
+   "command": "pytest tests/acceptance/test_first_path.py -x -q -p no:cacheprovider",
+   "counts": {
+    "failed": 1
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T141846Z-fe486b",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T14:19:45+00:00",
+   "command": "pytest tests/explore_tmp.py -x -q -s -p no:cacheprovider",
+   "counts": {
+    "failed": 1
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T141921Z-f28026",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T14:20:19+00:00",
+   "command": "pytest tests/explore_tmp.py -x -q -s -p no:cacheprovider",
+   "counts": {
+    "error": 1
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T142014Z-36ae29",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T14:20:47+00:00",
+   "command": "pytest tests/explore_tmp.py -x -q -s -p no:cacheprovider",
+   "counts": {
+    "passed": 1
+   },
+   "exit_status": 0,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T142027Z-e44c6a",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T14:21:37+00:00",
+   "command": "pytest tests/acceptance/test_first_path.py -x -q -p no:cacheprovider",
+   "counts": {
+    "failed": 1
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T142113Z-8e04cb",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T14:22:18+00:00",
+   "command": "pytest tests/acceptance/test_first_path.py -x -q -p no:cacheprovider",
+   "counts": {
+    "failed": 1
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T142156Z-508c44",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T14:22:48+00:00",
+   "command": "pytest tests/acceptance/test_first_path.py -x -q -p no:cacheprovider",
+   "counts": {
+    "failed": 1
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T142226Z-ba2285",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T14:24:46+00:00",
+   "command": "pytest tests/acceptance/test_first_path.py -x -q -p no:cacheprovider",
+   "counts": {
+    "passed": 1
+   },
+   "exit_status": 0,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T142259Z-4ca13b",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T14:27:13+00:00",
+   "command": "pytest tests/acceptance/test_first_path.py -x -q -p no:cacheprovider --durations=3",
+   "counts": {
+    "passed": 1
+   },
+   "exit_status": 0,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T142649Z-b16e5c",
+   "venue": "host"
+  }
+ ],
+ "tests": {
+  "tests/acceptance/test_first_path.py::test_first_complete_path": {
+   "acceptance": null,
+   "at": "2026-12-24T14:27:13+00:00",
+   "duration_s": 7.268,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_first_path.py::test_first_complete_path",
+   "notes": {
+    "band": "highest",
+    "feedback_overall": 43.8,
+    "package_files": [
+     "AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CloudOperationsHead_20261224_v01.pdf",
+     "AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CoverletterCloudOperationsHead_20261224_v01.pdf"
+    ],
+    "resume_revision": 1,
+    "sandbox_ref": "SBX-APP-000001",
+    "score": 95.0
+   },
+   "outcome": "passed",
+   "run_id": "20261224T142649Z-b16e5c"
+  },
+  "tests/explore_tmp.py::test_explore": {
+   "acceptance": null,
+   "at": "2026-12-24T14:20:47+00:00",
+   "duration_s": 3.083,
+   "evidence": "local",
+   "nodeid": "tests/explore_tmp.py::test_explore",
+   "outcome": "passed",
+   "run_id": "20261224T142027Z-e44c6a"
+  }
+ }
+}

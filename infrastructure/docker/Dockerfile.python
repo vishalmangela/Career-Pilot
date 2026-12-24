@@ -1,0 +1,70 @@
+# syntax=docker/dockerfile:1.7
+# CareerPilot AI — one image for the API, the worker and the sandbox service.
+#   target "runtime": production image (non-root, no build tools, no dev dependencies)
+#   target "dev":     development / test runner; the repository is bind-mounted at /workspace
+ARG PYTHON_IMAGE=python:3.12-slim-bookworm
+
+FROM ${PYTHON_IMAGE} AS base
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONUTF8=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    UV_LINK_MODE=copy \
+    UV_PROJECT_ENVIRONMENT=/opt/venv \
+    UV_PYTHON_DOWNLOADS=never \
+    PATH=/opt/venv/bin:$PATH
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends tini tesseract-ocr tesseract-ocr-eng \
+ && rm -rf /var/lib/apt/lists/*
+
+FROM base AS deps
+RUN pip install --no-cache-dir "uv==0.13.6"
+WORKDIR /src
+COPY pyproject.toml uv.lock ./
+COPY packages/contracts/pyproject.toml packages/contracts/
+COPY packages/policies/pyproject.toml packages/policies/
+COPY packages/document_engine/pyproject.toml packages/document_engine/
+COPY packages/ai_gateway/pyproject.toml packages/ai_gateway/
+COPY packages/agents/pyproject.toml packages/agents/
+COPY packages/connectors/pyproject.toml packages/connectors/
+COPY services/api/pyproject.toml services/api/
+COPY services/worker/pyproject.toml services/worker/
+COPY services/sandbox/pyproject.toml services/sandbox/
+# third-party dependencies only: cached until a pyproject or the lockfile changes
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen --no-dev --no-install-workspace --compile-bytecode
+
+FROM deps AS dev
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-install-workspace --compile-bytecode
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client curl git \
+ && rm -rf /var/lib/apt/lists/*
+ENV PYTHONPATH=/workspace/packages/contracts:/workspace/packages/policies:/workspace/packages/document_engine:/workspace/packages/ai_gateway:/workspace/packages/agents:/workspace/packages/connectors:/workspace/services/api:/workspace/services/worker:/workspace/services/sandbox:/workspace \
+    PYTHONPYCACHEPREFIX=/tmp/pycache \
+    PYTHONDONTWRITEBYTECODE=
+WORKDIR /workspace
+ENTRYPOINT ["tini", "--"]
+CMD ["sleep", "infinity"]
+
+FROM base AS runtime
+RUN groupadd --gid 10001 careerpilot \
+ && useradd --uid 10001 --gid 10001 --home-dir /app --shell /usr/sbin/nologin careerpilot \
+ && mkdir -p /app /data && chown -R 10001:10001 /app /data
+COPY --from=deps /opt/venv /opt/venv
+WORKDIR /app
+COPY --chown=10001:10001 packages/contracts/cp_contracts ./cp_contracts
+COPY --chown=10001:10001 packages/policies/cp_policies ./cp_policies
+COPY --chown=10001:10001 packages/document_engine/cp_docs ./cp_docs
+COPY --chown=10001:10001 packages/ai_gateway/cp_gateway ./cp_gateway
+COPY --chown=10001:10001 packages/agents/cp_agents ./cp_agents
+COPY --chown=10001:10001 packages/connectors/cp_connectors ./cp_connectors
+COPY --chown=10001:10001 services/api/cp_api ./cp_api
+COPY --chown=10001:10001 services/worker/cp_worker ./cp_worker
+COPY --chown=10001:10001 services/sandbox/cp_sandbox ./cp_sandbox
+COPY --chown=10001:10001 database ./database
+COPY --chown=10001:10001 alembic.ini ./alembic.ini
+ENV PYTHONPATH=/app CP_DATA_DIR=/data CP_ENV=production
+USER 10001:10001
+VOLUME ["/data"]
+EXPOSE 4101
+ENTRYPOINT ["tini", "--"]
+CMD ["uvicorn", "cp_api.main:app", "--host", "0.0.0.0", "--port", "4101", "--timeout-graceful-shutdown", "25"]

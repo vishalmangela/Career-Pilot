@@ -1,0 +1,14 @@
+.git
+.venv
+.cache
+data
+backups
+**/node_modules
+**/.next
+**/__pycache__
+**/*.pyc
+apps/desktop/src-tauri/target
+tests/evidence
+.env
+.env.*
+!.env.example
