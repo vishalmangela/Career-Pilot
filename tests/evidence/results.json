@@ -367,268 +367,323 @@
    "python": "3.12.13",
    "run_id": "20261224T152051Z-2321b3",
    "venue": "host"
+  },
+  {
+   "at": "2026-12-24T15:21:14+00:00",
+   "command": "pytest tests/unit -q -p no:cacheprovider -x",
+   "counts": {
+    "error": 1
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T152110Z-d59e97",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T15:22:03+00:00",
+   "command": "pytest tests -q -p no:cacheprovider",
+   "counts": {
+    "passed": 46
+   },
+   "exit_status": 0,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T152125Z-f2a8bb",
+   "venue": "host"
   }
  ],
  "tests": {
   "tests/acceptance/test_first_path.py::test_first_complete_path": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.113,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 3.971,
    "evidence": "sandbox",
    "nodeid": "tests/acceptance/test_first_path.py::test_first_complete_path",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "notes": {
+    "band": "highest",
+    "feedback_overall": 43.8,
+    "package_files": [
+     "AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CloudOperationsHead_20261224_v01.pdf",
+     "AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CoverletterCloudOperationsHead_20261224_v01.pdf"
+    ],
+    "resume_revision": 1,
+    "sandbox_ref": "SBX-APP-000001",
+    "score": 95.0
+   },
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/acceptance/test_gateway.py::test_07_provider_capabilities_and_connection_checks": {
    "acceptance": 7,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 6.349,
    "evidence": "sandbox",
    "nodeid": "tests/acceptance/test_gateway.py::test_07_provider_capabilities_and_connection_checks",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "notes": {
+    "caveat": "simulated providers on the loopback interface; no vendor service was contacted",
+    "connection_checks": {
+     "p-claude": {
+      "evidence": "sandbox",
+      "latency_ms": 9,
+      "via": "model_discovery"
+     },
+     "p-cohere": {
+      "evidence": "sandbox",
+      "latency_ms": 4,
+      "via": "generate"
+     },
+     "p-gemini": {
+      "evidence": "sandbox",
+      "latency_ms": 3,
+      "via": "model_discovery"
+     },
+     "p-ollama": {
+      "evidence": "sandbox",
+      "latency_ms": 3,
+      "via": "model_discovery"
+     },
+     "p-openai": {
+      "evidence": "sandbox",
+      "latency_ms": 4,
+      "via": "model_discovery"
+     },
+     "p-rest": {
+      "evidence": "sandbox",
+      "latency_ms": 2,
+      "via": "model_discovery"
+     }
+    },
+    "kinds": 20
+   },
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/acceptance/test_gateway.py::test_08_failover_only_to_permitted_providers": {
    "acceptance": 8,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 3.643,
    "evidence": "sandbox",
    "nodeid": "tests/acceptance/test_gateway.py::test_08_failover_only_to_permitted_providers",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "notes": {
+    "routing": "quality order primary > backup; unapproved and disabled excluded",
+    "usage_rows": 22
+   },
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/acceptance/test_gateway.py::test_09_local_only_blocks_cloud_requests": {
    "acceptance": 9,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.348,
    "evidence": "sandbox",
    "nodeid": "tests/acceptance/test_gateway.py::test_09_local_only_blocks_cloud_requests",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "notes": {
+    "boundary": "router exclusion and egress refusal both asserted",
+    "cloud_requests_while_local_only": 0
+   },
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/acceptance/test_gateway.py::test_provider_settings_are_tenant_scoped_and_role_checked": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.277,
    "evidence": "sandbox",
    "nodeid": "tests/acceptance/test_gateway.py::test_provider_settings_are_tenant_scoped_and_role_checked",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[anthropic]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.001,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.156,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[anthropic]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[azure_openai]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.007,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[azure_openai]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[bedrock]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.009,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[bedrock]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[builtin]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.001,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[builtin]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[cohere]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.006,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[cohere]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[deepseek]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.006,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[deepseek]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[enterprise]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.007,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[enterprise]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[example]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.004,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[example]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[gemini]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.007,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[gemini]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[groq]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.006,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[groq]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[huggingface]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.006,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[huggingface]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[lmstudio]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.007,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[lmstudio]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[mistral]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.006,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[mistral]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[ollama]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.008,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[ollama]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[ollama_openai]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.007,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[ollama_openai]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[openai]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.007,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[openai]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[openai_compatible]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.001,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.006,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[openai_compatible]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[openrouter]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.006,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[openrouter]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[rest]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.004,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[rest]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[vertex]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.006,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[vertex]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[vllm]": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.007,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[vllm]",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/explore_tmp.py::test_explore": {
    "acceptance": null,
@@ -641,203 +696,183 @@
   },
   "tests/security/test_review_fixes.py::test_api_token_cannot_make_human_decisions": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.155,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_api_token_cannot_make_human_decisions",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/security/test_review_fixes.py::test_bedrock_control_endpoint_is_validated_and_sandbox_bound": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.032,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_bedrock_control_endpoint_is_validated_and_sandbox_bound",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/security/test_review_fixes.py::test_env_and_file_secret_references_are_bound_to_the_tenant": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.28,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_env_and_file_secret_references_are_bound_to_the_tenant",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/security/test_review_fixes.py::test_gateway_refuses_local_declaration_outside_the_list": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
+   "at": "2026-12-24T15:22:03+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_gateway_refuses_local_declaration_outside_the_list",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/security/test_review_fixes.py::test_local_provider_is_limited_to_listed_model_servers": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.062,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_local_provider_is_limited_to_listed_model_servers",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/security/test_review_fixes.py::test_mail_secret_cannot_become_a_provider_credential": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.001,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.266,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_mail_secret_cannot_become_a_provider_credential",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/security/test_review_fixes.py::test_pinned_client_reaches_a_real_local_server": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.034,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_pinned_client_reaches_a_real_local_server",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/security/test_review_fixes.py::test_request_is_pinned_to_the_validated_address": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.001,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_request_is_pinned_to_the_validated_address",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/security/test_review_fixes.py::test_retention_run_only_touches_the_callers_account": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.21,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_retention_run_only_touches_the_callers_account",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/security/test_review_fixes.py::test_totp_accepts_ascii_digits_only_and_reports_the_step": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.001,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_totp_accepts_ascii_digits_only_and_reports_the_step",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/security/test_review_fixes.py::test_totp_code_is_accepted_once": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.424,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_totp_code_is_accepted_once",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/unit/test_gateway_router.py::test_breaker_opens_and_recovers": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.002,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_breaker_opens_and_recovers",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/unit/test_gateway_router.py::test_budget_reservation_settles_or_is_released": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.001,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_budget_reservation_settles_or_is_released",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/unit/test_gateway_router.py::test_cancellation_releases_the_reservation": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.001,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_cancellation_releases_the_reservation",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/unit/test_gateway_router.py::test_local_rate_limit_and_stream_failover_rules": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.003,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_local_rate_limit_and_stream_failover_rules",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/unit/test_gateway_router.py::test_outbound_redaction_only_for_non_local_destinations": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.001,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_outbound_redaction_only_for_non_local_destinations",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/unit/test_gateway_router.py::test_prompt_values_cannot_escape_their_data_tag": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
+   "at": "2026-12-24T15:22:03+00:00",
    "duration_s": 0.0,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_prompt_values_cannot_escape_their_data_tag",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/unit/test_gateway_router.py::test_retry_then_success_and_no_retry_on_auth": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.002,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_retry_then_success_and_no_retry_on_auth",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/unit/test_gateway_router.py::test_route_ordering": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.001,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.0,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_route_ordering",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   },
   "tests/unit/test_gateway_router.py::test_timeout_and_deadline": {
    "acceptance": null,
-   "at": "2026-12-24T15:21:01+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-24T15:22:03+00:00",
+   "duration_s": 0.001,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_timeout_and_deadline",
-   "outcome": "error",
-   "reason": "run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Vishal Mangela\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:410: in setup\n    res = await gen_obj.__anext__()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\conftest.py:176: in _infrastructure\n    await _prepare_database()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def _prepare_database() -> None:\n        import asyncpg\n    \n        plain = TEST_DB_URL.replace(\"postgresql+asyncpg://\", \"postgresql://\")\n        name = re.search(r\"/([^/?]+)(\\?|$)\", plain.split(\"@\", 1)[1]).group(1)\n        admin = re.sub(r\"/[^/?]+(\\?.*)?$\", \"/postgres\", plain)\n        conn = await asyncpg.connect(admin, timeout=15)\n        try:\n            if not await conn.fetchval(\"SELECT 1 FROM pg_database WHERE datname = $1\", name):\n                await conn.execute(f'CREATE DATABASE \"{name}\"')\n        finally:\n            await conn.close()\n        env = {**os.environ, \"PYTHONPATH\": os.pathsep.join(sys.path)}\n>       r = await asyncio.to_thread(subprocess.run, [sys.executable, \"-m\", \"alembic\", \"upgrade\", \"head\"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)\n                  ^^^^^^^\nE       NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'\n\ntests\\conftest.py:159: NameError",
-   "run_id": "20261224T152051Z-2321b3"
+   "outcome": "passed",
+   "run_id": "20261224T152125Z-f2a8bb"
   }
  }
 }

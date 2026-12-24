@@ -11,6 +11,7 @@ with its outcome and evidence label, written by pytest itself from the real run.
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import contextlib
 import hashlib
