@@ -26,7 +26,7 @@ import anthropic
 import httpx
 import httpx2
 
-from ..egress import EgressBlocked, EgressPolicy, check_url
+from ..egress import EgressBlocked, EgressPolicy, check_destination, pin_request
 from ..sdk import Adapter
 from ..types import (
     Capabilities,
@@ -50,13 +50,17 @@ ROUTE_EFFORT = {"cost": "low", "latency": "low", "quality": "high", "privacy": "
 
 
 class Httpx2Guard(httpx2.AsyncBaseTransport):
-    """The egress policy as an httpx2 transport: every request is checked before a socket is opened."""
+    """The egress policy as an httpx2 transport: every request is checked before a socket is opened,
+    and the connection goes to the address that was checked (see ``egress.pin_request``)."""
 
-    def __init__(self, policy: EgressPolicy, inner: httpx2.AsyncBaseTransport | None = None):
-        self.policy, self.inner, self.requests_sent = policy, inner or httpx2.AsyncHTTPTransport(retries=0), 0
+    def __init__(self, policy: EgressPolicy, inner: httpx2.AsyncBaseTransport | None = None, *, pin: bool | None = None):
+        self.policy, self.pin = policy, (inner is None) if pin is None else pin
+        self.inner, self.requests_sent = inner or httpx2.AsyncHTTPTransport(retries=0), 0
 
     async def handle_async_request(self, request: httpx2.Request) -> httpx2.Response:
-        check_url(str(request.url), self.policy)
+        _, address = check_destination(str(request.url), self.policy)
+        if self.pin:
+            request = pin_request(request, address)
         self.requests_sent += 1
         return await self.inner.handle_async_request(request)
 

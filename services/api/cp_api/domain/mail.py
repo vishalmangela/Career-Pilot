@@ -217,7 +217,7 @@ async def provider_for(ctx: Ctx, acct: m.MailAccount) -> mailc.MailProvider:
             raise PolicyBlocked(e.message, code="mail_host_blocked") from e
 
         async def secret() -> str:
-            return await resolve_secret(db, tenant_id, ref_id) or ""
+            return await resolve_secret(db, tenant_id, ref_id, purpose="mail") or ""
 
         return mailc.SmtpImapProvider(cfg, secret, pinned={k: v for k, v in pinned.items() if v})
     if acct.provider in ("graph", "gmail"):
@@ -232,7 +232,7 @@ async def provider_for(ctx: Ctx, acct: m.MailAccount) -> mailc.MailProvider:
             cached = _access_tokens.get(acct_id)
             if cached and cached[1] > utcnow() + timedelta(seconds=60):
                 return cached[0]
-            refresh = await resolve_secret(db, tenant_id, ref_id)
+            refresh = await resolve_secret(db, tenant_id, ref_id, purpose="mail")
             if not refresh:
                 raise RuntimeError("mail account has no stored authorisation; reconnect it")
             import os
@@ -272,7 +272,7 @@ async def upsert_recruiter(ctx: Ctx, body: RecruiterIn) -> m.Recruiter:
     """Add or update a recruiting contact. ``authorized`` is the candidate's confirmation that this is a
     recruiting contact they may write to; only the candidate can set it."""
     email = _norm(str(body.email))
-    if body.authorized and ctx.actor_type != "user":
+    if body.authorized and not ctx.human:
         raise Forbidden("only the candidate can authorise a recruiting contact")
     employer = await jobs.ensure_employer(ctx, body.employer_name) if body.employer_name else None
     row = (await ctx.db.execute(scoped(ctx, m.Recruiter).where(m.Recruiter.email == email).with_for_update())).scalar_one_or_none()
@@ -285,7 +285,7 @@ async def upsert_recruiter(ctx: Ctx, body: RecruiterIn) -> m.Recruiter:
         dom = email.rsplit("@", 1)[-1]
         if dom not in inbox._FREE_MAIL and dom not in (employer.domains or []):
             employer.domains = [*(employer.domains or []), dom]
-    if ctx.actor_type == "user":
+    if ctx.human:
         row.authorized = body.authorized
     await ctx.db.flush()
     await audit(ctx, "recruiter.saved", "recruiter", row.id, {"authorized": row.authorized})
@@ -294,7 +294,7 @@ async def upsert_recruiter(ctx: Ctx, body: RecruiterIn) -> m.Recruiter:
 
 async def set_recruiter(ctx: Ctx, recruiter_id: uuid.UUID, *, authorized: bool | None = None,
                         opted_out: bool | None = None) -> m.Recruiter:
-    if ctx.actor_type != "user":
+    if not ctx.human:
         raise Forbidden("only the candidate can change a recruiting contact's permissions")
     row = await owned(ctx, m.Recruiter, recruiter_id, lock=True, what="recruiter")
     if authorized is not None:
@@ -393,7 +393,7 @@ async def list_suppressions(ctx: Ctx) -> list[m.Suppression]:
 
 async def remove_suppression(ctx: Ctx, suppression_id: uuid.UUID) -> None:
     """Only the candidate may lift a suppression, and never one caused by the recipient's own opt-out."""
-    if ctx.actor_type != "user":
+    if not ctx.human:
         raise Forbidden("only the candidate can remove a suppression")
     row = await owned(ctx, m.Suppression, suppression_id, lock=True, what="suppression")
     if row.reason == "opt_out":
@@ -889,7 +889,7 @@ async def reconcile_message(ctx: Ctx, message_id: uuid.UUID) -> dict[str, Any]:
 
 async def resolve_uncertain(ctx: Ctx, message_id: uuid.UUID, sent: bool) -> m.EmailMessage:
     """The candidate checked their mailbox and states what happened."""
-    if ctx.actor_type != "user":
+    if not ctx.human:
         raise Forbidden("only the candidate can resolve an uncertain delivery")
     msg = await owned(ctx, m.EmailMessage, message_id, lock=True, what="message")
     if msg.status != "uncertain":
@@ -1142,7 +1142,7 @@ async def _apply_inbound(ctx: Ctx, acct: m.MailAccount, thread: m.EmailThread, m
 async def resolve_thread(ctx: Ctx, thread_id: uuid.UUID, application_id: uuid.UUID | None) -> m.EmailThread:
     """The candidate assigns an ambiguous thread to an application (or to none). No status is changed
     automatically: the candidate moves the application themselves."""
-    if ctx.actor_type != "user":
+    if not ctx.human:
         raise Forbidden("only the candidate can resolve an ambiguous thread")
     thread = await owned(ctx, m.EmailThread, thread_id, lock=True, what="thread")
     if application_id is not None:

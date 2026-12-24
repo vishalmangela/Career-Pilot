@@ -7,7 +7,9 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
+import time
 from typing import Any
 
 import pyotp
@@ -124,11 +126,24 @@ def totp_uri(secret: str, email: str) -> str:
     return pyotp.TOTP(secret).provisioning_uri(name=email, issuer_name="CareerPilot AI")
 
 
-def verify_totp(secret: str, code: str) -> bool:
+def totp_step(secret: str, code: str, *, at: float | None = None) -> int | None:
+    """The 30-second time step a code belongs to, or ``None`` when it is not valid now.
+
+    Only six ASCII digits are a code: other Unicode digit forms would compare equal after
+    normalisation and so must not reach the comparison (or the replay marker) as a "different" string."""
     code = (code or "").replace(" ", "")
-    if not code.isdigit() or len(code) != 6:
-        return False
-    return pyotp.TOTP(secret).verify(code, valid_window=1)
+    if not re.fullmatch(r"[0-9]{6}", code):
+        return None
+    totp = pyotp.TOTP(secret)
+    now = time.time() if at is None else at
+    for offset in (0, -1, 1):
+        if hmac.compare_digest(totp.at(now, counter_offset=offset), code):
+            return int(now // totp.interval) + offset
+    return None
+
+
+def verify_totp(secret: str, code: str) -> bool:
+    return totp_step(secret, code) is not None
 
 
 def new_recovery_codes(n: int = 8) -> tuple[list[str], list[str]]:

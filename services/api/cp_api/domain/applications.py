@@ -326,7 +326,7 @@ class ReviewDecision(BaseModel):
 
 async def review_questionnaire(ctx: Ctx, app_id: uuid.UUID, decisions: list[ReviewDecision]) -> m.QuestionnaireRevision:
     """The candidate resolves review items. Writing a new revision invalidates any existing approval."""
-    if ctx.actor_type != "user":
+    if not ctx.human:
         raise Forbidden("only the candidate can answer review items")
     app = await owned(ctx, m.Application, app_id, lock=True, what="application")
     _editable(app)
@@ -549,7 +549,7 @@ async def request_approval(ctx: Ctx, app_id: uuid.UUID, *, ttl_hours: int = APPR
 
 async def decide_approval(ctx: Ctx, approval_id: uuid.UUID, decision: str, note: str = "") -> m.Approval:
     """Only a human member of the account decides. Agents, policies and workers are refused."""
-    if ctx.actor_type != "user":
+    if not ctx.human:
         raise Forbidden("approvals can only be decided by the candidate", code="approval_requires_human")
     ctx.require(Role.MEMBER)
     if decision not in ("approve", "reject"):
@@ -876,7 +876,7 @@ async def reconcile_due(ctx: Ctx, now: datetime | None = None, *, stale_after_s:
 
 async def confirm_manual_submission(ctx: Ctx, app_id: uuid.UUID, *, reference: str = "", note: str = "") -> m.Application:
     """Explicit candidate confirmation that they submitted the prepared package themselves."""
-    if ctx.actor_type != "user":
+    if not ctx.human:
         raise Forbidden("only the candidate can confirm a manual submission")
     app = await owned(ctx, m.Application, app_id, lock=True, what="application")
     if AppStatus(app.status) in POST_SUBMISSION:

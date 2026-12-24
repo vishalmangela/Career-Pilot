@@ -812,14 +812,14 @@ def _apply_action(fmt: str | None, action: str) -> str | None:
 async def _snippets(ctx: Ctx, application_id: uuid.UUID, query: str) -> list[dict[str, Any]]:
     """JD and resume excerpts for this application, fetched on a separate connection so retrieval can run concurrently."""
     async with session_scope() as db:
-        c2 = Ctx(db=db, tenant_id=ctx.tenant_id, user_id=ctx.user_id, role=ctx.role, actor_type=ctx.actor_type, actor_id=ctx.actor_id,
+        c2 = Ctx(db=db, tenant_id=ctx.tenant_id, user_id=ctx.user_id, role=ctx.role, actor_type=ctx.actor_type, actor_id=ctx.actor_id, session_kind=ctx.session_kind,
                  correlation_id=ctx.correlation_id)
         return await retrieval.search(c2, query, application_id=application_id, owner_types=["jd", "resume"], k=4)
 
 
 async def _material_parallel(ctx: Ctx) -> tuple[list[PFact], list[CaseDoc], dict[str, str], str]:
     async with session_scope() as db:
-        c2 = Ctx(db=db, tenant_id=ctx.tenant_id, user_id=ctx.user_id, role=ctx.role, actor_type=ctx.actor_type, actor_id=ctx.actor_id,
+        c2 = Ctx(db=db, tenant_id=ctx.tenant_id, user_id=ctx.user_id, role=ctx.role, actor_type=ctx.actor_type, actor_id=ctx.actor_id, session_kind=ctx.session_kind,
                  correlation_id=ctx.correlation_id)
         return await material(c2)
 

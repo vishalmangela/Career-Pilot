@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import contextlib
 import email
 import email.policy
 import imaplib
@@ -317,10 +318,8 @@ class _PinnedImap(imaplib.IMAP4_SSL):
 
 
 async def _quit(smtp: Any) -> None:
-    try:
+    with contextlib.suppress(Exception):  # the connection is being discarded either way
         await smtp.quit()
-    except Exception:  # noqa: BLE001 - the connection is being discarded either way
-        pass
 
 
 def parse_rfc822(raw: bytes) -> InMessage:

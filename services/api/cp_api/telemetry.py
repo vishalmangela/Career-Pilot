@@ -3,6 +3,7 @@ attributes pass through the redactor, and request/response bodies are never logg
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import sys
 import time
@@ -83,10 +84,8 @@ def configure(service: str = "careerpilot-api") -> None:
         from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 
         provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint=s.otel_endpoint.rstrip("/") + "/v1/traces")))
-    try:
+    with contextlib.suppress(Exception):  # the provider may already be set (tests, reloads)
         trace.set_tracer_provider(provider)
-    except Exception:  # noqa: BLE001 - provider may already be set in tests
-        pass
     _configured = True
 
 

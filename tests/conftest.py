@@ -11,7 +11,6 @@ with its outcome and evidence label, written by pytest itself from the real run.
 
 from __future__ import annotations
 
-import asyncio
 import base64
 import contextlib
 import hashlib
@@ -40,7 +39,7 @@ EVIDENCE = ROOT / "tests" / "evidence"
 
 _mode = os.environ.setdefault("CP_EXTERNAL_ACTIONS", "sandbox")
 if _mode not in ("sandbox", "disabled"):
-    raise SystemExit("refusing to run tests with CP_EXTERNAL_ACTIONS=%r: tests never perform live external actions" % _mode)
+    raise SystemExit(f"refusing to run tests with CP_EXTERNAL_ACTIONS={_mode!r}: tests never perform live external actions")
 
 _DEV_DB = os.environ.get("CP_DATABASE_URL", "postgresql+asyncpg://careerpilot:careerpilot-dev-only@127.0.0.1:4132/careerpilot")
 TEST_DB_URL = os.environ.get("CP_TEST_DATABASE_URL") or re.sub(r"/([^/?]+)(\?.*)?$", lambda mo: f"/{mo.group(1)}_test{mo.group(2) or ''}", _DEV_DB)
@@ -157,7 +156,7 @@ async def _prepare_database() -> None:
     finally:
         await conn.close()
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
-    r = subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)  # noqa: S603
+    r = await asyncio.to_thread(subprocess.run, [sys.executable, "-m", "alembic", "upgrade", "head"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)
     if r.returncode != 0:
         raise RuntimeError("alembic upgrade failed:\n" + r.stdout[-2000:] + r.stderr[-4000:])
     if os.environ.get("CP_TEST_KEEP_DB") != "1":
@@ -175,7 +174,7 @@ async def _infrastructure() -> AsyncIterator[None]:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     try:
         await _prepare_database()
-    except (OSError, asyncio.TimeoutError) as e:
+    except (TimeoutError, OSError) as e:
         pytest.exit(f"PostgreSQL is not reachable for the test database ({type(e).__name__}): start it with "
                     "`docker compose -p careerpilot-dev -f infrastructure/docker/compose.dev.yml up -d postgres redis`", returncode=3)
     import redis.asyncio as aioredis

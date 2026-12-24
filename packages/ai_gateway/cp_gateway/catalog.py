@@ -8,6 +8,7 @@ transports. None has been run against the real service from this repository.
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -104,11 +105,34 @@ def endpoint_of(cfg: ProviderConfig) -> str | None:
     return cls.default_endpoint if cls else None
 
 
+def origin_of(url: str | None) -> str:
+    """``host:port`` of a URL, lower-cased, with the scheme's default port filled in."""
+    if not url:
+        return ""
+    u = urlsplit(url)
+    return f"{(u.hostname or '').lower()}:{u.port or (443 if u.scheme == 'https' else 80)}"
+
+
+def origins_of(cfg: ProviderConfig) -> list[str]:
+    """Every origin the adapter for this provider can contact (inference and, for Bedrock, discovery)."""
+    out = [origin_of(endpoint_of(cfg))]
+    extra_url = (cfg.extra or {}).get("control_endpoint") if cfg.kind == "bedrock" else None
+    if extra_url:
+        out.append(origin_of(str(extra_url)))
+    return [o for o in out if o]
+
+
 def policy_for(cfg: ProviderConfig, *, local_only: bool, allow_hosts: set[str] | None = None,
-               resolver: Any = None) -> EgressPolicy:
+               resolver: Any = None, local_origins: set[str] | None = None) -> EgressPolicy:
     """Egress policy for one provider. A provider declared ``local`` may reach private addresses and may
-    reach *only* those; any other provider may never reach a private address."""
-    return EgressPolicy(local_only=local_only, allow_private=cfg.is_local, require_local=cfg.is_local,
+    reach *only* those; any other provider may never reach a private address.
+
+    ``local_origins`` is the operator's allow-list of local model servers (``host:port``). When it is
+    given, declaring a provider local opens a private address only for an origin on that list, so the
+    declaration alone cannot be used to reach other services on the internal network. ``None`` means
+    the caller applies no list (library use and the contract suite); the API always passes one."""
+    permitted = cfg.is_local and (local_origins is None or origin_of(endpoint_of(cfg)) in local_origins)
+    return EgressPolicy(local_only=local_only, allow_private=permitted, require_local=cfg.is_local,
                         allow_hosts=set(allow_hosts or ()), purpose=f"llm:{cfg.name}", resolver=resolver)
 
 

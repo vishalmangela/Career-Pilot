@@ -96,7 +96,7 @@ async def get_ctx(request: Request, db: AsyncSession = Depends(get_db)) -> Ctx:
             raise Forbidden("missing or invalid CSRF token", code="csrf")
     await identity.touch_session(db, sess)
     ctx = Ctx(db=db, tenant_id=sess.tenant_id, user_id=user.id, role=role, correlation_id=correlation_var.get(),
-              ip=client_ip(request), session_id=sess.id)
+              ip=client_ip(request), session_id=sess.id, session_kind=sess.kind)
     request.state.ctx = ctx
     request.state.session = sess
     request.state.user = user

@@ -354,7 +354,7 @@ async def create_fact(ctx: Ctx, body: FactIn, *, origin: str = "manual") -> m.Ca
 
 
 def _candidate_only(ctx: Ctx, what: str) -> None:
-    if ctx.actor_type != "user":
+    if not ctx.human:
         # agents, policies and workers can propose; only the candidate decides what is true about them
         raise Forbidden(f"only the candidate can {what}")
 

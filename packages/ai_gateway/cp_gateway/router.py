@@ -25,7 +25,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from .catalog import ADAPTERS, build_adapter, endpoint_of, policy_for
+from .catalog import ADAPTERS, build_adapter, endpoint_of, origins_of, policy_for
 from .egress import classify
 from .sdk import Adapter
 from .types import (
@@ -144,8 +144,10 @@ class Gateway:
                  rate_limits: RateLimits | None = None, transport: httpx.AsyncBaseTransport | None = None,
                  transport2: Any = None, resolver: Callable[[str], list[str]] | None = None,
                  sleep: Callable[[float], Awaitable[None]] = asyncio.sleep, retries: int = 1,
-                 backoff_base_s: float = 0.4, backoff_cap_s: float = 4.0):
+                 backoff_base_s: float = 0.4, backoff_cap_s: float = 4.0, local_origins: set[str] | None = None):
         self.providers = providers
+        # operator allow-list of local model servers ("host:port"); None = not enforced by this caller
+        self.local_origins = None if local_origins is None else {h.lower() for h in local_origins}
         self.local_only, self.external_mode = local_only, external_mode
         # "host:port" of the sandbox service; only honoured outside live mode
         self.allow_hosts = set(allow_hosts or ())
@@ -172,7 +174,15 @@ class Gateway:
         return f"{(u.hostname or '').lower()}:{port}"
 
     def is_sandbox(self, p: ProviderConfig) -> bool:
-        return bool(self.sandbox_origins) and self._origin(p) in self.sandbox_origins
+        """True only when every origin the adapter can contact is the sandbox."""
+        origins = origins_of(p)
+        return bool(self.sandbox_origins) and bool(origins) and all(o in self.sandbox_origins for o in origins)
+
+    def local_permitted(self, p: ProviderConfig) -> bool:
+        """A provider declared local must be on the operator's list of local model servers."""
+        if not p.is_local or self.local_origins is None or p.kind == "builtin":
+            return True
+        return self._origin(p) in (self.local_origins | self.sandbox_origins)
 
     def evidence_label(self, p: ProviderConfig) -> str:
         """How a call to this provider must be labelled: sandbox | local | live."""
@@ -192,6 +202,8 @@ class Gateway:
             return "route_not_served"
         if self.local_only and not p.is_local:
             return "local_only"
+        if not self.local_permitted(p):
+            return "local_host_not_allowed"
         if not p.is_local and not p.destination_approved:
             return "destination_not_approved"
         if sensitive and p.privacy == "public_cloud":
@@ -232,10 +244,14 @@ class Gateway:
         return sel
 
     def adapter(self, p: ProviderConfig) -> Adapter:
-        policy = policy_for(p, local_only=self.local_only, allow_hosts=self.allow_hosts, resolver=self.resolver)
-        if not p.is_local and self.is_sandbox(p):
-            # the sandbox stands in for a cloud provider on a loopback address
-            policy.allow_private, policy.allow_hosts = True, policy.allow_hosts | {self._host(p)}
+        allowed_local = None if self.local_origins is None else self.local_origins | self.sandbox_origins
+        policy = policy_for(p, local_only=self.local_only, allow_hosts=self.allow_hosts, resolver=self.resolver,
+                            local_origins=allowed_local)
+        if self.is_sandbox(p):
+            # the sandbox stands in for the provider on a loopback address, and is the only host it may reach
+            policy.only_hosts = {self._host(p)}
+            if not p.is_local:
+                policy.allow_private, policy.allow_hosts = True, policy.allow_hosts | {self._host(p)}
         return build_adapter(p, policy, inner=self.transport, inner2=self.transport2)
 
     def network_class(self, p: ProviderConfig) -> str:
@@ -441,6 +457,7 @@ class Gateway:
             try:
                 r = await Gateway([p], local_only=self.local_only, external_mode=self.external_mode,
                                   allow_hosts=self.allow_hosts, sandbox_origins=self.sandbox_origins, budget=self.budget,
+                                  local_origins=self.local_origins,
                                   on_usage=self.on_usage, redact=self.redact, breakers=self.breakers,
                                   rate_limits=self.rate_limits, transport=self.transport, transport2=self.transport2,
                                   resolver=self.resolver, sleep=self.sleep, retries=0).generate(
@@ -464,7 +481,8 @@ class Gateway:
                                 "capabilities": cls.capabilities.as_dict() if cls else {}}
         reason = self.exclusion(ProviderConfig(**{**p.__dict__, "enabled": True, "routes": []}), need="generate"
                                 if cls and cls.capabilities.generate else "embeddings", route="quality", sensitive=False)
-        if reason in ("local_only", "destination_not_approved", "external_calls_disabled", "paid_calls_disabled", "unknown_kind"):
+        if reason in ("local_only", "destination_not_approved", "external_calls_disabled", "paid_calls_disabled", "unknown_kind",
+                      "local_host_not_allowed"):
             return {**base, "ok": False, "status": "not_attempted", "reason": reason}
         if p.is_local and base["network_class"] not in ("local", "in_process"):
             return {**base, "ok": False, "status": "not_attempted", "reason": "declared_local_but_not_local"}

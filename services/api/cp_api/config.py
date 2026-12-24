@@ -42,6 +42,16 @@ class Settings(BaseSettings):
     local_hosts: str = ""
     # hosts (comma separated) exempt from the SSRF block list, e.g. an internal sandbox
     ssrf_allow_hosts: str = ""
+    # local model servers ("host:port", comma separated) a provider may be declared "local" for.
+    # Declaring a provider local opens a private address, so the operator decides which ones exist.
+    # Defaults: the usual Ollama, LM Studio and vLLM ports on this machine. Set to "" to allow none.
+    local_model_hosts: str = ("localhost:11434,127.0.0.1:11434,localhost:1234,127.0.0.1:1234,localhost:8000,"
+                              "127.0.0.1:8000,host.docker.internal:11434,host.docker.internal:1234,"
+                              "host.docker.internal:8000,ollama:11434")
+    # CP_SECRET_* environment variables are visible to every tenant on the installation. Leave this off
+    # unless the installation serves a single account; tenant-bound names (CP_SECRET_T<tenant id>_...)
+    # always work.
+    secret_env_shared: bool = False
 
     temporal_address: str = "127.0.0.1:4133"
     temporal_namespace: str = "careerpilot"

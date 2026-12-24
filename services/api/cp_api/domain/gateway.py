@@ -27,7 +27,7 @@ from urllib.parse import urlsplit
 from cp_agents.registry import BY_KEY
 from cp_contracts import Role
 from cp_gateway import prompts
-from cp_gateway.catalog import ADAPTERS, catalog, endpoint_of
+from cp_gateway.catalog import ADAPTERS, catalog, endpoint_of, origins_of
 from cp_gateway.egress import EgressPolicy, classify
 from cp_gateway.router import Gateway, GatewayError
 from cp_gateway.types import ROUTES, GenerateRequest, Message, ProviderConfig, ProviderError, estimate_tokens
@@ -36,7 +36,7 @@ from sqlalchemy import func, select, update
 
 from .. import models as m
 from ..config import get_settings
-from ..core import Ctx, audit, is_local_only, resolve_secret, utcnow
+from ..core import Ctx, audit, is_local_only, resolve_secret, secret_purpose, utcnow
 from ..db import session_scope
 from ..errors import Conflict, Forbidden, NotFound, PolicyBlocked, Unprocessable
 from ..redaction import find_secrets, redact_text
@@ -111,6 +111,11 @@ class ProviderPatch(BaseModel):
 
 
 # ============================================================================================ configuration
+
+
+def _local_origins() -> set[str]:
+    """The operator's list of local model servers, as ``host:port``."""
+    return get_settings().host_list(get_settings().local_model_hosts)
 
 
 def _settings() -> tuple[str, set[str], set[str]]:
@@ -220,12 +225,33 @@ async def _validate(data: dict[str, Any]) -> None:
             raise Unprocessable("this endpoint resolves to a public address, so it cannot be declared local")
         if where == "mixed":
             raise Unprocessable("this endpoint resolves to both private and public addresses")
+        if not is_sandbox and _origin(url) not in _local_origins():
+            # "local" opens a private address, so it is limited to model servers the operator listed
+            raise Unprocessable("this host and port are not on the installation's list of local model servers "
+                                "(CP_LOCAL_MODEL_HOSTS)", detail={"origin": _origin(url)})
     else:
         if u.scheme != "https" and not is_sandbox and u.hostname.lower() not in allow:
             raise Unprocessable("a provider that is not local must use https")
         if where in ("local", "mixed") and not is_sandbox and u.hostname.lower() not in allow:
             raise Unprocessable("this endpoint resolves to a private address; declare the provider local or use its "
                                 "public endpoint")
+
+
+    control = extra.get("control_endpoint")
+    if control is not None:
+        # the discovery endpoint is a destination like any other: same rules, same sandbox boundary
+        c = urlsplit(str(control))
+        if kind != "bedrock":
+            raise Unprocessable("control_endpoint only applies to Amazon Bedrock")
+        if c.scheme not in ("http", "https") or not c.hostname or c.username or c.password or c.query or c.fragment:
+            raise Unprocessable("control_endpoint must be a plain http(s) URL")
+        c_sandbox = _origin(str(control)) in sandbox
+        if c_sandbox != is_sandbox:
+            raise Unprocessable("control_endpoint and endpoint must both be the sandbox, or neither")
+        if not c_sandbox:
+            c_where, _ = await asyncio.to_thread(classify, c.hostname, EgressPolicy(allow_private=True, allow_hosts=allow))
+            if c.scheme != "https" or c_where != "public":
+                raise Unprocessable("control_endpoint must be a public https address")
 
 
 async def _row(ctx: Ctx, provider_id: uuid.UUID | str, *, lock: bool = False) -> m.Provider:
@@ -243,9 +269,10 @@ async def _row(ctx: Ctx, provider_id: uuid.UUID | str, *, lock: bool = False) ->
 async def _check_secret(ctx: Ctx, ref_id: uuid.UUID | None) -> None:
     if ref_id is None:
         return
-    found = (await ctx.db.execute(select(m.SecretReference.id).where(
+    name = (await ctx.db.execute(select(m.SecretReference.name).where(
         m.SecretReference.id == ref_id, m.SecretReference.tenant_id == ctx.tenant_id))).scalar_one_or_none()
-    if found is None:
+    # a mailbox password is never a provider credential: attaching it would send it to the provider's endpoint
+    if name is None or secret_purpose(name) != "provider":
         raise Unprocessable("unknown secret reference")
 
 
@@ -256,7 +283,9 @@ def provider_view(row: m.Provider) -> dict[str, Any]:
     url = endpoint_of(cfg)
     is_sandbox = _origin(url) in sandbox
     health = dict(row.last_health or {})
-    usable = row.enabled and (row.privacy == "local" or row.data_destination_approved)
+    # a "local" provider is only usable while its host is on the operator's list of local model servers
+    local_ok = row.privacy != "local" or is_sandbox or row.kind == "builtin" or _origin(url) in _local_origins()
+    usable = row.enabled and local_ok and (row.privacy == "local" or row.data_destination_approved)
     return {
         "id": str(row.id), "name": row.name, "kind": row.kind, "endpoint": row.endpoint, "effective_endpoint": url,
         "has_credential": row.secret_ref_id is not None,
@@ -275,7 +304,8 @@ def provider_view(row: m.Provider) -> dict[str, Any]:
         # true only after a real, authorised round trip to the real service was recorded
         "live_verified": bool(health.get("ok")) and health.get("evidence") == "live",
         "usable": usable,
-        "blocked_reason": None if usable else ("disabled" if not row.enabled else "destination_not_approved"),
+        "blocked_reason": None if usable else ("disabled" if not row.enabled else "local_host_not_allowed" if not local_ok
+                                               else "destination_not_approved"),
         "created_at": row.created_at.isoformat() if row.created_at else None,
         "updated_at": row.updated_at.isoformat() if getattr(row, "updated_at", None) else None,
     }
@@ -350,13 +380,14 @@ async def delete_provider(ctx: Ctx, provider_id: uuid.UUID | str) -> None:
 async def approve_destination(ctx: Ctx, provider_id: uuid.UUID | str, approved: bool) -> dict[str, Any]:
     """Record a human administrator's decision that candidate data may be sent to this destination."""
     ctx.require(Role.ADMIN)
-    if ctx.actor_type != "user":
+    if not ctx.human:
         raise Forbidden("only a signed-in administrator can approve a data destination")
     row = await _row(ctx, provider_id, lock=True)
     row.data_destination_approved = bool(approved)
     await ctx.db.flush()
     await audit(ctx, "provider.destination_approved" if approved else "provider.destination_revoked", "provider", row.id,
-                {"name": row.name, "privacy": row.privacy, "endpoint": endpoint_of(to_config(row))})
+                {"name": row.name, "privacy": row.privacy, "endpoint": endpoint_of(to_config(row)),
+                 "origins": origins_of(to_config(row))})
     await ctx.db.refresh(row)
     return provider_view(row)
 
@@ -464,7 +495,7 @@ async def gateway_for(ctx: Ctx, *, confidential_terms: list[str] | None = None, 
         configs.append(to_config(r, cred))
     mode, sandbox, allow = _settings()
     return Gateway([*configs, builtin_config()], local_only=await is_local_only(ctx.db, ctx.tenant_id),
-                   external_mode=mode, allow_hosts=allow, sandbox_origins=sandbox,
+                   external_mode=mode, allow_hosts=allow, sandbox_origins=sandbox, local_origins=_local_origins(),
                    budget=DbBudget(ctx.tenant_id, ctx.correlation_id), on_usage=_usage_recorder(ctx),
                    redact=_masker(confidential_terms))
 

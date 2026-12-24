@@ -14,7 +14,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy import text as sql_text
 
 from .. import models as m
-from ..core import Ctx, audit, purge_expired, storage, utcnow, verify_audit_chain
+from ..core import Ctx, audit, purge_expired, secret_purpose, storage, utcnow, verify_audit_chain
 from ..deps import SENSITIVE_COLUMNS, jsonable, row
 from ..errors import Conflict, Forbidden, NotFound, Unauthorized, Unprocessable
 from ..security import decrypt_json, verify_password
@@ -48,7 +48,7 @@ async def update_account(ctx: Ctx, changes: dict[str, Any]) -> dict[str, Any]:
     if changes.get("name") is not None:
         acct.name = done["name"] = str(changes["name"])[:200]
     if changes.get("local_only") is not None:
-        if ctx.actor_type != "user":
+        if not ctx.human:
             raise Forbidden("only a signed-in administrator can change local-only mode")
         acct.local_only = done["local_only"] = bool(changes["local_only"])
     if changes.get("retention_days") is not None:
@@ -84,15 +84,18 @@ async def list_secrets(ctx: Ctx) -> list[dict[str, Any]]:
     ctx.require(Role.ADMIN)
     rows = (await ctx.db.execute(select(m.SecretReference).where(m.SecretReference.tenant_id == ctx.tenant_id)
                                  .order_by(m.SecretReference.name))).scalars()
-    return [secret_view(s) for s in rows]
+    # a member's mailbox credential is theirs: other administrators do not see that it exists
+    return [secret_view(s) for s in rows if secret_purpose(s.name) == "provider" or s.created_by == ctx.user_id]
 
 
 async def delete_secret(ctx: Ctx, secret_id: uuid.UUID) -> None:
     ctx.require(Role.ADMIN)
     s = (await ctx.db.execute(select(m.SecretReference).where(
         m.SecretReference.id == secret_id, m.SecretReference.tenant_id == ctx.tenant_id).with_for_update())).scalar_one_or_none()
-    if s is None:
+    if s is None or (secret_purpose(s.name) != "provider" and s.created_by != ctx.user_id):
         raise NotFound("secret reference not found")
+    if secret_purpose(s.name) != "provider":
+        raise Conflict("this credential belongs to a mail connection: disconnect the mailbox instead")
     used = (await ctx.db.execute(select(m.Provider.name).where(m.Provider.secret_ref_id == s.id))).scalars().all()
     if used:
         raise Conflict("this secret is still used by a provider", detail=list(used))
@@ -146,7 +149,7 @@ async def audit_integrity(ctx: Ctx) -> dict[str, Any]:
 
 async def run_retention(ctx: Ctx) -> dict[str, int]:
     ctx.require(Role.ADMIN)
-    out = await purge_expired(ctx.db)
+    out = await purge_expired(ctx.db, ctx.tenant_id)  # this account only; the worker sweeps the installation
     await audit(ctx, "retention.purged", "account", ctx.tenant_id, out)
     return out
 
@@ -272,7 +275,7 @@ async def export_user_data(ctx: Ctx) -> tuple[bytes, dict[str, Any]]:
 
 async def delete_my_account(ctx: Ctx, password: str) -> dict[str, Any]:
     """Erase the caller's data. When the caller is the only member the whole tenant is erased."""
-    if ctx.actor_type != "user":
+    if not ctx.human:
         raise Forbidden("only the signed-in person can delete their account")
     user = (await ctx.db.execute(select(m.User).where(m.User.id == ctx.user_id).with_for_update())).scalar_one()
     if user.password_hash and not verify_password(password, user.password_hash):

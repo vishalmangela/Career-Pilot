@@ -5,6 +5,7 @@ These are the cross-cutting primitives every domain module builds on.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import os
 import re
@@ -47,6 +48,16 @@ class Ctx:
     correlation_id: str = field(default_factory=new_correlation_id)
     ip: str | None = None
     session_id: uuid.UUID | None = None
+    session_kind: str | None = None  # web | api | desktop (None for non-request contexts)
+
+    @property
+    def human(self) -> bool:
+        """True only for a person in an interactive browser session.
+
+        Decisions that the specification reserves for the candidate (approvals, verification, data
+        destinations, deletion) check this: an API or desktop token, an agent, a policy or a worker
+        cannot make them, even with the same account and role."""
+        return self.actor_type == "user" and self.session_kind == "web"
 
     def require(self, role: Role) -> None:
         if ROLE_RANK[Role(self.role)] < ROLE_RANK[role]:
@@ -261,10 +272,44 @@ def storage() -> Storage:
 # ----------------------------------------------------------------------------- secrets
 
 
+RESERVED_SECRET_PREFIXES = ("mail:", "sso:", "system:")
+
+
+def secret_purpose(name: str) -> str:
+    """What a secret may be used for. Mailbox credentials are written by the mail module under a
+    reserved name and can only ever be handed to that user's mail connection."""
+    return "mail" if name.startswith("mail:") else "reserved" if name.startswith(RESERVED_SECRET_PREFIXES) else "provider"
+
+
+def tenant_env_prefix(tenant_id: uuid.UUID) -> str:
+    return f"CP_SECRET_T{tenant_id.hex.upper()}_"
+
+
+def env_secret_allowed(name: str, tenant_id: uuid.UUID) -> bool:
+    """Environment variables are shared by every tenant of the process, so a reference must be bound to
+    the tenant by name unless the operator declared the installation single-account."""
+    if not name.startswith("CP_SECRET_"):
+        return False
+    return name.startswith(tenant_env_prefix(tenant_id)) or get_settings().secret_env_shared
+
+
+def secret_file_path(tenant_id: uuid.UUID, locator: str) -> Path | None:
+    """A file-backed secret lives in the tenant's own directory and nowhere else.
+
+    The locator is a bare file name: anything with a directory part or a traversal is refused."""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,120}", locator or ""):
+        return None
+    root = (get_settings().data_dir / "secrets" / str(tenant_id)).resolve()
+    p = (root / locator).resolve()
+    return p if p.parent == root else None
+
+
 async def put_secret(ctx: Ctx, name: str, *, value: str | None = None, env: str | None = None,
                      file: str | None = None) -> m.SecretReference:
     """Create or rotate a secret reference. Exactly one of value/env/file."""
     ctx.require(Role.ADMIN)
+    if secret_purpose(name) != "provider":
+        raise Unprocessable("this name is reserved for credentials the platform manages itself")
     if sum(x is not None for x in (value, env, file)) != 1:
         raise Unprocessable("provide exactly one of value, env or file")
     row = (
@@ -282,8 +327,15 @@ async def put_secret(ctx: Ctx, name: str, *, value: str | None = None, env: str 
         # read the process's own secrets (master key, database URL, other tenants' credentials)
         if not re.fullmatch(r"CP_SECRET_[A-Z0-9_]{1,70}", env):
             raise Unprocessable("env must name a variable that starts with CP_SECRET_")
+        if not env_secret_allowed(env, ctx.tenant_id):
+            raise Unprocessable(
+                f"this variable is not bound to this account: name it {tenant_env_prefix(ctx.tenant_id)}<NAME>, or let "
+                "the operator set CP_SECRET_ENV_SHARED=true on a single-account installation")
         row.backend, row.locator, row.ciphertext = "env", env, None
     else:
+        if secret_file_path(ctx.tenant_id, file or "") is None:
+            raise Unprocessable("file must be the name of a file inside this account's secrets directory "
+                                "(<data dir>/secrets/<account id>/)")
         row.backend, row.locator, row.ciphertext = "file", file, None
     if rotated:
         row.key_version += 1
@@ -294,8 +346,12 @@ async def put_secret(ctx: Ctx, name: str, *, value: str | None = None, env: str 
     return row
 
 
-async def resolve_secret(db: AsyncSession, tenant_id: uuid.UUID, ref_id: uuid.UUID | None) -> str | None:
-    """Return secret material for internal use only. Callers must never log or return it."""
+async def resolve_secret(db: AsyncSession, tenant_id: uuid.UUID, ref_id: uuid.UUID | None, *,
+                         purpose: str = "provider") -> str | None:
+    """Return secret material for internal use only. Callers must never log or return it.
+
+    ``purpose`` must match what the secret was stored for: a mailbox password is never returned to the
+    model gateway, and a provider key is never returned to a mail connection."""
     if ref_id is None:
         return None
     row = (
@@ -303,20 +359,23 @@ async def resolve_secret(db: AsyncSession, tenant_id: uuid.UUID, ref_id: uuid.UU
             select(m.SecretReference).where(m.SecretReference.id == ref_id, m.SecretReference.tenant_id == tenant_id)
         )
     ).scalar_one_or_none()
-    if row is None:
+    if row is None or secret_purpose(row.name) != purpose:
         return None
     if row.backend == "env":
         name = row.locator or ""
-        return os.environ.get(name) if name.startswith("CP_SECRET_") else None
+        return os.environ.get(name) if env_secret_allowed(name, tenant_id) else None
     if row.backend == "file":
-        allowed = [Path("/run/secrets").resolve(), (get_settings().data_dir / "secrets").resolve()]
-        p = Path(row.locator or "").resolve()
-        if not any(a == p.parent or a in p.parents for a in allowed) or not p.is_file():
+        p = secret_file_path(tenant_id, row.locator or "")
+        if p is None:
             return None
-        return p.read_text().strip()
+        return await asyncio.to_thread(_read_secret_file, p)
     if row.ciphertext:
         return decrypt_str(row.ciphertext, purpose="secret", context=str(tenant_id))
     return None
+
+
+def _read_secret_file(p: Path) -> str | None:
+    return p.read_text(encoding="utf-8").strip() if p.is_file() else None
 
 
 # ----------------------------------------------------------------------------- tenant switches
@@ -385,19 +444,32 @@ async def cap_used(ctx: Ctx, counter_key: str, day: Any) -> int:
 # ----------------------------------------------------------------------------- housekeeping
 
 
-async def purge_expired(db: AsyncSession) -> dict[str, int]:
-    """Retention sweep: expired sessions, expired opt-in transcripts, read notifications past retention."""
+class _AccountScope:
+    """``purge_expired`` scopes every table by ``tenant_id``; for accounts that column is ``id``."""
+
+    tenant_id = m.Account.id
+
+
+async def purge_expired(db: AsyncSession, tenant_id: uuid.UUID | None = None) -> dict[str, int]:
+    """Retention sweep: expired sessions, expired opt-in transcripts, read notifications past retention.
+
+    With ``tenant_id`` only that account's rows are touched and counted (the administrator's button).
+    Without it every account is swept (the maintenance worker)."""
     now = utcnow()
     out: dict[str, int] = {}
-    r = await db.execute(delete(m.SessionTurn).where(m.SessionTurn.expires_at < now))
+
+    def mine(stmt: Any, model: Any) -> Any:
+        return stmt if tenant_id is None else stmt.where(model.tenant_id == tenant_id)
+
+    r = await db.execute(mine(delete(m.SessionTurn).where(m.SessionTurn.expires_at < now), m.SessionTurn))
     out["session_turns"] = r.rowcount or 0
-    r = await db.execute(delete(m.Session).where(m.Session.expires_at < now - timedelta(days=7)))
+    r = await db.execute(mine(delete(m.Session).where(m.Session.expires_at < now - timedelta(days=7)), m.Session))
     out["sessions"] = r.rowcount or 0
-    r = await db.execute(
-        delete(m.QuotaReservation).where(m.QuotaReservation.expires_at < now, m.QuotaReservation.status == "held")
-    )
+    r = await db.execute(mine(
+        delete(m.QuotaReservation).where(m.QuotaReservation.expires_at < now, m.QuotaReservation.status == "held"),
+        m.QuotaReservation))
     out["quota_reservations"] = r.rowcount or 0
-    accounts = (await db.execute(select(m.Account.id, m.Account.retention_days))).all()
+    accounts = (await db.execute(mine(select(m.Account.id, m.Account.retention_days), _AccountScope))).all()
     n_audit = n_runs = n_notif = 0
     for acct_id, days in accounts:
         cutoff = now - timedelta(days=days or 730)

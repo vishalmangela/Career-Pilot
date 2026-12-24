@@ -32,6 +32,7 @@ from ..security import (
     new_totp_secret,
     password_problems,
     token_hash,
+    totp_step,
     totp_uri,
     verify_password,
     verify_totp,
@@ -120,12 +121,12 @@ async def _auth_failed(db: AsyncSession, user: m.User, *, ip: str | None, event:
 async def _second_factor_ok(db: AsyncSession, user: m.User, code: str) -> bool:
     """A TOTP code is accepted once per time step; a recovery code is consumed on use."""
     secret = decrypt_str(user.mfa_secret_enc or "", purpose="mfa", context=str(user.id))
-    if verify_totp(secret, code):
+    step = totp_step(secret, code)
+    if step is not None:
         from ..deps import redis_client
 
-        digits = (code or "").replace(" ", "")
-        try:
-            fresh = await redis_client().set(f"cp:totp:{user.id}:{digits}", "1", nx=True, ex=120)
+        try:  # keyed on the time step, not on the submitted text: one acceptance per step, however it is typed
+            fresh = await redis_client().set(f"cp:totp:{user.id}:{step}", "1", nx=True, ex=120)
         except Exception:  # noqa: BLE001 - Redis down: fail closed for replay protection
             return False
         return bool(fresh)
