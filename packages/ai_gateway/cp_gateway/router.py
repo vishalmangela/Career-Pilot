@@ -247,11 +247,10 @@ class Gateway:
         allowed_local = None if self.local_origins is None else self.local_origins | self.sandbox_origins
         policy = policy_for(p, local_only=self.local_only, allow_hosts=self.allow_hosts, resolver=self.resolver,
                             local_origins=allowed_local)
-        if self.is_sandbox(p):
-            # the sandbox stands in for the provider on a loopback address, and is the only host it may reach
-            policy.only_hosts = {self._host(p)}
-            if not p.is_local:
-                policy.allow_private, policy.allow_hosts = True, policy.allow_hosts | {self._host(p)}
+        if self.is_sandbox(p) and not p.is_local:
+            # the sandbox stands in for a cloud provider on a loopback address (the policy is already
+            # bound to the provider's own origins, so the sandbox is the only place it can reach)
+            policy.allow_private, policy.allow_hosts = True, policy.allow_hosts | {self._host(p)}
         return build_adapter(p, policy, inner=self.transport, inner2=self.transport2)
 
     def network_class(self, p: ProviderConfig) -> str:

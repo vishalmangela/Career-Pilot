@@ -19,10 +19,12 @@ from cp_api import models as m
 from cp_api.core import env_secret_allowed, resolve_secret, secret_file_path, tenant_env_prefix, utcnow
 from cp_api.db import session_scope
 from cp_api.security import totp_step
-from cp_gateway.catalog import origins_of, policy_for
+from cp_gateway.adapters.others import clean_path
+from cp_gateway.catalog import build_adapter, origins_of, policy_for
 from cp_gateway.contract import contract_resolver, sample_config
 from cp_gateway.egress import EgressBlocked, EgressPolicy, check_destination, guarded_client, pin_request
 from cp_gateway.router import Gateway
+from cp_gateway.types import GenerateRequest, Message, ProviderError
 from sqlalchemy import select, update
 
 from tests.helpers import add_provider
@@ -91,6 +93,52 @@ def test_gateway_refuses_local_declaration_outside_the_list():
     with pytest.raises(EgressBlocked) as e:
         check_destination(rogue.endpoint, denied)
     assert e.value.reason.startswith("private or loopback")
+
+
+def test_provider_client_is_bound_to_its_configured_origin():
+    """The allow-list decision is made on the endpoint; the transport enforces it on the URL requested."""
+    cfg = sample_config("ollama", name="bound", endpoint="http://model-host.internal.test:11434")
+    policy = policy_for(cfg, local_only=False, resolver=contract_resolver, local_origins={"model-host.internal.test:11434"})
+    assert policy.only_origins == {"model-host.internal.test:11434"}
+    assert check_destination("http://model-host.internal.test:11434/api/chat", policy)[0] == "local"
+    for elsewhere in ("http://model-host.internal.test:5432/", "http://model-host.internal.test/",   # other port
+                      "http://other-host.internal.test:11434/", "http://127.0.0.1:11434/",             # other host
+                      "http://model-host.internal.test:11434.evil.test/"):
+        with pytest.raises((EgressBlocked, httpx.InvalidURL)):
+            check_destination(elsewhere, policy)
+    cloud = sample_config("openai", name="cloud", endpoint="https://api.vendor.test/v1")
+    bound = policy_for(cloud, local_only=False, resolver=contract_resolver)
+    with pytest.raises(EgressBlocked) as e:
+        check_destination("https://api.vendor.test.attacker.test/v1/chat/completions", bound)
+    assert e.value.reason == "this client may only reach its configured endpoint"
+
+
+async def test_rest_mapping_path_cannot_leave_the_endpoint(api, sandbox):
+    for bad in ("generate", ".evil.test/x", "@127.0.0.1:5432/", "//evil.test/x", "http://evil.test/x", "/a/../../b",
+                ":5432/x", "/x\\y", "/a b"):
+        with pytest.raises(ProviderError):
+            clean_path(bad)
+    assert clean_path("/v1/generate?mode=fast") == "/v1/generate?mode=fast" and clean_path(None) == ""
+    base = {"name": "custom", "kind": "rest", "endpoint": sandbox.llm_url("custom", "rest"), "privacy": "public_cloud", "model": "sim-1"}
+    mapping = {"path": "/generate", "request": {"input": "{{prompt}}"}, "text": "output"}
+    for bad in (".evil.test/x", "@127.0.0.1:5432/", "//evil.test/x"):
+        r = await api.request("POST", "/providers", json={**base, "extra": {"mapping": {**mapping, "path": bad}}})
+        assert r.status_code == 422, (bad, r.text)
+        r = await api.request("POST", "/providers", json={**base, "extra": {"mapping": {**mapping, "embed": {"path": bad}}}})
+        assert r.status_code == 422, (bad, r.text)
+    # an adapter built from a row that predates the validation still refuses, before any request is made
+    cfg = sample_config("rest", name="old-row")
+    cfg.extra["mapping"] = {**cfg.extra["mapping"], "path": ".evil.test/x"}
+    sent: list[str] = []
+
+    def record(request: httpx.Request) -> httpx.Response:
+        sent.append(str(request.url))
+        return httpx.Response(200, json={})
+
+    adapter = build_adapter(cfg, policy_for(cfg, local_only=False, resolver=contract_resolver), inner=httpx.MockTransport(record))
+    with pytest.raises(ProviderError):
+        await adapter.generate(GenerateRequest(messages=[Message(role="user", content="hi")]))
+    assert sent == []
 
 
 # ------------------------------------------------------------------ 3. a token is not a person
@@ -202,7 +250,7 @@ async def test_bedrock_control_endpoint_is_validated_and_sandbox_bound(api, sand
     inside = sample_config("bedrock", name="c", endpoint="http://127.0.0.1:4999/llm/c/bedrock")
     assert gw.is_sandbox(inside) is True
     policy = gw.adapter(inside).client._transport.policy  # noqa: SLF001
-    assert policy.only_hosts == {"127.0.0.1"}
+    assert policy.only_origins == {"127.0.0.1:4999"}
     with pytest.raises(EgressBlocked):  # default AWS discovery endpoint is unreachable from a sandbox-bound provider
         check_destination("https://bedrock.us-east-1.amazonaws.com/foundation-models", policy)
 

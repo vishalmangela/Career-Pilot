@@ -27,6 +27,7 @@ from urllib.parse import urlsplit
 from cp_agents.registry import BY_KEY
 from cp_contracts import Role
 from cp_gateway import prompts
+from cp_gateway.adapters.others import clean_path
 from cp_gateway.catalog import ADAPTERS, catalog, endpoint_of, origins_of
 from cp_gateway.egress import EgressPolicy, classify
 from cp_gateway.router import Gateway, GatewayError
@@ -201,6 +202,14 @@ async def _validate(data: dict[str, Any]) -> None:
                             detail=secretish)
     if kind == "rest" and not isinstance(extra.get("mapping"), dict):
         raise Unprocessable("a custom REST provider needs extra.mapping")
+    if kind == "rest":
+        mapping = extra["mapping"]
+        sections = [mapping, *(v for k, v in mapping.items() if k in ("embed", "models", "stream") and isinstance(v, dict))]
+        for sec in sections:
+            try:
+                clean_path(sec.get("path"))
+            except ProviderError as e:
+                raise Unprocessable(e.detail or "invalid mapping path", detail={"path": str(sec.get("path"))[:200]}) from e
     if kind == "vertex" and not extra.get("project"):
         raise Unprocessable("Vertex AI needs extra.project")
     if kind == "bedrock" and not data.get("region") and not data.get("endpoint"):

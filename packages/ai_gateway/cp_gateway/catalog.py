@@ -116,10 +116,13 @@ def origin_of(url: str | None) -> str:
 def origins_of(cfg: ProviderConfig) -> list[str]:
     """Every origin the adapter for this provider can contact (inference and, for Bedrock, discovery)."""
     out = [origin_of(endpoint_of(cfg))]
-    extra_url = (cfg.extra or {}).get("control_endpoint") if cfg.kind == "bedrock" else None
-    if extra_url:
-        out.append(origin_of(str(extra_url)))
-    return [o for o in out if o]
+    if cfg.kind == "bedrock":
+        control = (cfg.extra or {}).get("control_endpoint")
+        if control:
+            out.append(origin_of(str(control)))
+        elif not cfg.endpoint and cfg.region:
+            out.append(origin_of(f"https://bedrock.{cfg.region}.amazonaws.com"))  # default model-discovery endpoint
+    return [o for o in dict.fromkeys(out) if o]
 
 
 def policy_for(cfg: ProviderConfig, *, local_only: bool, allow_hosts: set[str] | None = None,
@@ -132,8 +135,11 @@ def policy_for(cfg: ProviderConfig, *, local_only: bool, allow_hosts: set[str] |
     declaration alone cannot be used to reach other services on the internal network. ``None`` means
     the caller applies no list (library use and the contract suite); the API always passes one."""
     permitted = cfg.is_local and (local_origins is None or origin_of(endpoint_of(cfg)) in local_origins)
+    # the client is bound to the provider's own origins: the check runs on every URL actually requested,
+    # so the allow-list decision above cannot be side-stepped by a path or mapping that names another host
     return EgressPolicy(local_only=local_only, allow_private=permitted, require_local=cfg.is_local,
-                        allow_hosts=set(allow_hosts or ()), purpose=f"llm:{cfg.name}", resolver=resolver)
+                        allow_hosts=set(allow_hosts or ()), purpose=f"llm:{cfg.name}", resolver=resolver,
+                        only_origins=set(origins_of(cfg)))
 
 
 def build_adapter(cfg: ProviderConfig, policy: EgressPolicy, *, inner: httpx.AsyncBaseTransport | None = None,

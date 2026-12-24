@@ -245,6 +245,19 @@ def render_template(template: Any, values: dict[str, Any]) -> Any:
     return template
 
 
+_SAFE_PATH = re.compile(r"/[A-Za-z0-9._~!$&'()*+,;=:@%/?-]*")
+
+
+def clean_path(path: Any) -> str:
+    """Validate a REST mapping path. Empty means the endpoint itself."""
+    text = "" if path is None else str(path)
+    if text == "":
+        return ""
+    if not _SAFE_PATH.fullmatch(text) or text.startswith("//") or "\\" in text or ".." in text.split("?")[0].split("/"):
+        raise ProviderError("bad_request", "a mapping path must start with '/' and stay on the configured endpoint")
+    return text
+
+
 class RestMappingAdapter(Adapter):
     """Any JSON-over-HTTP model endpoint, described by a mapping in ``extra.mapping``:
 
@@ -269,6 +282,11 @@ class RestMappingAdapter(Adapter):
             raise ProviderError("bad_request", "extra.mapping needs at least 'request' and 'text'", provider=self.cfg.name)
         return mapping
 
+    def url_for(self, path: Any) -> str:
+        """Join a mapping path to the endpoint. A path is a path: it starts with ``/`` and cannot name a
+        host, a port, credentials or a scheme (the transport also pins the origin)."""
+        return self.base + clean_path(path)
+
     async def generate(self, req: GenerateRequest) -> GenerateResult:
         t0 = time.perf_counter()
         mapping = self._mapping()
@@ -279,7 +297,7 @@ class RestMappingAdapter(Adapter):
         prompt = "\n\n".join(([system] if system else []) + [f"{m['role']}: {m['content']}" for m in messages])
         values = {"model": self.cfg.model or "", "prompt": prompt, "system": system, "messages": messages,
                   "max_tokens": req.max_tokens, "temperature": req.temperature if req.temperature is not None else self.cfg.temperature}
-        data = await self.post_json(self.base + str(mapping.get("path", "")), render_template(mapping["request"], values))
+        data = await self.post_json(self.url_for(mapping.get("path")), render_template(mapping["request"], values))
         text = json_path(data, str(mapping["text"]))
         if not isinstance(text, str):
             raise ProviderError("bad_output", "the mapped text field was not found in the response", provider=self.cfg.name)
@@ -293,7 +311,7 @@ class RestMappingAdapter(Adapter):
         if not isinstance(emb, dict):
             raise ProviderError("unsupported", "the mapping defines no embedding call", provider=self.cfg.name)
         m = model or self.cfg.embedding_model or ""
-        data = await self.post_json(self.base + str(emb.get("path", "")),
+        data = await self.post_json(self.url_for(emb.get("path")),
                                     render_template(emb.get("request", {}), {"model": m, "texts": texts, "dimensions": dimensions}))
         vectors = json_path(data, str(emb.get("vectors", "")))
         if not isinstance(vectors, list):
@@ -304,7 +322,7 @@ class RestMappingAdapter(Adapter):
         mm = self.cfg.extra.get("mapping", {}).get("models")
         if not isinstance(mm, dict):
             raise ProviderError("unsupported", "the mapping defines no model listing", provider=self.cfg.name)
-        data = await self.get_json(self.base + str(mm.get("path", "")))
+        data = await self.get_json(self.url_for(mm.get("path")))
         rows = json_path(data, str(mm.get("list", ""))) if mm.get("list") else data
         key = str(mm.get("id", "id"))
         return [ModelInfo(id=str(r[key])) for r in rows or [] if isinstance(r, dict) and key in r]

@@ -715,7 +715,9 @@ async def run_contract(kind: str, *, simulator: WireSimulator | None = None, cfg
 
     if caps.model_discovery:
         # Bedrock lists models on its control plane, which only takes SigV4 credentials
-        c, a = make(sim, sample_config(kind, auth_type="sigv4", credential="AKIDEXAMPLE:not-a-real-secret")
+        c, a = make(sim, sample_config(kind, auth_type="sigv4", credential="AKIDEXAMPLE:not-a-real-secret",
+                                       # a client is bound to its configured origins, so discovery is declared too
+                                       extra={"control_endpoint": "https://bedrock.provider.test"})
                     if kind == "bedrock" and cfg is None else None)
         try:
             models = await a.list_models()

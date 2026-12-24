@@ -49,7 +49,10 @@ class EgressPolicy:
     allow_hosts: set[str] = field(default_factory=set)  # operator allow-list (SSRF exemptions)
     local_hosts: set[str] = field(default_factory=set)  # extra hosts that count as local
     require_local: bool = False  # the destination was declared local: a public address is refused
-    only_hosts: set[str] | None = None  # when set, no other host is reachable (sandbox-bound providers)
+    # when set, the only "host:port" origins this client may contact. A model provider's client is bound
+    # to the origins of its configured endpoint, so nothing in its settings (a path, a mapping, a
+    # redirect) can steer a request to another service.
+    only_origins: set[str] | None = None
     purpose: str = ""
     resolver: Callable[[str], list[str]] | None = None  # injectable for tests
 
@@ -119,9 +122,11 @@ def check_destination(url: str | httpx.URL, policy: EgressPolicy) -> tuple[str, 
     if u.userinfo:
         _record(host, policy, "credentials_in_url")
         raise EgressBlocked("credentials in URLs are not allowed", host, policy.purpose)
-    if policy.only_hosts is not None and host not in policy.only_hosts:
-        _record(host, policy, "outside_permitted_hosts")
-        raise EgressBlocked("this provider may only reach its configured sandbox host", host, policy.purpose)
+    if policy.only_origins is not None:
+        origin = f"{host}:{u.port or (443 if u.scheme == 'https' else 80)}"
+        if origin not in policy.only_origins:
+            _record(host, policy, "outside_configured_origin")
+            raise EgressBlocked("this client may only reach its configured endpoint", host, policy.purpose)
     kind, addrs = classify(host, policy)
     exempt = host in policy.allow_hosts
     if host in METADATA_HOSTS or any(a in METADATA_HOSTS for a in addrs):
