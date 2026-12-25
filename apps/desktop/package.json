@@ -1,0 +1,20 @@
+{
+  "name": "@careerpilot/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "CareerPilot companion for Windows 11: the interview panel in its own, ordinary, visible window (Tauri v2). The frontend is built with the web app's toolchain from apps/web.",
+  "scripts": {
+    "dev:web": "npm --prefix ../web run desktop:dev",
+    "build:web": "npm --prefix ../web run desktop:build",
+    "preview:web": "npm --prefix ../web run desktop:preview",
+    "typecheck": "npm --prefix ../web run desktop:typecheck",
+    "icons": "node scripts/make-icons.mjs",
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

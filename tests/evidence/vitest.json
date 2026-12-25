@@ -1,0 +1,850 @@
+{
+  "run_id": "vitest-20261225T011138Z-651b05",
+  "at": "2026-12-25T01:11:39.164Z",
+  "command": "npx vitest run --reporter=default --reporter=json (in apps/web, started by: node tests/e2e/tools/evidence.mjs vitest)",
+  "exit_status": 0,
+  "scope": "full",
+  "venue": "host",
+  "tests": [
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "empty values are said in words, never shown as 0 or NaN › numbers: null",
+      "outcome": "passed",
+      "duration_s": 0.002,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "empty values are said in words, never shown as 0 or NaN › numbers: undefined",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "empty values are said in words, never shown as 0 or NaN › numbers: NaN",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "empty values are said in words, never shown as 0 or NaN › dates, durations and sizes",
+      "outcome": "passed",
+      "duration_s": 0.001,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "numbers › fmtNumber keeps at most the digits asked for and no trailing zeros",
+      "outcome": "passed",
+      "duration_s": 0.003,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "numbers › fmtPct turns a share into a percentage; zero is a value, not 'no data'",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "numbers › fmtMoney spells the currency code and does not invent precision",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "numbers › fmtRange shows one figure, or both ends, with the period",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "numbers › fmtBytes and fmtMs choose the unit",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "numbers › plural",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "dates › relTime speaks about the recent past and the near future",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "dates › relTime gives the date itself when it is more than 30 days away",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "dates › dates accept ISO text, numbers and Date objects alike",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "words › humanize turns API keys into labels and keeps known abbreviations",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "words › shortHash shortens long values only",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "words › splitList accepts commas and new lines and drops blanks",
+      "outcome": "passed",
+      "duration_s": 0.001,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "words › toneFor maps a status to a tone and anything unknown to neutral",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "safeNext: the address to return to after signing in › keeps a path of this site: /jobs",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "safeNext: the address to return to after signing in › keeps a path of this site: /applications/123?tab=notes",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "safeNext: the address to return to after signing in › keeps a path of this site: /",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "safeNext: the address to return to after signing in › refuses anything else: https://evil.example/login",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "safeNext: the address to return to after signing in › refuses anything else: //evil.example",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "safeNext: the address to return to after signing in › refuses anything else: /\\evil.example",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "safeNext: the address to return to after signing in › refuses anything else: javascript:alert(1)",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "safeNext: the address to return to after signing in › refuses anything else: jobs",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "safeNext: the address to return to after signing in › refuses anything else: ",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "safeNext: the address to return to after signing in › refuses anything else: null",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/utils.test.ts",
+      "title": "safeNext: the address to return to after signing in › refuses anything else: undefined",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/interviews/presentation.test.tsx",
+      "title": "PresentationView › asks the API for the presentation projection only, and shows the role and the screen-share warning",
+      "outcome": "passed",
+      "duration_s": 0.156,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/interviews/presentation.test.tsx",
+      "title": "PresentationView › renders only the fields of the projection: anything else in the answer stays off the screen",
+      "outcome": "passed",
+      "duration_s": 0.067,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/interviews/presentation.test.tsx",
+      "title": "PresentationView › the in-page preview is the same view without the hint to open a session",
+      "outcome": "passed",
+      "duration_s": 0.032,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/interviews/presentation.test.tsx",
+      "title": "PresentationView › a refused request shows the reason and a way to try again; nothing of the workspace is shown",
+      "outcome": "passed",
+      "duration_s": 0.073,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/panel.test.tsx",
+      "title": "InterviewPanel: what is always on screen › capture state, session status, connection, and an empty panel before the first question",
+      "outcome": "passed",
+      "duration_s": 0.108,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/panel.test.tsx",
+      "title": "InterviewPanel: what is always on screen › a session that cannot be loaded says so and offers a retry",
+      "outcome": "passed",
+      "duration_s": 0.009,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/panel.test.tsx",
+      "title": "InterviewPanel: answers › Ctrl+Enter asks; talking points, answer, detail, keywords, follow-ups, provider and latency are shown",
+      "outcome": "passed",
+      "duration_s": 0.327,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/panel.test.tsx",
+      "title": "InterviewPanel: answers › R, S and E rework the same question; S and E keep the format of the answer on screen",
+      "outcome": "passed",
+      "duration_s": 0.293,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/panel.test.tsx",
+      "title": "InterviewPanel: answers › the buttons do the same as the keys, and a follow-up can be asked with one click",
+      "outcome": "passed",
+      "duration_s": 0.512,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/panel.test.tsx",
+      "title": "InterviewPanel: answers › letters typed into the question box are text, not shortcuts",
+      "outcome": "passed",
+      "duration_s": 0.366,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/panel.test.tsx",
+      "title": "InterviewPanel: answers › the chosen language, format and persona are sent with the question",
+      "outcome": "passed",
+      "duration_s": 0.391,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/panel.test.tsx",
+      "title": "InterviewPanel: answers › a late event from an older stream is counted and never shown as the current answer",
+      "outcome": "passed",
+      "duration_s": 0.217,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/panel.test.tsx",
+      "title": "InterviewPanel: answers › an answer the server could not produce is reported; the notice can be dismissed",
+      "outcome": "passed",
+      "duration_s": 0.182,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/panel.test.tsx",
+      "title": "InterviewPanel: pause, clear, stop › P pauses and resumes; a paused session takes no question and no rework",
+      "outcome": "passed",
+      "duration_s": 0.46,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/panel.test.tsx",
+      "title": "InterviewPanel: pause, clear, stop › C clears the question, the answer and the earlier turns from the window",
+      "outcome": "passed",
+      "duration_s": 0.756,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/panel.test.tsx",
+      "title": "InterviewPanel: pause, clear, stop › Shift+S stops the session; afterwards nothing can be asked and the capture state is still shown",
+      "outcome": "passed",
+      "duration_s": 0.406,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/panel.test.tsx",
+      "title": "InterviewPanel: text size, theme, shortcuts › + and - and the buttons change the text size within its range and remember it",
+      "outcome": "passed",
+      "duration_s": 0.478,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/panel.test.tsx",
+      "title": "InterviewPanel: text size, theme, shortcuts › a saved text size is used; a value outside the list is ignored",
+      "outcome": "passed",
+      "duration_s": 0.047,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/panel.test.tsx",
+      "title": "InterviewPanel: text size, theme, shortcuts › T and the button switch between light and dark and remember the choice",
+      "outcome": "passed",
+      "duration_s": 0.137,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/panel.test.tsx",
+      "title": "InterviewPanel: text size, theme, shortcuts › ? lists every shortcut; single keys can be switched off; / goes to the question box",
+      "outcome": "passed",
+      "duration_s": 0.558,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/panel.test.tsx",
+      "title": "InterviewPanel: text size, theme, shortcuts › an action sent by the host window (a global shortcut of the desktop companion) runs even with single keys off",
+      "outcome": "passed",
+      "duration_s": 0.315,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "the gate: only the stream of the question on screen is shown › locks on to the first event and admits the rest of that stream",
+      "outcome": "passed",
+      "duration_s": 0.003,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "the gate: only the stream of the question on screen is shown › drops a late event of an earlier or later stream, or of another turn",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "the gate: only the stream of the question on screen is shown › drops events of another session or another application, even as the first event",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "the gate: only the stream of the question on screen is shown › drops events that do not say which stream they belong to",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "the gate: only the stream of the question on screen is shown › a closed gate (pause, stop, clear, a newer question) admits nothing",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "folding events into the turn › a new turn is waiting and empty",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "folding events into the turn › talking points first, then the short answer, then detail",
+      "outcome": "passed",
+      "duration_s": 0.002,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "folding events into the turn › case, follow-ups and the closing facts of an answer",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "folding events into the turn › the end event completes the turn and carries the measured latency",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "folding events into the turn › a cancelled stream keeps what was shown and is marked cancelled",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "folding events into the turn › a question with two parts gets one answer per part",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "folding events into the turn › malformed values do not reach the screen",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "folding events into the turn › the previous turn object is never changed",
+      "outcome": "passed",
+      "duration_s": 0.001,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "folding events into the turn › an empty answer has no content and is not done",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "who produced the answer, in plain words › null -> Not answered yet",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "who produced the answer, in plain words › {\"used\":true,\"provider\":\"sandbox-private\"} -> Re-worded by sandbox-private",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "who produced the answer, in plain words › {\"used\":true} -> Re-worded by a model",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "who produced the answer, in plain words › {\"used\":false,\"reason\":\"model_not_enabled_for_capability\"} -> Composed on the server from your material. No model call.",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "who produced the answer, in plain words › {\"used\":false,\"reason\":\"deadline_exceeded\"} -> Composed on the server. The model was too slow and was skipped.",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "who produced the answer, in plain words › {\"used\":false,\"reason\":\"provider_timeout\"} -> Composed on the server. The model was too slow and was skipped.",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "who produced the answer, in plain words › {\"used\":false,\"reason\":\"rewrite_rejected\"} -> Composed on the server from your material (rewrite rejected)",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "who produced the answer, in plain words › {\"used\":false} -> Composed on the server from your material",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/features/panel/stream.test.ts",
+      "title": "who produced the answer, in plain words › every source the server can name has a sentence that says whose experience it is",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: addresses › builds the address from the base, the path values and the query",
+      "outcome": "passed",
+      "duration_s": 0.005,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: addresses › an empty base means this origin's /api",
+      "outcome": "passed",
+      "duration_s": 0.001,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: addresses › refuses to send a request with a missing path value",
+      "outcome": "passed",
+      "duration_s": 0.002,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: addresses › configure re-points the client: address, token and fetch",
+      "outcome": "passed",
+      "duration_s": 0.001,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: cookie session and CSRF › reads send the cookie and no CSRF header; changes send the CSRF token once it is known",
+      "outcome": "passed",
+      "duration_s": 0.001,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: cookie session and CSRF › a refused CSRF token is refreshed from /auth/me and the request is repeated once",
+      "outcome": "passed",
+      "duration_s": 0.001,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: cookie session and CSRF › a second CSRF refusal is reported, not retried for ever",
+      "outcome": "passed",
+      "duration_s": 0.001,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: bearer token (desktop companion) › sends the token, no cookie and no CSRF header",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: bearer token (desktop companion) › does not try the CSRF refresh, and stops sending the token once it is cleared",
+      "outcome": "passed",
+      "duration_s": 0.001,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: errors › turns the API's error envelope into an ApiError with code, message, reference and detail",
+      "outcome": "passed",
+      "duration_s": 0.001,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: errors › an answer that is not JSON keeps a generic message and the reference from the header",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: errors › a request that never reaches the server is a network error with status 0",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: errors › a cancelled request stays a cancellation, not an error to show",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: errors › 401 tells the app the sign-in ended, except for the sign-in endpoints themselves",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: errors › 403 and 500 do not count as signed out",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: answers › 204 is undefined, JSON is parsed, anything else is text",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: answers › a download carries the file name and type the server sent",
+      "outcome": "passed",
+      "duration_s": 0.001,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: answers › a download without a file name uses the fallback; a posted download sends its body",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: answers › a failed download is an ApiError, not an empty file",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: event streams › delivers events in order, across chunk boundaries, and skips what is not an event",
+      "outcome": "passed",
+      "duration_s": 0.001,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "API client: event streams › a refused stream is an ApiError and no event is delivered",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "filenameFrom › attachment; filename=\"report.pdf\" -> report.pdf",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "filenameFrom › attachment; filename=report.xlsx -> report.xlsx",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "filenameFrom › attachment; filename*=UTF-8''r%C3%A9sum%C3%A9%20final.docx -> résumé final.docx",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "filenameFrom › attachment; filename=\"plain.csv\"; filename*=UTF-8''better%20name.csv -> better name.csv",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "filenameFrom › attachment; filename*=UTF-8''bad%E0%A4%A.csv; filename=\"fallback.csv\" -> fallback.csv",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "filenameFrom › inline -> default.bin",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/client.test.ts",
+      "title": "filenameFrom › no header at all gives the fallback",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "mock",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/hooks.test.ts",
+      "title": "describeError: what a person is told when a request fails › field errors are listed with their field",
+      "outcome": "passed",
+      "duration_s": 0.004,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/hooks.test.ts",
+      "title": "describeError: what a person is told when a request fails › an object detail shows its plain values and leaves nested data out",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/hooks.test.ts",
+      "title": "describeError: what a person is told when a request fails › no detail means only the message",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/hooks.test.ts",
+      "title": "describeError: what a person is told when a request fails › other errors keep their message; anything else gets a neutral sentence",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    },
+    {
+      "file": "apps/web/src/lib/api/hooks.test.ts",
+      "title": "keyFor: the cache key of a request › depends on the path template, the path values and the query",
+      "outcome": "passed",
+      "duration_s": 0,
+      "evidence": "local",
+      "acceptance": []
+    }
+  ]
+}

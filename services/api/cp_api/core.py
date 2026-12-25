@@ -23,12 +23,21 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from . import models as m
 from .config import get_settings
 from .errors import AppError, Forbidden, NotFound, Unprocessable
-from .redaction import redact
+from .redaction import redact, remember_secret
 from .security import canonical_json, decrypt_bytes, decrypt_str, encrypt_bytes, encrypt_str
+
+_last_now = datetime.min.replace(tzinfo=UTC)
 
 
 def utcnow() -> datetime:
-    return datetime.now(UTC)
+    """Current UTC time, strictly increasing within this process. The operating system clock can return the
+    same value twice in a row; records written one after the other must still sort in the order written."""
+    global _last_now
+    now = datetime.now(UTC)
+    if now <= _last_now:
+        now = _last_now + timedelta(microseconds=1)
+    _last_now = now
+    return now
 
 
 def new_correlation_id() -> str:
@@ -322,6 +331,7 @@ async def put_secret(ctx: Ctx, name: str, *, value: str | None = None, env: str 
     if value is not None:
         row.backend, row.locator = "vault", None
         row.ciphertext = encrypt_str(value, purpose="secret", context=str(ctx.tenant_id))
+        remember_secret(value)
     elif env is not None:
         # only variables the operator provisioned for this purpose: a reference must never be able to
         # read the process's own secrets (master key, database URL, other tenants' credentials)
@@ -361,17 +371,17 @@ async def resolve_secret(db: AsyncSession, tenant_id: uuid.UUID, ref_id: uuid.UU
     ).scalar_one_or_none()
     if row is None or secret_purpose(row.name) != purpose:
         return None
+    value: str | None = None
     if row.backend == "env":
         name = row.locator or ""
-        return os.environ.get(name) if env_secret_allowed(name, tenant_id) else None
-    if row.backend == "file":
+        value = os.environ.get(name) if env_secret_allowed(name, tenant_id) else None
+    elif row.backend == "file":
         p = secret_file_path(tenant_id, row.locator or "")
-        if p is None:
-            return None
-        return await asyncio.to_thread(_read_secret_file, p)
-    if row.ciphertext:
-        return decrypt_str(row.ciphertext, purpose="secret", context=str(tenant_id))
-    return None
+        value = await asyncio.to_thread(_read_secret_file, p) if p is not None else None
+    elif row.ciphertext:
+        value = decrypt_str(row.ciphertext, purpose="secret", context=str(tenant_id))
+    remember_secret(value)  # from here on it is masked in anything this process logs, traces or stores as history
+    return value
 
 
 def _read_secret_file(p: Path) -> str | None:

@@ -1,0 +1,5 @@
+# Temporal dynamic configuration for the CareerPilot production stack (SQL persistence).
+# Kept minimal on purpose: the development-only cache refresh switch from Temporal's sample is not set here.
+limit.maxIDLength:
+  - value: 255
+    constraints: {}

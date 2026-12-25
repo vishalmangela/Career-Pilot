@@ -26,12 +26,15 @@ from .errors import AppError
 from .telemetry import HTTP_LATENCY, HTTP_REQUESTS, REGISTRY, configure, correlation_var, log
 
 CID_RE = re.compile(r"^[A-Za-z0-9_.-]{8,64}$")
-ROUTERS = ["auth", "account", "profile", "jobs", "studio", "applications", "mail", "automation", "interview",
-           "gateway", "analytics", "realtime"]
+ROUTERS = ["auth", "account", "profile", "jobs", "sources", "studio", "applications", "mail", "automation", "interview",
+           "gateway", "analytics", "assistant", "speech", "realtime"]
+
+
+QUIET_ROUTES = frozenset({"/healthz", "/readyz", "/metrics"})  # polled every few seconds; they have metrics, not log lines
 
 
 class RequestContext:
-    """Pure ASGI middleware: correlation ID, security headers, body-size guard and request metrics."""
+    """Pure ASGI middleware: correlation ID, security headers, body-size guard, request metrics and the request log."""
 
     def __init__(self, app: Any) -> None:
         self.app = app
@@ -87,8 +90,13 @@ class RequestContext:
         finally:
             route = getattr(scope.get("route"), "path", None) or "unmatched"
             method = scope.get("method", "GET")
+            elapsed = time.perf_counter() - started
             HTTP_REQUESTS.labels(method, route, str(status["code"])).inc()
-            HTTP_LATENCY.labels(method, route).observe(time.perf_counter() - started)
+            HTTP_LATENCY.labels(method, route).observe(elapsed)
+            if route not in QUIET_ROUTES:
+                # one line per request: the route template - never the path, the query string, a header or the body
+                emit = log.error if status["code"] >= 500 else log.info
+                emit("http.request", method=method, route=route, status=status["code"], duration_ms=round(elapsed * 1000, 1))
             correlation_var.reset(token)
 
 
@@ -123,6 +131,9 @@ async def lifespan(app: FastAPI):
                 await mod.shutdown(app)
         await close_redis()
         await dispose()
+        # the last line of a clean stop: in-flight requests are finished, connections are closed. An operator (and
+        # the deployment test) can tell a completed shutdown from a process that was killed.
+        log.info("api.stop")
 
 
 def create_app() -> FastAPI:
@@ -175,6 +186,9 @@ def create_app() -> FastAPI:
         try:
             await redis_client().ping()
             checks["redis"] = "ok"
+            # who delivers events and runs schedules: this process, or a worker that reported in recently
+            beat = await redis_client().get("cp:worker:heartbeat")
+            checks["worker"] = "inline" if s.inline_runtime else (str(beat).split("|", 1)[0] if beat else "not_seen")
         except Exception as e:  # noqa: BLE001
             checks["redis"] = f"error:{type(e).__name__}"
         ok = checks.get("database") == "ok" and checks.get("schema") not in (None, "missing")

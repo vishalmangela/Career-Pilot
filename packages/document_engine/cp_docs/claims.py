@@ -83,9 +83,10 @@ class Assertions:
     certs: set[str] = field(default_factory=set)
     degrees: set[str] = field(default_factory=set)
     orgs: set[str] = field(default_factory=set)
+    honours: list[str] = field(default_factory=list)  # named awards, titles and distinctions the text claims
 
     def any(self) -> bool:
-        return bool(self.numbers or self.metrics or self.skills or self.certs or self.degrees or self.orgs)
+        return bool(self.numbers or self.metrics or self.skills or self.certs or self.degrees or self.orgs or self.honours)
 
 
 ORG_NAME_RE = re.compile(
@@ -94,19 +95,62 @@ ORG_NAME_RE = re.compile(
     r"Enterprises)\b\.?)")
 
 
+# A sentence that claims a distinction ("won the ... award", "named ...", "recognised as ...") is checked for the
+# name of that distinction: a year or a skill that happens to be true elsewhere does not make an invented award true.
+HONOUR_RE = re.compile(
+    r"\b(awards?|awarded|prize|medal|honou?r(?:ed|s)?|recogni[sz]ed|recognition|fellowship|scholarship|patent(?:s|ed)?|"
+    r"keynote|winner|felicitated|named|ranked|won)\b", re.I)
+PROPER_PHRASE_RE = re.compile(r"[A-Z][A-Za-z0-9&'-]*(?:\s+(?:(?:of|the|for|and|in)\s+)*[A-Z][A-Za-z0-9&'-]*)*")
+_NAME_STOP = {"the", "and", "for", "year", "award", "awards", "prize", "best", "top", "won", "named", "awarded", "received",
+              "january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+              "november", "december", "also", "with", "from"}
+
+
+def name_words(phrase: str) -> list[str]:
+    return [w for w in re.findall(r"[a-z0-9&]+", phrase.lower()) if len(w) >= 3 and w not in _NAME_STOP]
+
+
+def honours_in(text: str, skip: list[tuple[int, int]] | None = None) -> list[str]:
+    """Named distinctions claimed in ``text``: the capitalised names in a sentence that has an award-like cue.
+    Names already checked as skills, certifications or employers are passed in ``skip``."""
+    if not HONOUR_RE.search(text):
+        return []
+    out: list[str] = []
+    for mm in PROPER_PHRASE_RE.finditer(text):
+        if any(s0 <= mm.start() and e0 >= mm.end() for s0, e0 in skip or []):
+            continue
+        parts = mm.group(0).split()
+        while parts and (parts[0].lower() in _NAME_STOP or parts[0].lower() in ("of", "in", "i") or HONOUR_RE.fullmatch(parts[0])):
+            parts.pop(0)  # "Won the Global ..." at the start of a sentence: the name starts at "Global"
+        phrase = " ".join(parts)
+        if len(name_words(phrase)) >= 2 or (len(parts) >= 2 and name_words(phrase)):
+            out.append(phrase)
+    return out
+
+
+def honours_missing(honours: list[str], hay_low: str) -> list[str]:
+    return [h for h in honours if any(not re.search(rf"(?<![a-z0-9]){re.escape(w)}(?![a-z0-9])", hay_low) for w in name_words(h))]
+
+
 def assertions_in(text: str) -> Assertions:
     a = Assertions()
     a.metrics = [mm.group(0).strip() for mm in METRIC_RE.finditer(text)]
     a.numbers = numbers_in(text)
-    a.skills = set(find_skills(text))
+    skill_hits = find_skills(text)
+    a.skills = set(skill_hits)
     a.certs = set(find_certs(text))
     for level, _, pat in DEGREES:
         if pat.search(text):
             a.degrees.add(level)
+    skill_spans = [(s, e) for hits in skill_hits.values() for s, e, _ in hits]
     for mm in ORG_NAME_RE.finditer(text):
         name = mm.group(1).strip()
+        start, end = mm.start(1), mm.start(1) + len(name.rstrip("."))
+        if any(s <= start and e >= end for s, e in skill_spans):
+            continue  # a technology name such as "Amazon Web Services": already checked as a skill, not an employer
         if ORG_WORDS.search(name) and len(name.split()) >= 2:
             a.orgs.add(name.lower().rstrip("."))
+    a.honours = honours_in(text, skill_spans)
     return a
 
 
@@ -124,9 +168,9 @@ def check_claim(text: str, linked: list[PFact], *, structural: bool = False) -> 
     """
     a = assertions_in(text)
     if not linked:
-        if a.numbers or a.metrics or a.certs or a.degrees or a.orgs:
+        if a.numbers or a.metrics or a.certs or a.degrees or a.orgs or a.honours:
             return ClaimProblem(text=text, reason="no evidence linked to a claim that states facts",
-                                unsupported=sorted([*a.numbers, *a.certs, *a.degrees, *a.orgs]))
+                                unsupported=sorted([*a.numbers, *a.certs, *a.degrees, *a.orgs, *a.honours]))
         if a.skills and not structural:
             return ClaimProblem(text=text, reason="no evidence linked to a claimed skill",
                                 unsupported=sorted(SKILL_BY_KEY[k].label for k in a.skills))
@@ -156,6 +200,7 @@ def check_claim(text: str, linked: list[PFact], *, structural: bool = False) -> 
     for k in sorted(a.skills):
         if k not in hay_skills:
             missing.append(SKILL_BY_KEY[k].label)
+    missing += honours_missing(a.honours, hay_low)
     if missing:
         return ClaimProblem(text=text, reason="claim states details that the linked evidence does not contain",
                             unsupported=missing)
@@ -200,8 +245,9 @@ def check_personal_claims(text: str, facts: list[PFact]) -> PersonalClaimReport:
     hay = " ".join(f.haystack() for f in facts)
     hay_low, hay_nums, hay_skills = _support_index(hay)
     skills = {f.value.get("skill_key") for f in facts if f.fact_type == "skill"} | hay_skills
-    certs = {f.value.get("cert_key") for f in facts if f.fact_type == "certification"}
+    certs = set(find_certs(hay)) | {f.value.get("cert_key") for f in facts if f.fact_type == "certification"}
     degrees = {f.value.get("level") for f in facts if f.fact_type == "education"}
+    degrees |= {lvl for lvl, _, pat in DEGREES if any(pat.search(f.haystack()) for f in facts if f.fact_type == "education")}
     problems: list[ClaimProblem] = []
     personal = supported = 0
     for s in sentences(text):
@@ -218,6 +264,7 @@ def check_personal_claims(text: str, facts: list[PFact]) -> PersonalClaimReport:
             if core and core not in hay_low:
                 missing.append(o)
         missing += [SKILL_BY_KEY[k].label for k in sorted(a.skills) if k not in skills]
+        missing += honours_missing(a.honours, hay_low)
         if missing:
             problems.append(ClaimProblem(text=s, reason="first-person claim is not supported by verified facts",
                                          unsupported=missing))

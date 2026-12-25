@@ -63,6 +63,7 @@ _VOCAB: list[tuple[str, str]] = [
     (r"\bfin ops\b", "FinOps"),
 ]
 _VOCAB_RE = [(re.compile(p, re.I), r) for p, r in _VOCAB]
+_PLURAL = {"SLA", "SLO", "VNet"}  # terms whose pattern also accepts a plural "s"
 TECH_TERMS = sorted({r for _, r in _VOCAB})
 
 
@@ -71,9 +72,12 @@ def correct_vocabulary(text: str) -> tuple[str, list[dict[str, str]]]:
     fixes: list[dict[str, str]] = []
     for pat, rep in _VOCAB_RE:
         def sub(mm: re.Match[str], rep: str = rep) -> str:
-            if mm.group(0) != rep:
-                fixes.append({"heard": mm.group(0), "corrected": rep})
-            return rep
+            heard = mm.group(0)
+            # "SLOs", "SLAs", "VNets": the plural the speaker used is kept, only the spelling is fixed
+            out = rep + "s" if rep in _PLURAL and heard.rstrip(". ").lower().endswith("s") else rep
+            if heard != out:
+                fixes.append({"heard": heard, "corrected": out})
+            return out
 
         text = pat.sub(sub, text)
     return text, fixes
@@ -86,7 +90,8 @@ _MR_WORDS = re.compile(r"(आहे|आहेत|काय|कसे|कसा|�
 _HI_WORDS = re.compile(r"(है|हैं|क्या|कैसे|और|नहीं|आप|बताइए|बताएं|क्यों|आपने|किया|था|थी|कीजिए)")
 _HINGLISH = re.compile(r"\b(kya|kaise|kaisa|kyun|kyon|kyu|batao|bataiye|batayein|aap|aapne|aapka|aapki|hai|hain|kiya|karte|karenge|samjhao|samjhaiye|matlab|agar|toh|phir|uske baad|"
                        r"kaun|kab|kahan|kitna|kitne|thoda|zara|accha|theek|haan|nahi|nahin|hoga|hota|karna|kuch|iske|uska|mein|ke liye|ke baare)\b", re.I)
-_MR_ROMAN = re.compile(r"\b(kay|kasa|kase|kashi|sanga|ahe|ahet|tumhi|tumcha|tumchya|mhanje|nantar|kiti|kuthe|kadhi|kela|kele|zala|mala|amhi)\b", re.I)
+_MR_ROMAN = re.compile(r"\b(kay|kasa|kase|kashi|kashe|sanga|ahe|ahet|tumhi|tumcha|tumchya|mhanje|nantar|kiti|kuthe|kadhi|kela|kele|zala|mala|amhi|"
+                       r"karta|karto|karte ka|konta|kontya|aahe)\b", re.I)
 
 Language = Literal["en", "hi", "mr", "hinglish"]
 
@@ -107,7 +112,9 @@ def detect_language(text: str) -> Language:
 
 _INTERROG = (r"what|what's|whats|why|how|when|where|which|who|whom|whose|can you|could you|would you|will you|do you|did you|"
              r"have you|has your|are you|were you|is there|is it|are there|should|shall we|may i ask|what all|how come")
-_INTERROG_RE = re.compile(rf"^\W*(?:so|and|okay|ok|right|now|also|then|but|well|alright|fine|great|sure|good|yes|no|hmm|um|uh|,|\s)*\b({_INTERROG})\b", re.I)
+# speech has no punctuation and starts with fillers: "so basically what is your RPO"
+_INTERROG_RE = re.compile(rf"^\W*(?:so|and|okay|ok|right|now|also|then|but|well|alright|fine|great|sure|good|yes|no|hmm|um|uh|basically|actually|"
+                          rf"firstly|first|secondly|next|see|look|you know|i mean|tell me|,|\s)*\b({_INTERROG})\b", re.I)
 _EMBEDDED_RE = re.compile(r"(?:,|\bso\b|\bthen\b|\band\b|\bnow\b)\s*(?:how|what|why|where|when|which|who)\s+"
                           r"(?:will|would|do|does|did|can|could|should|are|is|was|were|have|has|might)\b", re.I)
 # glosses let the English knowledge matcher see the topic of Hindi, Marathi and Hinglish questions
@@ -135,7 +142,8 @@ _IMPLIED_RE = re.compile(
     r"kindly (?:tell|explain|share|elaborate)|please (?:tell|explain|share|describe|elaborate|walk)|brief me|outline|summari[sz]e|"
     r"your (?:view|views|thoughts|take|approach|experience) (?:on|with|about|to)|thoughts on|let me know how|interested to (?:know|hear))\b", re.I)
 _INDIC_Q = re.compile(r"(क्या|कैसे|क्यों|कब|कहाँ|कौन|बताइए|बताएं|समझाइए|काय|कसे|कसा|का\b|सांगा|कधी|कुठे|किती)|"
-                      r"\b(kya|kaise|kyun|kyon|kyu|kab|kahan|kaun|batao|bataiye|batayein|samjhao|samjhaiye|kay|kasa|kase|sanga|kiti|kuthe)\b", re.I)
+                      r"\b(kya|kaise|kaisa|kyun|kyon|kyu|kab|kahan|kaun|kitna|kitne|batao|bataiye|batayein|samjhao|samjhaiye|"
+                      r"kay|kasa|kase|kashi|kashe|sanga|kiti|kuthe|kadhi|konta|kontya)\b", re.I)
 _FOLLOWUP_RE = re.compile(
     r"^\W*(?:and|so|ok|okay|but|right|hmm|,|\s)*\b(why|why not|why so|why that|how so|how come|and then|then what|what next|what happened next|"
     r"what happened then|what happened after that|what about|how about|can you elaborate|could you elaborate|elaborate|go on|"
@@ -143,6 +151,8 @@ _FOLLOWUP_RE = re.compile(
     r"how did (?:it|that) (?:go|end|turn out)|what did you (?:do|learn) (?:next|then|from (?:it|that))|and (?:after|before) that|"
     r"kyun|kyon|phir|phir kya|uske baad|aur|nantar|pudhe kay|ka)\b", re.I)
 _PRONOUN_ONLY = re.compile(r"\b(it|that|this|those|these|they|them|there|then|the same|such)\b", re.I)
+# "And how do you keep the cost under control?" continues the discussion even though it names no subject of its own
+_CONTINUATION_RE = re.compile(r"^\W*(?:and|so|but|then|also|ok|okay|right|now)\b[\s,]", re.I)
 _SPLIT_RE = re.compile(
     rf"(?<=[?])\s+|;\s+|\s+(?:and also|and secondly|secondly|also,|additionally,|on top of that,|plus,)\s+|"
     rf",?\s+and\s+(?=(?:{_INTERROG}|tell me|walk me|describe|explain)\b)|,\s+(?=(?:{_INTERROG})\b[^,]{{12,}}\?)", re.I)
@@ -150,7 +160,10 @@ _SPLIT_RE = re.compile(
 _PERSONAL_RE = re.compile(r"\b(tell me about a time|tell us about a time|describe a (?:time|situation)|give (?:me |us )?an example|have you ever|"
                           r"your experience (?:with|in|of)|a time (?:when|you)|an occasion|in your (?:career|current role|previous role|last role)|"
                           r"what did you do|how did you (?:handle|manage|deal|resolve|lead|build|fix)|your (?:biggest|greatest|proudest|most) |"
-                          r"you(?:'ve| have) (?:led|managed|handled|built|delivered)|apne|aapne)\b", re.I)
+                          r"you(?:'ve| have) (?:led|managed|handled|built|delivered)|"
+                          r"(?:incident|outage|escalation|project|program(?:me)?|migration|transformation|situation|conflict|challenge|decision|failure|"
+                          r"mistake|team|customer|client) (?:that |which )?you (?:personally )?(?:handled|led|managed|resolved|delivered|faced|owned|"
+                          r"ran|turned around|recovered|made|built|inherited)|apne|aapne)\b", re.I)
 _TROUBLE_RE = re.compile(
     r"\b(troubleshoot\w*|debug\w*|diagnos\w*|what (?:do|would|will) you check|how (?:do|would|will) you (?:investigate|isolate|find (?:the )?(?:cause|source|leak)|catch it)|"
     r"not working|is down|went down|goes down unexpectedly|keeps? (?:failing|crashing|restarting|dropping|growing)|"
@@ -173,7 +186,7 @@ _LEAD_RE = re.compile(r"\b(lead|leader|leadership|team|manage|manager|hire|hirin
                       r"mentor|coach|culture|underperform|stakeholder)\b", re.I)
 _FORMAT_HINTS: list[tuple[str, re.Pattern[str]]] = [
     ("architecture_diagram", re.compile(r"\b(draw|diagram|whiteboard|sketch|architecture (?:diagram|picture)|high[- ]level design)\b", re.I)),
-    ("short_30_40", re.compile(r"\b(in one line|in a sentence|very briefly|in short|one[- ]liner|quickly,)\b", re.I)),
+    ("short_30_40", re.compile(r"\b(in one line|in a sentence|very briefly|in short|one[- ]liner|quickly(?=,))\b", re.I)),
     ("short_60_75", re.compile(r"\b(briefly|in brief|short answer|in a nutshell|summari[sz]e|high level)\b", re.I)),
     ("technical_deep_dive", re.compile(r"\b(in detail|deep dive|go deep|technically|under the hood|step by step|in depth)\b", re.I)),
 ]
@@ -275,6 +288,8 @@ _FOLLOW_TEMPLATES: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"what happened (?:next|then|after)|and then|then what|what next|phir|uske baad|nantar|pudhe", re.I),
      "What happened next in the situation just discussed ({ctx})?"),
     (re.compile(r"\bwhy not\b", re.I), "Why not the alternative, in the context of {ctx}?"),
+    (re.compile(r"why did (?:it|that|this) happen|what caused (?:it|that|this)|what was the (?:root )?cause", re.I),
+     "What was the cause in the situation just discussed ({ctx})?"),
     (re.compile(r"\b(why|kyun|kyon|how so|how come)\b", re.I), "Why was that the right approach, in the context of {ctx}?"),
     (re.compile(r"what about (?:the )?cost|and the cost|how about cost|cost\?", re.I), "What about cost in the context of {ctx}?"),
     (re.compile(r"what (?:was|were) the (?:result|outcome|impact)|how did (?:it|that) (?:go|end|turn out)|and the (?:result|outcome|impact)", re.I),
@@ -291,12 +306,15 @@ def detect_questions(text: str, state: ConversationState | None = None) -> list[
     flags = screen(corrected)
     lang = detect_language(corrected)
     found: list[tuple[str, str]] = []
+    asks: list[str] = []  # each question as it was put, before a preceding statement is folded into it
     context: list[str] = []
     for part in split_questions(corrected):
         ok, kind = is_question(part)
         if not ok:
             context.append(part)
             continue
+        # "In one line, what is ...?" - a short lead-in says how to answer; it is not part of the question, but it is not noise
+        asks.append(f"{context[-1]}, {part}" if context and len(context[-1].split()) <= 4 else part)
         if context and not kb.find_topics(gloss(part)) and len(part.split()) <= 14 and not _HR_RE.search(part) and (
                 kb.find_topics(gloss(" ".join(context[-2:]))) or not _FOLLOWUP_RE.search(part)):
             # "We see 502 errors on the load balancer, how will you troubleshoot?" - the statement carries the subject
@@ -309,9 +327,13 @@ def detect_questions(text: str, state: ConversationState | None = None) -> list[
         topics = [t.key for t in kb.find_topics(gloss(q), prefer=state.topic_keys if state else None)]
         words = len(_norm(q).split())
         standalone = bool(_HR_RE.search(q) or _PERSONAL_RE.search(q))
+        has_context = bool(i > 0 or (state and (state.topic_keys or state.last_question)))
+        platform_named = any(t in kb.PLATFORM_TOPICS for t in topics)
         follow = not standalone and (
             (bool(_FOLLOWUP_RE.search(q)) and (words <= 9 or not topics)) or (words <= 2 and not topics)
-            or (not topics and bool(_PRONOUN_ONLY.search(q)) and words <= 12))
+            or (not topics and bool(_PRONOUN_ONLY.search(q)) and words <= 12)
+            or (has_context and bool(_CONTINUATION_RE.search(q)) and words <= 14
+                and all(t in kb.RESILIENCE_FAMILY and t not in kb.PLATFORM_TOPICS for t in topics)))
         resolved, needs, clar = q, False, ""
         if follow:
             # a follow-up inside one utterance refers to that utterance's first question, not to older context
@@ -320,7 +342,9 @@ def detect_questions(text: str, state: ConversationState | None = None) -> list[
             if not ctx_q and not ctx_topics:
                 needs, clar = True, "Could you tell me which point you would like me to expand on?"
             else:
-                label = kb.TOPIC_BY_KEY[ctx_topics[0]].title.lower() if ctx_topics else f"the earlier question: {ctx_q.rstrip('?.')}"
+                # name the design under discussion (the platform), not the last detail that was asked about
+                ctx_main = next((k for k in ctx_topics if k in kb.PLATFORM_TOPICS), ctx_topics[0] if ctx_topics else None)
+                label = kb.TOPIC_BY_KEY[ctx_main].title.lower() if ctx_main else f"the earlier question: {ctx_q.rstrip('?.')}"
                 for pat, tpl in _FOLLOW_TEMPLATES:
                     if pat.search(q):
                         resolved = tpl.format(ctx=label, raw=q.rstrip("?. "))
@@ -333,9 +357,11 @@ def detect_questions(text: str, state: ConversationState | None = None) -> list[
         elif i > 0 and not topics and first_topics and _PRONOUN_ONLY.search(q):
             topics = first_topics[:2]
             resolved = f"{q.rstrip('?. ')} (regarding {kb.TOPIC_BY_KEY[first_topics[0]].title.lower()})"
-        if (kind != "follow_up" and state and state.topic_keys and topics and state.topic_keys[0] in kb.RESILIENCE_FAMILY
-                and set(topics) <= kb.RESILIENCE_FAMILY and state.topic_keys[0] not in topics and len(topics) < 3):
-            topics = [*topics, state.topic_keys[0]]  # stay with the platform already under discussion
+        anchor = next((k for k in (state.topic_keys if state else []) if k in kb.PLATFORM_TOPICS), None)
+        if (kind != "follow_up" and anchor and topics and anchor not in topics and not platform_named
+                and any(t in kb.RESILIENCE_FAMILY for t in topics)):
+            # stay with the platform already under discussion: "how would you replicate the data?" is about that design
+            topics = [topics[0], anchor, *topics[1:]][:3]
         if i == 0:
             first_topics = topics
         category, personal = classify(gloss(q), topics)
@@ -346,7 +372,7 @@ def detect_questions(text: str, state: ConversationState | None = None) -> list[
             personal = category in ("behavioral",) or (state.last_case_id is not None)
         if category == "general" and not topics and words <= 3 and not needs:
             needs, clar = True, "Could you clarify what you would like to know?"
-        hint = next((name for name, pat in _FORMAT_HINTS if pat.search(q)), None)
+        hint = next((name for name, pat in _FORMAT_HINTS if pat.search(asks[i])), None)
         nq = _norm(resolved)
         out.append(Detected(
             text=q, resolved_text=resolved, kind=kind, category=category, personal=personal, topic_keys=topics, part_index=i,  # type: ignore[arg-type]

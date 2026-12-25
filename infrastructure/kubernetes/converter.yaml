@@ -1,0 +1,93 @@
+# Sandboxed document converter (LibreOffice DOCX -> PDF, Tesseract). Untrusted documents are opened here only.
+# networkpolicy.yaml gives this pod no egress at all, not even DNS.
+apiVersion: v1
+kind: Service
+metadata:
+  name: careerpilot-converter
+  namespace: careerpilot
+  labels:
+    app.kubernetes.io/name: careerpilot
+    app.kubernetes.io/component: converter
+spec:
+  selector:
+    app.kubernetes.io/name: careerpilot
+    app.kubernetes.io/component: converter
+  ports:
+    - name: http
+      port: 4105
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: careerpilot-converter
+  namespace: careerpilot
+  labels:
+    app.kubernetes.io/name: careerpilot
+    app.kubernetes.io/component: converter
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: careerpilot
+      app.kubernetes.io/component: converter
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: careerpilot
+        app.kubernetes.io/component: converter
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 15
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10002
+        runAsGroup: 10002
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: converter
+          image: careerpilot-converter:0.1.0
+          ports:
+            - name: http
+              containerPort: 4105
+          env:
+            - name: CONVERTER_MAX_MB
+              value: "20"
+            - name: CONVERTER_CONCURRENCY
+              value: "2"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 1536Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 512Mi

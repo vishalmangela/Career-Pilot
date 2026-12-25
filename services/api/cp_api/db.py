@@ -43,6 +43,12 @@ async def session_scope() -> AsyncIterator[AsyncSession]:
 
 
 async def get_db() -> AsyncIterator[AsyncSession]:
+    """The request's database session: committed when the endpoint returns, rolled back when it raises.
+
+    Always declare it as ``Depends(get_db, scope="function")``. With the default request scope the framework
+    runs the commit only after the response has been sent, so a client could read its ``201`` and ask for the
+    new record before it existed (seen by the browser suite as an occasional ``404`` right after a create), and a
+    commit that failed would follow a response that had already said it succeeded."""
     async with session_scope() as session:
         yield session
 

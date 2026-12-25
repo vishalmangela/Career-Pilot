@@ -1,0 +1,119 @@
+# Application database (PostgreSQL 16 with pgvector), single instance.
+# For a managed database (Azure Database for PostgreSQL, Amazon RDS, Cloud SQL) delete this file from
+# kustomization.yaml and set CP_DATABASE_URL in api.yaml / worker.yaml / migrate-job.yaml from your own Secret.
+# The managed server must have the "vector" extension available.
+apiVersion: v1
+kind: Service
+metadata:
+  name: careerpilot-postgres
+  namespace: careerpilot
+  labels:
+    app.kubernetes.io/name: careerpilot
+    app.kubernetes.io/component: postgres
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: careerpilot
+    app.kubernetes.io/component: postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: careerpilot-postgres
+  namespace: careerpilot
+  labels:
+    app.kubernetes.io/name: careerpilot
+    app.kubernetes.io/component: postgres
+spec:
+  serviceName: careerpilot-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: careerpilot
+      app.kubernetes.io/component: postgres
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: careerpilot
+        app.kubernetes.io/component: postgres
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: pgvector/pgvector:1.0.0-pg16-trixie@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+          args: ["-c", "shared_buffers=256MB", "-c", "password_encryption=scram-sha-256"]
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: careerpilot
+            - name: POSTGRES_DB
+              value: careerpilot
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: careerpilot-secrets
+                  key: postgres-password
+            - name: POSTGRES_INITDB_ARGS
+              value: --data-checksums --auth-host=scram-sha-256
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "careerpilot", "-d", "careerpilot", "-h", "127.0.0.1"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "careerpilot", "-d", "careerpilot", "-h", "127.0.0.1"]
+            initialDelaySeconds: 60
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 1536Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: run
+              mountPath: /var/run/postgresql
+            - name: shm
+              mountPath: /dev/shm
+      volumes:
+        - name: run
+          emptyDir: {}
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 256Mi
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 20Gi

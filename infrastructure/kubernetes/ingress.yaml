@@ -1,0 +1,40 @@
+# One origin: /api goes to the API, everything else to the web UI. /metrics is not routed to the API.
+# Written for ingress-nginx; other controllers need their own equivalents of the three annotations
+# (no response buffering and a long read timeout for server-sent events, and the upload size limit).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: careerpilot
+  namespace: careerpilot
+  labels:
+    app.kubernetes.io/name: careerpilot
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "960"
+    nginx.ingress.kubernetes.io/proxy-body-size: 20m
+    # with cert-manager installed, uncomment and name your issuer:
+    # cert-manager.io/cluster-issuer: letsencrypt-production
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - careerpilot.example.com
+      secretName: careerpilot-tls
+  rules:
+    - host: careerpilot.example.com
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: careerpilot-api
+                port:
+                  name: http
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: careerpilot-web
+                port:
+                  name: http

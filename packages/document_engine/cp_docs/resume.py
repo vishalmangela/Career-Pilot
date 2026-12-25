@@ -131,6 +131,8 @@ class JDTerms(BaseModel):
     mandatory: list[str] = Field(default_factory=list)
     preferred: list[str] = Field(default_factory=list)
     terms: dict[str, str] = Field(default_factory=dict)  # skill_key -> exact wording used in the JD
+    mandatory_certs: list[str] = Field(default_factory=list)  # certification keys the JD states as mandatory
+    mandatory_degree: str | None = None  # "bachelor" | "master" | "doctorate" when the JD requires one
 
 
 def _by_type(facts: list[PFact], t: str) -> list[PFact]:

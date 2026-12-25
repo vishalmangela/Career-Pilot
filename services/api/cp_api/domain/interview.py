@@ -35,7 +35,7 @@ from ..db import session_scope
 from ..deps import redis_client
 from ..errors import Conflict, Forbidden, PolicyBlocked, Unprocessable
 from ..security import content_hash, decrypt_json, encrypt_json
-from ..telemetry import log
+from ..telemetry import ANSWER_LATENCY, log
 from . import profile, retrieval
 from .runs import agent_run
 
@@ -412,6 +412,24 @@ async def set_practice_status(ctx: Ctx, question_id: uuid.UUID, status: Literal[
     return question_view(qrow, full=False)
 
 
+def jd_change_summary(diff: dict[str, Any] | None) -> dict[str, Any]:
+    """What changed between two revisions of a posting, in the few terms the workspace shows. Empty parts are left out."""
+    d = diff or {}
+
+    def side(key: str, which: str) -> list[str]:
+        return list((d.get(key) or {}).get(which) or [])
+
+    summary = {
+        "title": d.get("title"),
+        "skills_added": list(d.get("added_skill_keys") or []), "skills_removed": list(d.get("removed_skill_keys") or []),
+        "certifications_added": side("certifications", "added"), "certifications_removed": side("certifications", "removed"),
+        "topics_added": side("topics", "added"), "topics_removed": side("topics", "removed"),
+        "locations_added": side("locations", "added"), "locations_removed": side("locations", "removed"),
+        "fields_changed": d.get("fields") or {}, "affected_topics": list(d.get("affected_topics") or []),
+    }
+    return {k: v for k, v in summary.items() if v}
+
+
 async def on_jd_changed(ctx: Ctx, job_id: uuid.UUID, diff: dict[str, Any] | None = None) -> dict[str, Any]:
     """A job description changed: refresh affected preparation. Submitted history (pinned revisions) is not touched."""
     apps_ = (await ctx.db.execute(scoped(ctx, m.Application).where(m.Application.job_id == job_id))).scalars().all()
@@ -438,7 +456,7 @@ async def on_jd_changed(ctx: Ctx, job_id: uuid.UUID, diff: dict[str, Any] | None
         research = dict(ws.research or {})
         changes = list(research.get("jd_changes", []))
         changes.append({"at": utcnow().isoformat(), "jd_revision_id": str(job.current_revision_id) if job.current_revision_id else None,
-                        "summary": {k: v for k, v in (diff or {}).items() if k in ("added", "removed", "changed", "topics_added", "topics_removed")},
+                        "summary": jd_change_summary(diff),
                         "submitted_history": "unchanged" if ws.documents_state == "submitted" else "not submitted yet"})
         research["jd_changes"] = changes[-20:]
         ws.research = research
@@ -564,15 +582,30 @@ def _k(kind: str, *parts: Any) -> str:
     return "cp:" + kind + ":" + ":".join(str(p) for p in parts)
 
 
+def _seal(value: Any, context: Any) -> str:
+    """Working memory is encrypted before it leaves the process: Redis never holds readable interview text."""
+    return encrypt_json(value, purpose="session_memory", context=str(context))
+
+
+def _unseal(raw: str | None, context: Any) -> Any:
+    if not raw:
+        return None
+    try:
+        return decrypt_json(raw, purpose="session_memory", context=str(context))
+    except Exception:  # noqa: BLE001 - unreadable working memory is treated as absent
+        return None
+
+
 async def _load_state(ctx: Ctx, s: m.InterviewSession) -> listening.ConversationState:
-    raw = await redis_client().get(_k("sess", ctx.tenant_id, ctx.user_id, s.id, "state"))
-    if raw:
-        return listening.ConversationState.model_validate_json(raw)
+    """The session's short-term context. It lives in Redis, encrypted, until the session stops or the key expires."""
+    data = _unseal(await redis_client().get(_k("sess", ctx.tenant_id, ctx.user_id, s.id, "state")), s.id)
+    if data:
+        return listening.ConversationState.model_validate(data)
     return listening.ConversationState(application_id=str(s.application_id))
 
 
 async def _save_state(ctx: Ctx, s: m.InterviewSession, state: listening.ConversationState) -> None:
-    await redis_client().setex(_k("sess", ctx.tenant_id, ctx.user_id, s.id, "state"), SESSION_TTL_S, state.model_dump_json())
+    await redis_client().setex(_k("sess", ctx.tenant_id, ctx.user_id, s.id, "state"), SESSION_TTL_S, _seal(state.model_dump(mode="json"), s.id))
 
 
 async def _bump(ctx: Ctx, session_id: uuid.UUID) -> int:
@@ -611,7 +644,8 @@ class SessionIn(BaseModel):
     mode: Literal["typed", "mock", "live"] = "typed"
     interview_id: uuid.UUID | None = None
     persona: Literal["engineer", "architect", "delivery", "executive"] | None = None
-    language: Literal["en", "hi", "mr", "hinglish"] | None = None
+    language: Literal["en", "hi", "mr", "hinglish"] | None = None  # language of the answers
+    spoken_language: Literal["en", "en-IN", "hi", "mr", "hinglish"] | None = None  # language spoken in the interview
     answer_format: str | None = None
     history_enabled: bool = False
     history_days: int = Field(default=7, ge=1, le=90)
@@ -656,6 +690,7 @@ async def start_session(ctx: Ctx, application_id: uuid.UUID, body: SessionIn) ->
     prefs = await profile.get_prefs(ctx)
     job = await owned(ctx, m.Job, app.job_id, what="job")
     cfg = {"persona": body.persona or _persona_for(job), "language": body.language or prefs.answer_language or "en",
+           "spoken_language": body.spoken_language or "en-IN",
            "answer_format": body.answer_format if body.answer_format in answering.FORMATS else None, "capture_source": body.capture_source,
            "platform": body.platform, "interviewer_seniority": body.interviewer_seniority, "round_type": body.round_type,
            "round_minutes": body.round_minutes, "question_seconds": body.question_seconds, "probing": body.probing, "clock": body.clock}
@@ -674,6 +709,13 @@ async def start_session(ctx: Ctx, application_id: uuid.UUID, body: SessionIn) ->
 
 async def _session(ctx: Ctx, session_id: uuid.UUID, *, lock: bool = False) -> m.InterviewSession:
     return await owned(ctx, m.InterviewSession, session_id, lock=lock, what="session")
+
+
+async def list_sessions(ctx: Ctx, application_id: uuid.UUID, *, limit: int = 50) -> list[m.InterviewSession]:
+    """The caller's sessions for one application, newest first (state and settings only; never what was said)."""
+    app = await owned(ctx, m.Application, application_id, what="application")
+    stmt = scoped(ctx, m.InterviewSession).where(m.InterviewSession.application_id == app.id)
+    return list((await ctx.db.execute(stmt.order_by(m.InterviewSession.started_at.desc()).limit(limit))).scalars())
 
 
 async def set_session_state(ctx: Ctx, session_id: uuid.UUID, action: Literal["pause", "resume", "stop", "activate", "clear"]) -> m.InterviewSession:
@@ -725,6 +767,7 @@ async def delete_history(ctx: Ctx, session_id: uuid.UUID) -> int:
 
 
 def _record_latency(s: m.InterviewSession, name: str, ms: float) -> None:
+    ANSWER_LATENCY.labels(name).observe(ms / 1000.0)
     met = dict(s.metrics or {})
     lat = dict(met.get("latency_ms", {}))
     lat[name] = [*lat.get(name, [])[-499:], round(ms, 1)]
@@ -745,13 +788,45 @@ def percentiles(values: list[float]) -> dict[str, float | int | None]:
     return {"n": len(v), "p50": pct(0.50), "p95": pct(0.95), "p99": pct(0.99), "max": round(v[-1], 1)}
 
 
+def hardware() -> dict[str, Any]:
+    """The machine the API process runs on. Latency percentiles mean nothing without it."""
+    import os
+    import platform
+
+    mem_gb: float | None = None
+    try:
+        if platform.system() == "Windows":
+            import ctypes
+
+            class _Mem(ctypes.Structure):
+                _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong), *[(n, ctypes.c_ulonglong) for n in (
+                    "ullTotalPhys", "ullAvailPhys", "ullTotalPageFile", "ullAvailPageFile", "ullTotalVirtual", "ullAvailVirtual", "ullAvailExtendedVirtual")]]
+
+            st = _Mem()
+            st.dwLength = ctypes.sizeof(_Mem)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st)):  # type: ignore[attr-defined]
+                mem_gb = round(st.ullTotalPhys / 2**30, 1)
+        else:
+            mem_gb = round(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30, 1)
+    except (OSError, ValueError, AttributeError):
+        mem_gb = None
+    return {"os": f"{platform.system()} {platform.release()}", "machine": platform.machine(), "processor": platform.processor() or None,
+            "logical_cpus": os.cpu_count(), "memory_gb": mem_gb, "python": platform.python_version()}
+
+
 def latency_report(s: m.InterviewSession) -> dict[str, Any]:
+    """Percentiles of what this session measured, against the targets. A miss is counted and shown, never hidden."""
     lat = (s.metrics or {}).get("latency_ms", {})
     out: dict[str, Any] = {}
     for name, target in LATENCY_TARGETS_MS.items():
         p = percentiles([float(x) for x in lat.get(name, [])])
         out[name] = {**p, "target_ms": target, "met": None if p["p95"] is None else p["p95"] <= target,
                      "misses": sum(1 for x in lat.get(name, []) if x > target)}
+    out["transcription"] = {**percentiles([float(x) for x in lat.get("transcription", [])]), "target_ms": None, "met": None, "misses": 0,
+                            "note": "time spent in the speech engine per chunk; part of partial_transcript"}
+    out["measured_on"] = hardware()
+    out["fallbacks"] = {"transcription": "if no permitted speech engine answers, typed or pasted input is used",
+                        "answer": f"a model re-wording slower than {POLISH_DEADLINE_S:.0f} s is abandoned and the composed answer is shown"}
     return out
 
 
@@ -793,6 +868,92 @@ async def ingest(ctx: Ctx, session_id: uuid.UUID, body: IngestIn) -> dict[str, A
             "corrections": found[0].corrections if found else listening.correct_vocabulary(body.text)[1]}
 
 
+class AudioOpts(BaseModel):
+    final: bool | None = None  # None: the server decides from the pause after the last word
+    source: Literal["microphone", "meeting_audio"] = "microphone"
+    spoken_language: Literal["en", "en-IN", "hi", "mr", "hinglish"] | None = None
+    speech_started_ms: float | None = None  # client clock: when speech began in this chunk
+    client_sent_ms: float | None = None  # client clock: when the chunk was sent
+    engine: str | None = Field(default=None, max_length=120)
+
+
+_TRAILING_OPEN = ("and", "or", "but", "so", "because", "also", "then", "plus", "with", "like", "aur", "ya", "lekin", "toh", "ani", "pan")
+
+
+def utterance_boundary(text: str, trailing_silence_ms: int) -> dict[str, Any]:
+    """Decide whether the speaker has finished. The pause that counts as an ending adapts to what was said:
+    a complete question ends on a short pause, a sentence left hanging on a joining word needs a long one."""
+    words = text.strip().rstrip(".,").lower().split()
+    if not words:
+        threshold, why = 900, "nothing recognised yet"
+    elif words[-1] in _TRAILING_OPEN:
+        threshold, why = 1500, "the sentence ends on a joining word"
+    elif text.rstrip().endswith("?") or any(listening.is_question(q)[0] for q in listening.split_questions(text)[-1:]):
+        threshold, why = 450, "a complete question was heard"
+    else:
+        threshold, why = 800, "a statement so far"
+    return {"final": trailing_silence_ms >= threshold, "trailing_silence_ms": trailing_silence_ms, "threshold_ms": threshold, "reason": why}
+
+
+async def audio(ctx: Ctx, session_id: uuid.UUID, wav: bytes, opts: AudioOpts) -> dict[str, Any]:
+    """Recognise one chunk of audio and pass the text to the listener.
+
+    The audio exists only in this call's memory: it is not written to the database, a file, a cache, a log or
+    a trace, and neither is the recognised text. Capture must have been switched on for the session, with
+    the consent that source needs. While the session is paused or ended the audio is dropped unread."""
+    from cp_gateway import speech as sp
+
+    from . import speech as stt
+
+    t0 = time.perf_counter()
+    s = await _session(ctx, session_id, lock=True)
+    if s.status != "active":
+        return {"accepted": False, "reason": s.status, "questions": [], "transcribed": False}
+    cfg, consent = s.config or {}, s.consent or {}
+    if s.mode == "live" and not consent.get("live_assistance"):
+        raise PolicyBlocked("live assistance was not permitted for this session", code="consent_required")
+    if cfg.get("capture_source") not in ("microphone", "meeting_audio"):
+        raise PolicyBlocked("audio capture was not switched on for this session", code="capture_not_enabled")
+    if opts.source == "meeting_audio" and (cfg.get("capture_source") != "meeting_audio" or not consent.get("other_participants_audio")):
+        raise PolicyBlocked("other participants' audio may not be processed in this session", code="participant_consent_required")
+    try:
+        clip = sp.Audio.from_wav(wav)
+    except sp.SpeechError as e:
+        raise Unprocessable(e.detail or "unreadable audio", code="bad_audio") from e
+    vad = sp.voice_activity(clip)
+    activity = {"speech": vad.speech, "speech_ms": vad.speech_ms, "audio_ms": clip.duration_ms, "snr_db": vad.snr_db,
+                "trailing_silence_ms": clip.duration_ms - vad.segments[-1][1] if vad.segments else clip.duration_ms}
+    if not vad.speech:  # silence and background noise are never sent to an engine
+        return {"accepted": True, "transcribed": False, "reason": "no_speech", "activity": activity, "questions": [], "text": "",
+                "boundary": utterance_boundary("", activity["trailing_silence_ms"])}
+    try:
+        rec = await stt.recognise(ctx, sp.trim_to_speech(clip, vad), language=opts.spoken_language or cfg.get("spoken_language") or "en-IN",
+                                  only=opts.engine)
+    except PolicyBlocked as e:
+        if e.code != "agent_disabled":
+            raise
+        rec = {"transcribed": False, "reason": "capability_disabled", "attempts": [], "excluded": [], "text": ""}
+    server_ms = (time.perf_counter() - t0) * 1000.0
+    out: dict[str, Any] = {"accepted": True, "transcribed": rec["transcribed"], "activity": activity, "engine": rec.get("engine"),
+                           "evidence": rec.get("evidence"), "attempts": rec["attempts"], "excluded": rec["excluded"],
+                           "failed_over": bool(rec.get("failed_over")), "server_ms": round(server_ms, 1), "questions": [], "text": ""}
+    if not rec["transcribed"]:
+        out |= {"reason": rec.get("reason"), "fallback": "Type or paste the question: typed input needs no speech engine."}
+        return out
+    _record_latency(s, "transcription", float(rec.get("latency_ms") or 0.0))
+    if opts.speech_started_ms is not None and opts.client_sent_ms is not None:
+        _record_latency(s, "partial_transcript", max(0.0, opts.client_sent_ms - opts.speech_started_ms) + server_ms)
+    boundary = utterance_boundary(rec["text"], activity["trailing_silence_ms"])
+    final = boundary["final"] if opts.final is None else opts.final
+    out |= {"text": rec["text"], "interim": rec["interim"], "segments": rec["segments"], "speakers": rec.get("speakers", []),
+            "recognised": rec.get("recognised"), "boundary": boundary | {"final": final, "decided_by": "pause" if opts.final is None else "client"},
+            "stt_corrections": rec["corrections"]}
+    if rec["text"].strip():
+        fed = await ingest(ctx, session_id, IngestIn(text=rec["text"][:4000], final=final, source=opts.source))
+        out |= {"questions": fed["questions"], "detection_ms": fed.get("detection_ms"), "corrections": fed.get("corrections", [])}
+    return out
+
+
 class AskIn(BaseModel):
     text: str = Field(min_length=1, max_length=4000)
     format: str | None = None
@@ -817,11 +978,84 @@ async def _snippets(ctx: Ctx, application_id: uuid.UUID, query: str) -> list[dic
         return await retrieval.search(c2, query, application_id=application_id, owner_types=["jd", "resume"], k=4)
 
 
-async def _material_parallel(ctx: Ctx) -> tuple[list[PFact], list[CaseDoc], dict[str, str], str]:
+async def _material_parallel(ctx: Ctx) -> tuple[list[PFact], list[CaseDoc], dict[str, str], str, list[str]]:
     async with session_scope() as db:
         c2 = Ctx(db=db, tenant_id=ctx.tenant_id, user_id=ctx.user_id, role=ctx.role, actor_type=ctx.actor_type, actor_id=ctx.actor_id, session_kind=ctx.session_kind,
                  correlation_id=ctx.correlation_id)
-        return await material(c2)
+        return (*await material(c2), await confidential_terms(c2))
+
+
+async def confidential_terms(ctx: Ctx) -> list[str]:
+    """Strings that must not appear in an answer or in anything sent to a model provider: customers whose
+    identity was not cleared, terms marked internal on a case, the title and customer of a confidential case,
+    and the statements of confidential facts."""
+    terms: list[str] = []
+    for p in await profile.list_projects(ctx):
+        terms += [str(t) for t in (p.internal_terms or []) if t]
+        if p.customer_name and (not p.customer_identity_cleared or p.confidentiality == "confidential"):
+            terms.append(p.customer_name)
+        if p.confidentiality == "confidential":
+            terms.append(p.title)
+    rows = await ctx.db.execute(scoped(ctx, m.CareerFact).where(m.CareerFact.confidentiality == "confidential"))
+    terms += [f.statement for f in rows.scalars() if f.statement]
+    return sorted({t.strip() for t in terms if t and len(t.strip()) >= 3}, key=len, reverse=True)
+
+
+POLISH_DEADLINE_S = 3.0  # a re-wording that takes longer than this is abandoned: the composed answer is already there
+
+
+def _scrub(a: Answer, terms: list[str]) -> int:
+    """Last line of defence: replace any confidential term that reached an answer. Returns how many were replaced."""
+    import re
+
+    n = 0
+    for t in terms:
+        pat = re.compile(re.escape(t), re.IGNORECASE)
+        for field_name in ("text", "expanded", "diagram"):
+            new, k = pat.subn("[redacted]", getattr(a, field_name))
+            if k:
+                setattr(a, field_name, new)
+                n += k
+        pts = []
+        for pt in a.talking_points:
+            new, k = pat.subn("[redacted]", pt)
+            n += k
+            pts.append(new)
+        a.talking_points = pts
+    return n
+
+
+async def _polish(ctx: Ctx, det: listening.Detected, a: Answer, facts: list[PFact], cases: list[CaseDoc], terms: list[str]) -> dict[str, Any]:
+    """Optional re-wording of a composed answer by a model.
+
+    The composed answer stands unless a permitted provider answered in time and its text passed every check:
+    no personal claim that is not in the verified material, no confidential term, not empty and not much longer
+    than the format allows. A provider outage therefore changes nothing the candidate relies on."""
+    from . import gateway as gw
+
+    if a.needs_clarification or not a.text.strip():
+        return {"used": False, "reason": "nothing_to_reword"}
+    shown = "\n".join(f"- {f.statement}" for f in facts[:40])
+    try:
+        out = await gw.model_call(ctx, "answer_generation", "answer.polish",
+                                  {"question": det.resolved_text, "facts": shown, "draft": a.text, "format": a.format},
+                                  sensitive=True, confidential_terms=terms, deadline_s=POLISH_DEADLINE_S)
+    except PolicyBlocked:
+        return {"used": False, "reason": "capability_disabled"}
+    info = out.public() | {"excluded": out.excluded}
+    if not out.used:
+        return info
+    text = out.text.strip()
+    review = answering.review_draft(text, facts, cases)
+    low = text.lower()
+    problems = [*(["unsupported_claims"] if not review["ok"] else []), *(["confidential_term"] if any(t.lower() in low for t in terms) else []),
+                *(["empty"] if not text else []), *(["too_long"] if a.word_limits[1] and len(text.split()) > a.word_limits[1] * 1.25 else [])]
+    if problems:
+        return info | {"used": False, "reason": "rewrite_rejected", "rejected_because": problems,
+                       "removed_claims": len(review["removed"])}
+    a.text, a.word_count = text, len(text.split())
+    a.within_limits = not a.word_limits[1] or a.word_limits[0] <= a.word_count <= a.word_limits[1]
+    return info
 
 
 async def prepare_answers(ctx: Ctx, session_id: uuid.UUID, body: AskIn) -> tuple[m.InterviewSession, int, list[Answer], dict[str, float]]:
@@ -839,8 +1073,12 @@ async def prepare_answers(ctx: Ctx, session_id: uuid.UUID, body: AskIn) -> tuple
         found = [listening.Detected(text=body.text, resolved_text=body.text, kind="implied", category="general",
                                     needs_clarification=True, clarification="I did not find a question in that. What would you like answered?")]
     t_detect = time.perf_counter()
-    (facts, cases, hr, mrev), snippets = await asyncio.gather(_material_parallel(ctx), _snippets(ctx, s.application_id, found[0].resolved_text))
+    (facts, cases, hr, mrev, terms), snippets = await asyncio.gather(_material_parallel(ctx), _snippets(ctx, s.application_id, found[0].resolved_text))
     t_retrieve = time.perf_counter()
+    from .runs import agent_settings
+
+    settings = await agent_settings(ctx, "answer_generation")
+    reword = bool(settings["enabled"] and settings["use_model"])
     persona = body.persona or cfg.get("persona") or "architect"
     language = body.language or cfg.get("language") or "en"
     fmt = _apply_action(body.format or cfg.get("answer_format"), body.action)
@@ -849,16 +1087,21 @@ async def prepare_answers(ctx: Ctx, session_id: uuid.UUID, body: AskIn) -> tuple
     for det in found:
         ck = _k("ans", ctx.tenant_id, ctx.user_id, s.application_id,
                 hashlib.sha256(f"{det.resolved_text}|{fmt}|{persona}|{language}|{state.last_case_id}|{mrev}".encode()).hexdigest()[:32])
-        cached = None if body.action == "regenerate" or det.kind == "follow_up" else await r.get(ck)
+        cached = None if body.action == "regenerate" or det.kind == "follow_up" else _unseal(await r.get(ck), ck)
         if cached:
-            a = Answer.model_validate_json(cached)
+            # the cache holds the composed answer only; the question as asked comes from this request
+            a = Answer.model_validate(cached | {"question": det.text, "resolved_question": det.resolved_text})
         else:
             a = answering.compose(det, facts=facts, cases=cases, fmt=fmt, persona=persona, language=language, state=state, hr_answers=hr)
             for sn in snippets[:2]:
                 if sn["similarity"] > 0.12 or sn["keyword_rank"] > 0.01:
                     a.evidence.append({"type": sn["owner_type"], "id": sn["owner_id"], "excerpt": sn["content"][:240]})
             if not a.needs_clarification and not a.removed_claims:
-                await r.setex(ck, ANSWER_CACHE_TTL_S, a.model_dump_json())
+                await r.setex(ck, ANSWER_CACHE_TTL_S, _seal(a.model_dump(mode="json") | {"question": "", "resolved_question": ""}, ck))
+        a.model = await _polish(ctx, det, a, facts, cases, terms) if reword else {"used": False, "reason": "model_not_enabled_for_capability"}
+        scrubbed = _scrub(a, terms)
+        if scrubbed:
+            a.model["confidential_terms_removed"] = scrubbed
         answers.append(a)
         if not a.needs_clarification:
             listening.update_state(state, det, answer_points=a.talking_points, answer_text=a.text, fmt=a.format,
@@ -885,7 +1128,10 @@ async def ask(ctx: Ctx, session_id: uuid.UUID, body: AskIn) -> dict[str, Any]:
         for name, v in (("detection", timings["detection"]), ("first_token", timings["detection"] + timings["retrieval"] + timings["compose"]),
                         ("concise", total), ("expanded", total)):
             _record_latency(s, name, v)
-        run.output = {"answers": len(answers), "sources": [a.source for a in answers], "removed_claims": sum(len(a.removed_claims) for a in answers)}
+        run.output = {"answers": len(answers), "sources": [a.source for a in answers], "removed_claims": sum(len(a.removed_claims) for a in answers),
+                      "model": [{k: a.model.get(k) for k in ("used", "provider", "reason", "evidence")} for a in answers]}
+        if any(a.model.get("used") for a in answers):
+            run.engine, run.provider_name = "model", next(a.model.get("provider") for a in answers if a.model.get("used"))
         run.evidence = [e for a in answers for e in a.evidence if e.get("type") in ("case", "fact")][:8]
         run.decision = "answers composed from verified material and sourced general knowledge"
     state = await _load_state(ctx, s)
@@ -973,12 +1219,12 @@ _ROUND_CATS = {"technical": ["high_priority", "advanced_technical", "troubleshoo
 
 
 async def _mock_state(ctx: Ctx, s: m.InterviewSession) -> dict[str, Any]:
-    raw = await redis_client().get(_k("sess", ctx.tenant_id, ctx.user_id, s.id, "mock"))
-    return json.loads(raw) if raw else {"asked": [], "current": None, "elapsed_s": 0.0, "probes": [], "index": 0}
+    data = _unseal(await redis_client().get(_k("sess", ctx.tenant_id, ctx.user_id, s.id, "mock")), s.id)
+    return data or {"asked": [], "current": None, "elapsed_s": 0.0, "probes": [], "index": 0}
 
 
 async def _save_mock(ctx: Ctx, s: m.InterviewSession, st: dict[str, Any]) -> None:
-    await redis_client().setex(_k("sess", ctx.tenant_id, ctx.user_id, s.id, "mock"), SESSION_TTL_S, json.dumps(st))
+    await redis_client().setex(_k("sess", ctx.tenant_id, ctx.user_id, s.id, "mock"), SESSION_TTL_S, _seal(st, s.id))
 
 
 def _elapsed(s: m.InterviewSession, st: dict[str, Any]) -> float:
@@ -1124,7 +1370,8 @@ async def finish_session(ctx: Ctx, session_id: uuid.UUID) -> dict[str, Any]:
         rows = [{"tenant_id": ctx.tenant_id, "user_id": ctx.user_id, "application_id": s.application_id, "feedback_id": fb.id,
                  "question_id": uuid.UUID(it["question_id"]) if it.get("question_id") else None, "kind": it["kind"], "topic": str(it["topic"])[:80],
                  "prompt": it["prompt"], "due_on": datetime.fromisoformat(it["due_on"]).date(), "interval_days": it["interval_days"],
-                 "ease": it["ease"], "repetitions": 0, "last_score": it.get("last_score"), "status": "due"} for it in plan["items"]]
+                 "ease": it["ease"], "repetitions": 0, "last_score": it.get("last_score"), "status": "due", "position": pos}
+                for pos, it in enumerate(plan["items"])]
         if rows:
             await ctx.db.execute(pg_insert(m.PracticeItem).values(rows))
         run.output = {"overall": report["overall"], "readiness": report["readiness"], "practice_items": len(rows)}
@@ -1143,6 +1390,7 @@ def feedback_view(fb: m.Feedback) -> dict[str, Any]:
 
 
 async def list_feedback(ctx: Ctx, application_id: uuid.UUID) -> list[dict[str, Any]]:
+    await owned(ctx, m.Application, application_id, what="application")  # somebody else's id is "not found", not an empty list
     rows = (await ctx.db.execute(scoped(ctx, m.Feedback).where(m.Feedback.application_id == application_id)
                                  .order_by(m.Feedback.created_at))).scalars().all()
     return [feedback_view(r) for r in rows]
@@ -1154,7 +1402,7 @@ async def list_practice(ctx: Ctx, application_id: uuid.UUID | None = None, *, du
         stmt = stmt.where(m.PracticeItem.application_id == application_id)
     if due_only:
         stmt = stmt.where(m.PracticeItem.due_on <= (today or utcnow().date()), m.PracticeItem.status == "due")
-    rows = (await ctx.db.execute(stmt.order_by(m.PracticeItem.due_on, m.PracticeItem.created_at).limit(500))).scalars().all()
+    rows = (await ctx.db.execute(stmt.order_by(m.PracticeItem.due_on, m.PracticeItem.created_at, m.PracticeItem.position, m.PracticeItem.id).limit(500))).scalars().all()
     return [practice_view(p) for p in rows]
 
 

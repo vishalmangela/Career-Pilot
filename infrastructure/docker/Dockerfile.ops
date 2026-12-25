@@ -1,0 +1,28 @@
+# syntax=docker/dockerfile:1.7
+# CareerPilot AI — operations image: backup and restore.
+#
+# Built on the same PostgreSQL image the stack runs, so pg_dump / pg_restore always match the server version and
+# the pgvector extension is present. Adds Python and its cryptography package for the optional archive encryption.
+# It is a one-shot tool (compose profile "ops", Kubernetes CronJob); it is never a long-running service.
+#
+#   docker build -f infrastructure/docker/Dockerfile.ops -t careerpilot-ops:local .
+ARG POSTGRES_IMAGE=pgvector/pgvector:1.0.0-pg16-trixie@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+
+FROM ${POSTGRES_IMAGE} AS ops
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3 python3-cryptography \
+ && rm -rf /var/lib/apt/lists/*
+COPY --chown=root:root scripts/backup.py scripts/restore.py /opt/ops/
+# A named volume that is first mounted by this image takes its ownership from this directory: give it to the
+# application user (uid/gid 10001 in the api and worker images) so a restore into a brand-new volume leaves a
+# directory the application can write to.
+RUN mkdir -p /data /backups && chown 10001:10001 /data
+LABEL org.opencontainers.image.title="CareerPilot AI operations (backup / restore)"
+WORKDIR /tmp
+# The stack runs this as root with every capability dropped except the four needed to read the data volume and
+# hand restored files back to the application user (see compose.prod.yml). There is no listening port.
+ENTRYPOINT ["python3"]
+CMD ["/opt/ops/backup.py", "--help"]

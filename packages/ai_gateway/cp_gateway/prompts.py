@@ -89,6 +89,14 @@ _p(Prompt(
     user="<facts>{{facts}}</facts>\n<question>{{question}}</question>",
 ))
 _p(Prompt(
+    key="assistant.answer", version="v2", max_tokens=700,
+    system=("You re-word a drafted answer to the candidate's question about their own job search so that it reads "
+            "naturally. Keep every figure, name and caveat exactly as drafted, keep it at least as short, and do not "
+            "claim to have done anything. If the draft says something is not known, keep saying so. "
+            + NO_NEW_FACTS + " " + UNTRUSTED),
+    user="<question>{{question}}</question>\n<facts>{{facts}}</facts>\n<draft>{{draft}}</draft>",
+))
+_p(Prompt(
     key="compare.freeform", version="v1", max_tokens=400,
     system="You are being compared with other models on the same request. Answer directly and briefly.",
     user="{{prompt}}",

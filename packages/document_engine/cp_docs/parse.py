@@ -178,8 +178,13 @@ def parse_document(data: bytes, filename: str = "", *, ocr: Callable[[bytes], st
             used_ocr = False
             if len(text) < 20 and ocr is not None:
                 pix = page.get_pixmap(dpi=200)
-                text = _clean(ocr(pix.tobytes("png")))
-                used_ocr = bool(text)
+                recognised = _clean(ocr(pix.tobytes("png")))
+                used_ocr = bool(recognised)
+                if used_ocr:
+                    text = recognised
+                else:   # say so: an empty page must not look like a page that was read
+                    warnings.append(f"page {i} has no selectable text and no text was recognised in its image "
+                                    "(OCR is not installed, is switched off, or found nothing readable)")
             elif len(text) < 20:
                 warnings.append(f"page {i} has no selectable text and OCR is unavailable")
             pages.append(Page(i, text, used_ocr))
@@ -205,7 +210,11 @@ def parse_document(data: bytes, filename: str = "", *, ocr: Callable[[bytes], st
     if kind in IMAGE_KINDS:
         if ocr is None:
             return ParsedDoc(kind, mime, [Page(1, "", False)], {}, ["OCR is unavailable; image stored without text"])
-        return ParsedDoc(kind, mime, [Page(1, _clean(ocr(data)), True)], {}, warnings)
+        text = _clean(ocr(data))
+        if not text:
+            warnings.append("no text was recognised in the image (OCR is not installed, is switched off, or found "
+                            "nothing readable); the image is stored without text")
+        return ParsedDoc(kind, mime, [Page(1, text, bool(text))], {}, warnings)
     text = _decode(data)
     if kind == "csv":
         rows = list(csv.reader(io.StringIO(text)))

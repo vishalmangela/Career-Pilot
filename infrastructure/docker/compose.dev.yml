@@ -33,14 +33,17 @@ services:
       retries: 20
 
   temporal:
-    image: temporalio/temporal:1.5.1
+    # Temporal CLI dev server (server 1.29.1): single process, SQLite persistence. Development and tests only;
+    # the production stack runs the Temporal server against PostgreSQL.
+    image: temporalio/temporal:1.5.1@sha256:597a5dbbcc6e7716b326dde4a51622d5ea0879eb0cf06ff8a94381361d0a987d
     profiles: ["temporal"]
-    command: ["server", "start-dev", "--ip", "0.0.0.0", "--namespace", "careerpilot", "--db-filename", "/data/temporal.db"]
+    command: ["server", "start-dev", "--ip", "0.0.0.0", "--namespace", "careerpilot", "--db-filename", "/home/temporal/temporal.db"]
     ports:
       - "127.0.0.1:4133:7233"
       - "127.0.0.1:4134:8233"
     volumes:
-      - cp_dev_temporal:/data
+      # mounted on the image's own home directory so the volume is created owned by its non-root user
+      - cp_dev_temporal:/home/temporal
 
   dev:
     profiles: ["dev"]

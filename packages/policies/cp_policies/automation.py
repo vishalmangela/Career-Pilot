@@ -491,6 +491,12 @@ def _cmp(op: str, left: Any, right: Any) -> bool:
     return False
 
 
+# Application statuses a policy may still work on. Everything is idempotent, so an application whose
+# documents are prepared but which has not gone out (a daily cap, a pending approval, an interrupted run)
+# stays in scope and is finished by a later run. Once it is being submitted, or after, a policy leaves it alone.
+OPEN_FOR_POLICY = (None, "discovered", "analyzed", "shortlisted", "resume_generated", "review", "approved")
+
+
 def search_match(search: Search, job: JobView, now: datetime) -> tuple[bool, list[str]]:
     """Does the job fall inside the policy's search? Returns ``(matched, reasons_for_exclusion)``."""
     why: list[str] = []
@@ -512,9 +518,8 @@ def search_match(search: Search, job: JobView, now: datetime) -> tuple[bool, lis
         why.append("source not selected")
     if job.employer and job.employer.lower() in {e.lower() for e in search.exclude_employers}:
         why.append("employer excluded")
-    if search.exclude_prior_applications and job.has_application and job.application_status not in (
-            None, "discovered", "analyzed", "shortlisted"):
-        why.append("already applied or in progress")
+    if search.exclude_prior_applications and job.has_application and job.application_status not in OPEN_FOR_POLICY:
+        why.append("already applied, or the application is closed")
     return (not why), why
 
 

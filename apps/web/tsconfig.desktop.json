@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "plugins": [],
+    "types": ["vite/client"],
+    "paths": {
+      "@/*": ["./src/*"],
+      "next/link": ["../desktop/src/shims/link.tsx"],
+      "*": ["./node_modules/@types/*", "./node_modules/*"]
+    }
+  },
+  "include": ["../desktop/src/**/*.ts", "../desktop/src/**/*.tsx", "vite.desktop.config.ts"]
+}

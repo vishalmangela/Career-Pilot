@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+  Visual language: a navigation chart. Pale chart paper, navy ink, airway blue for what you can act on,
+  magenta for anything that waits for the candidate's clearance (as controlled airspace does on a chart),
+  terrain green for verified, amber for unknown, red for stop. Night chart colours in the dark theme.
+*/
+:root {
+  --paper: #eef2ec;
+  --surface: #fbfcf9;
+  --sunken: #e3e9e1;
+  --ink: #14213d;
+  --ink-2: #44506a;
+  --rule: #c6d0c6;
+  --airway: #1d5fa6;
+  --airway-ink: #ffffff;
+  --clearance: #a8236a;
+  --terrain: #2b7556;
+  --caution: #8f5b00;
+  --alert: #b3261e;
+  --focus: #1d5fa6;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --paper: #0e1a2b;
+  --surface: #152438;
+  --sunken: #0a1422;
+  --ink: #e4eaf3;
+  --ink-2: #9fb0c8;
+  --rule: #2a3c55;
+  --airway: #7fb4f0;
+  --airway-ink: #0e1a2b;
+  --clearance: #f07db8;
+  --terrain: #6ccb9f;
+  --caution: #e7b052;
+  --alert: #ff8a80;
+  --focus: #7fb4f0;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-rule: var(--rule);
+  --color-airway: var(--airway);
+  --color-airway-ink: var(--airway-ink);
+  --color-clearance: var(--clearance);
+  --color-terrain: var(--terrain);
+  --color-caution: var(--caution);
+  --color-alert: var(--alert);
+  --font-sans: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Archivo Variable", "Archivo", "Segoe UI", system-ui, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.35rem;
+  --text-2xl: 1.625rem;
+  --text-3xl: 1.95rem;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  body {
+    font-size: var(--text-base);
+    line-height: 1.5;
+    min-height: 100dvh;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-stretch: 88%;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+  }
+  h1 {
+    font-size: var(--text-2xl);
+  }
+  h2 {
+    font-size: var(--text-xl);
+  }
+  h3 {
+    font-size: var(--text-lg);
+  }
+  a {
+    color: var(--airway);
+    text-underline-offset: 2px;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--airway) 28%, transparent);
+  }
+}
+
+@layer components {
+  /* The strip: one record on one line, its state on the left edge. */
+  .strip {
+    display: grid;
+    grid-template-columns: 6px minmax(0, 1fr);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+  }
+  .strip > .strip-tab {
+    background: var(--strip, var(--rule));
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .prose-measure {
+    max-width: 72ch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

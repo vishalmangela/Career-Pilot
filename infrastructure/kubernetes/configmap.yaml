@@ -1,0 +1,46 @@
+# Non-secret settings shared by the API, the worker and the migration job. Meanings are documented in .env.example.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: careerpilot-config
+  namespace: careerpilot
+  labels:
+    app.kubernetes.io/part-of: careerpilot
+data:
+  CP_ENV: production
+  CP_DATA_DIR: /data
+  # the public origin of the installation; must match the Ingress host
+  CP_PUBLIC_URL: https://careerpilot.example.com
+  CP_WEB_ORIGIN: https://careerpilot.example.com
+  CP_COOKIE_SECURE: "true"
+  CP_ALLOW_REGISTRATION: "false"
+  # disabled | sandbox | live. Nothing leaves the cluster until the operator changes this deliberately.
+  CP_EXTERNAL_ACTIONS: disabled
+  CP_MODEL_CALLS: ""
+  CP_JOB_FEEDS: ""
+  CP_LOCAL_ONLY: "false"
+  CP_LOCAL_MODEL_HOSTS: ""
+  CP_SECRET_ENV_SHARED: "false"
+  # the worker dispatches the outbox and runs schedules; the API must not run a second copy
+  CP_INLINE_RUNTIME: "false"
+  # Temporal is not part of these manifests. With "false" the worker runs the same loop without Temporal
+  # (python -m cp_worker --standalone). To use Temporal (its Helm chart or Temporal Cloud) set "true", point
+  # CP_TEMPORAL_ADDRESS at the frontend, create the namespace there and remove "--standalone" in worker.yaml.
+  CP_TEMPORAL_ENABLED: "false"
+  CP_TEMPORAL_ADDRESS: temporal-frontend.temporal.svc.cluster.local:7233
+  CP_TEMPORAL_NAMESPACE: careerpilot
+  CP_TEMPORAL_TASK_QUEUE: careerpilot-main
+  CP_CONVERTER_URL: http://careerpilot-converter:4105
+  CP_OCR_ENABLED: "true"
+  CP_MAX_UPLOAD_MB: "15"
+  CP_USER_STORAGE_QUOTA_MB: "500"
+  CP_UPLOAD_RATE_PER_HOUR: "120"
+  # OTLP/HTTP base URL of a collector in the cluster; empty = traces are not exported
+  CP_OTEL_ENDPOINT: ""
+  CP_LOG_LEVEL: INFO
+  CP_METRICS_ENABLED: "true"
+  CP_DEFAULT_TIMEZONE: Asia/Kolkata
+  CP_SESSION_TTL_HOURS: "12"
+  CP_RETENTION_DAYS_DEFAULT: "730"
+  # the ingress controller is the only client of the API; it sets X-Forwarded-For
+  FORWARDED_ALLOW_IPS: "*"

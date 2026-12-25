@@ -9,7 +9,8 @@ from typing import Any, Literal
 
 from cp_agents import answering
 from cp_agents import question_bank as qb
-from fastapi import APIRouter, Depends, Query
+from cp_gateway.speech import MAX_AUDIO_BYTES
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -17,6 +18,7 @@ from ..core import Ctx
 from ..deps import get_ctx, rate_limit
 from ..domain import interview as iv
 from ..domain.runs import agent_run
+from ..errors import Unprocessable
 
 router = APIRouter(tags=["interview"])
 
@@ -159,6 +161,11 @@ async def start(application_id: uuid.UUID, body: iv.SessionIn, ctx: Ctx = Depend
     return iv.session_view(await iv.start_session(ctx, application_id, body))
 
 
+@router.get("/applications/{application_id}/interview/sessions")
+async def list_sessions(application_id: uuid.UUID, limit: int = Query(50, ge=1, le=200), ctx: Ctx = Depends(get_ctx)) -> list[dict[str, Any]]:
+    return [iv.session_view(s) for s in await iv.list_sessions(ctx, application_id, limit=limit)]
+
+
 @router.get("/interview/sessions/{session_id}")
 async def get_session(session_id: uuid.UUID, ctx: Ctx = Depends(get_ctx)) -> dict[str, Any]:
     s = await iv._session(ctx, session_id)  # noqa: SLF001
@@ -183,6 +190,26 @@ async def ingest(session_id: uuid.UUID, body: iv.IngestIn, ctx: Ctx = Depends(ge
     """Feed recognised or typed text to the listener. Returns detected questions; nothing is stored."""
     await rate_limit(f"ingest:{ctx.user_id}", 600, 60)
     return await iv.ingest(ctx, session_id, body)
+
+
+@router.post("/interview/sessions/{session_id}/audio")
+async def audio(session_id: uuid.UUID, request: Request, opts: iv.AudioOpts = Depends(), ctx: Ctx = Depends(get_ctx)) -> dict[str, Any]:
+    """Recognise one chunk of consented audio (body: a WAV file, 16-bit PCM, at most 60 s) and detect questions in it.
+
+    Nothing is stored: not the audio, and not the recognised text."""
+    await rate_limit(f"audio:{ctx.user_id}", 240, 60)
+    ctype = request.headers.get("content-type", "").split(";")[0].strip().lower()
+    if ctype not in ("audio/wav", "audio/x-wav", "audio/wave"):
+        raise Unprocessable("send the audio as audio/wav", code="bad_audio")
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > MAX_AUDIO_BYTES:
+        raise Unprocessable("audio is limited to 60 seconds per request", code="bad_audio")
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > MAX_AUDIO_BYTES:
+            raise Unprocessable("audio is limited to 60 seconds per request", code="bad_audio")
+    return await iv.audio(ctx, session_id, bytes(data), opts)
 
 
 @router.post("/interview/sessions/{session_id}/answer")

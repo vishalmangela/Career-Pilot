@@ -76,7 +76,7 @@ async def upload(file: UploadFile = File(...), kind: str = Form("resume"), confi
 @router.get("/documents")
 async def documents(origin: str = "upload", ctx: Ctx = Depends(get_ctx)) -> list[dict[str, Any]]:
     items = (await ctx.db.execute(scoped(ctx, m.Document).where(m.Document.origin == origin, m.Document.deleted_at.is_(None))
-                                  .order_by(m.Document.created_at.desc()).limit(500))).scalars().all()
+                                  .order_by(m.Document.created_at.desc(), m.Document.id).limit(500))).scalars().all()
     return rows(items)
 
 

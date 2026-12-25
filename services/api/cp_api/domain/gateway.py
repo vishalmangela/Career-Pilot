@@ -257,7 +257,12 @@ async def _validate(data: dict[str, Any]) -> None:
         c_sandbox = _origin(str(control)) in sandbox
         if c_sandbox != is_sandbox:
             raise Unprocessable("control_endpoint and endpoint must both be the sandbox, or neither")
-        if not c_sandbox:
+        if not c_sandbox and is_local:
+            # a local provider reaches private addresses, so each of its origins must be on the operator's list
+            if _origin(str(control)) not in _local_origins():
+                raise Unprocessable("control_endpoint is not on the installation's list of local model servers "
+                                    "(CP_LOCAL_MODEL_HOSTS)", detail={"origin": _origin(str(control))})
+        elif not c_sandbox:
             c_where, _ = await asyncio.to_thread(classify, c.hostname, EgressPolicy(allow_private=True, allow_hosts=allow))
             if c.scheme != "https" or c_where != "public":
                 raise Unprocessable("control_endpoint must be a public https address")
@@ -459,6 +464,9 @@ def _usage_recorder(ctx: Ctx):  # type: ignore[no-untyped-def]
     async def record(info: dict[str, Any]) -> None:
         PROVIDER_CALLS.labels(info["provider_name"], info["operation"], info["status"]).inc()
         PROVIDER_LATENCY.labels(info["provider_name"], info["operation"]).observe(info["latency_ms"] / 1000)
+        if info["status"] != "ok":  # which provider failed and how - never the request, the endpoint or the credential
+            log.warning("provider.call_failed", provider=info["provider_name"], operation=info["operation"], status=info["status"],
+                        model=info.get("model") or "", latency_ms=info["latency_ms"])
         try:
             async with session_scope() as db:  # own transaction: the cost was incurred whatever the caller does next
                 db.add(m.Usage(

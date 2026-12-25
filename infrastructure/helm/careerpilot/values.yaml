@@ -1,0 +1,155 @@
+# CareerPilot AI - Helm values. Every value here is safe to commit; secrets are referenced, never written.
+#
+# Before installing: create the Secret named in secrets.existingSecret (see docs/deployment/kubernetes.md), set
+# image.registry, publicUrl and ingress.host.
+
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  # the five images are <registry>/careerpilot-{api,worker,web,converter,ops}:<tag>
+  registry: ghcr.io/YOUR-ORG
+  tag: ""                     # empty = the chart's appVersion
+  pullPolicy: IfNotPresent
+  pullSecrets: []             # e.g. [{name: ghcr-pull}]
+
+# The public origin of the installation. Must match ingress.host and its scheme.
+publicUrl: https://careerpilot.example.com
+
+secrets:
+  # Secret with the keys: master-key, bootstrap-token (optional), and
+  #   postgres-password   when postgres.enabled        | database-url (CP_DATABASE_URL) otherwise
+  #   redis-password      when redis.enabled           | redis-url    (CP_REDIS_URL)    otherwise
+  #   backup-passphrase   optional; backups are encrypted when it exists
+  existingSecret: careerpilot-secrets
+  # Optional second Secret. Every key becomes an environment variable of the API and the worker only: provider
+  # keys and OIDC client secrets the application reads from its environment (CP_SECRET_T<tenant>_...).
+  appSecrets: ""
+
+# disabled | sandbox | live. With "disabled" nothing leaves the installation: no e-mail, no application
+# submission, no job feed, no hosted model call. Change it deliberately, after configuring and verifying each
+# integration. None has been verified against a live service from the repository.
+externalActions: disabled
+
+# Extra CP_* settings (see .env.example), added to the ConfigMap after the keys the chart sets itself.
+# Do not repeat a key the chart already sets from another value - a duplicate key makes the rendered ConfigMap
+# ambiguous. Those keys are: CP_ENV, CP_DATA_DIR, CP_PUBLIC_URL, CP_WEB_ORIGIN, CP_COOKIE_SECURE (from publicUrl),
+# CP_EXTERNAL_ACTIONS (externalActions), CP_INLINE_RUNTIME, CP_TEMPORAL_* (temporal.*), CP_CONVERTER_URL
+# (converter.enabled), CP_OTEL_ENDPOINT (otel.endpoint), CP_METRICS_ENABLED and FORWARDED_ALLOW_IPS.
+config:
+  CP_ALLOW_REGISTRATION: "false"
+  CP_DEFAULT_TIMEZONE: Asia/Kolkata
+  CP_LOG_LEVEL: INFO
+  CP_MAX_UPLOAD_MB: "15"
+  CP_USER_STORAGE_QUOTA_MB: "500"
+  CP_LOCAL_MODEL_HOSTS: ""
+
+api:
+  replicas: 1
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 4
+    targetCPUUtilizationPercentage: 70
+  resources:
+    requests: {cpu: 250m, memory: 512Mi}
+    limits: {cpu: "2", memory: 1536Mi}
+
+worker:
+  resources:
+    requests: {cpu: 100m, memory: 384Mi}
+    limits: {cpu: "2", memory: 1536Mi}
+
+web:
+  replicas: 1
+  resources:
+    requests: {cpu: 50m, memory: 192Mi}
+    limits: {cpu: "1", memory: 512Mi}
+
+converter:
+  enabled: true
+  maxDocumentMb: 20
+  concurrency: 2
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: "2", memory: 1536Mi}
+
+# Document store (CP_DATA_DIR), mounted by the API and the worker.
+persistence:
+  # ReadWriteOnce: all pods that mount it are kept on one node by a pod affinity rule.
+  # ReadWriteMany (Azure Files, EFS, Filestore, CephFS): no affinity rule, replicas can spread across nodes.
+  accessMode: ReadWriteOnce
+  size: 20Gi
+  storageClass: ""
+  existingClaim: ""
+
+# In-cluster PostgreSQL 16 with pgvector (single instance). Disable to use a managed database and put its
+# URL (postgresql+asyncpg://user:password@host:5432/db) in the Secret under externalDatabase.urlSecretKey.
+postgres:
+  enabled: true
+  image: pgvector/pgvector:1.0.0-pg16-trixie@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+  size: 20Gi
+  storageClass: ""
+  resources:
+    requests: {cpu: 250m, memory: 512Mi}
+    limits: {cpu: "2", memory: 1536Mi}
+externalDatabase:
+  urlSecretKey: database-url
+
+# In-cluster Redis (cache only, no persistence). Disable to use a managed one.
+redis:
+  enabled: true
+  image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+  resources:
+    requests: {cpu: 50m, memory: 96Mi}
+    limits: {cpu: "1", memory: 384Mi}
+externalRedis:
+  urlSecretKey: redis-url
+
+# Temporal is not installed by this chart. With enabled=false the worker runs the same dispatch and schedule
+# loop without it. To use Temporal (its own Helm chart, or Temporal Cloud), set enabled=true, the frontend
+# address, and create the namespace there first.
+temporal:
+  enabled: false
+  address: temporal-frontend.temporal.svc.cluster.local:7233
+  namespace: careerpilot
+  taskQueue: careerpilot-main
+
+# OTLP/HTTP base URL of an OpenTelemetry collector in the cluster; empty = traces are not exported.
+otel:
+  endpoint: ""
+
+ingress:
+  enabled: true
+  className: nginx
+  host: careerpilot.example.com
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "960"
+    nginx.ingress.kubernetes.io/proxy-body-size: 20m
+  tls:
+    enabled: true
+    secretName: careerpilot-tls
+
+networkPolicy:
+  enabled: true
+  # namespaces (by their kubernetes.io/metadata.name label) allowed to reach / be reached
+  ingressNamespace: ingress-nginx
+  monitoringNamespace: monitoring
+  temporalNamespace: temporal
+  # outbound TCP ports to public addresses for the API and the worker (private ranges are always excluded)
+  internetPorts: [443, 465, 587, 993]
+
+backup:
+  enabled: true
+  schedule: "30 20 * * *"     # UTC
+  keep: 14
+  size: 50Gi
+  storageClass: ""
+
+metrics:
+  # Prometheus Operator ServiceMonitor for the API's /metrics endpoint
+  serviceMonitor:
+    enabled: false
+    interval: 30s
+    labels: {}

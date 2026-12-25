@@ -123,6 +123,8 @@ class Answer(BaseModel):
     frames: dict[str, str] = Field(default_factory=dict)
     topic_keys: list[str] = Field(default_factory=list)
     revision_key: str = ""
+    # whether a model re-worded the composed answer, and if not, why the composed answer stands
+    model: dict[str, Any] = Field(default_factory=dict)
 
 
 # ----------------------------------------------------------------------------- retrieval of cases and facts
@@ -287,6 +289,7 @@ def compose(question: Detected | str, *, facts: list[PFact] | None = None, cases
     topic_keys = list(det.topic_keys) or ([library_hint["knowledge_key"]] if library_hint and library_hint.get("knowledge_key") else [])
     topics = [kb.TOPIC_BY_KEY[k] for k in topic_keys if k in kb.TOPIC_BY_KEY]
     main = topics[0] if topics else None
+    auto_format = fmt is None and not det.format_hint  # nobody asked for a length: it follows the material available
     if fmt is None:
         fmt = det.format_hint or {"behavioral": "star", "leadership": "star" if det.personal else "detailed", "troubleshooting": "troubleshooting",
                                   "executive": "executive", "hr": "short_60_75"}.get(det.category, "detailed")
@@ -351,10 +354,14 @@ def compose(question: Detected | str, *, facts: list[PFact] | None = None, cases
                                         f"Lesson: {cv['lessons']}" if cv["lessons"] else ""] if p][:5]
         pool = _star_pool(case)
         if det.kind == "follow_up":
-            focus = {"root cause": "root_cause", "happened next": "result", "outcome": "result", "why": "investigation",
-                     "learn": "lessons", "cost": "constraints"}
-            for needle, field in focus.items():
-                if needle in query.lower() and cv.get(field):
+            focus = {"root cause": "root_cause", "what caused": "root_cause", "happened next": "result", "what happened": "result",
+                     "then what": "result", "what next": "result", "outcome": "result", "result": "result", "how did it end": "result",
+                     "why": "investigation", "how did you find": "investigation", "learn": "lessons", "differently": "lessons",
+                     "cost": "constraints", "constraint": "constraints"}
+            # what was actually asked decides the lead; the resolved text also names the earlier subject, which must not win
+            for hay in (det.text.lower(), query.lower()):
+                field = next((f for needle, f in focus.items() if needle in hay and cv.get(f)), None)
+                if field:
                     pool = [f"{field.replace('_', ' ').capitalize()}: {cv[field]}", *pool]
                     a.talking_points = [cv[field], *[p for p in a.talking_points if p != cv[field]]][:5]
                     break
@@ -379,7 +386,17 @@ def compose(question: Detected | str, *, facts: list[PFact] | None = None, cases
     elif main is not None:
         a.source, a.labels = "general_knowledge", [GENERAL_LABEL]
         pts = _points_for(main, persona)
-        if state and det.kind == "follow_up" and state.architecture:
+        # a question about one aspect of the design under discussion (what if the region fails, replication, objectives,
+        # cost) is answered for that design first, then in general
+        anchor = next((t for t in topics if t.key in kb.PLATFORM_TOPICS), None)
+        focus = kb.aspects_of(det.text) if (anchor is not None or det.kind == "follow_up") else []
+        continuing = bool(state and state.turn_no > 0 and anchor is not None and anchor.key in state.topic_keys and anchor.key != main.key)
+        lead = list(dict.fromkeys(s for asp in focus for t in ([anchor] if anchor is not None else topics) for s in kb.aspect_sentences(t, asp)))
+        if lead and (continuing or det.kind == "follow_up" or main.key != (anchor.key if anchor else main.key)):
+            pts = list(dict.fromkeys([*lead[:3], *pts]))[:5]
+        else:
+            lead = []
+        if state and state.architecture and (det.kind == "follow_up" or continuing):
             pts = [f"Building on the design already discussed ({', '.join(state.architecture[-3:])}):", *pts][:5]
         a.talking_points = pts[:5]
         lens = _persona_lens(main, persona)
@@ -397,8 +414,11 @@ def compose(question: Detected | str, *, facts: list[PFact] | None = None, cases
         elif persona == "executive":
             pool = [*(main.executive or []), *main.points, *main.deep]
         else:
-            pool = [*pts, *lens, *main.deep, *[p for p in main.points if p not in pts], *extra]
-        a.expanded = " ".join(_end(s) for s in list(dict.fromkeys([*main.deep, *lens, *main.tradeoffs]))[:9])
+            pool = [*pts, *lens, *main.deep, *[p for p in main.points if p not in pts], *extra, *main.tradeoffs, *main.execution,
+                    *main.delivery, *main.executive]
+        if lead:
+            pool = [*lead, *[p for p in pool if p not in lead and not p.endswith(":")]]
+        a.expanded = " ".join(_end(s) for s in list(dict.fromkeys([*lead, *main.deep, *lens, *main.tradeoffs]))[:9])
         a.keywords, a.follow_ups, a.mistakes = main.keywords[:10], main.follow_ups[:5], main.mistakes[:4]
         a.references = [r.model_dump() for t in topics[:2] for r in t.refs[:3]]
         if not a.diagram and fmt in ("technical_deep_dive",) and main.diagram:
@@ -426,7 +446,18 @@ def compose(question: Detected | str, *, facts: list[PFact] | None = None, cases
         if nxt is None:
             break
         a.talking_points.append(_end(nxt))
-    text, ok = fit(list(dict.fromkeys(pool)), lo, hi)
+    pool = [p for p in dict.fromkeys(pool) if not p.endswith(":")]
+    text, ok = fit(pool, lo, hi)
+    if not ok and auto_format and fmt == "detailed" and a.source != "none" and words(text) < lo:
+        # there is not enough grounded material for a detailed answer: give the longest format it does fill,
+        # rather than padding it or labelling a short answer "detailed"
+        available = words(" ".join(pool))
+        for alt in ("short_120_150", "short_60_75", "short_30_40"):
+            if available >= FORMATS[alt][0]:
+                fmt, (lo, hi) = alt, FORMATS[alt]
+                text, ok = fit(pool, lo, hi)
+                a.format, a.word_limits = fmt, (lo, hi)
+                break
     support = [*facts, *[c.as_fact() for c in cases]]
     cleaned, removed = strip_unsupported(text, support)
     if removed:
@@ -435,7 +466,7 @@ def compose(question: Detected | str, *, facts: list[PFact] | None = None, cases
         ok = lo <= words(text) <= hi
     a.talking_points = [p for p in a.talking_points if check_personal_claims(p, support).ok]
     if not a.expanded:
-        a.expanded = " ".join(_end(s) for s in list(dict.fromkeys(pool))[:10])
+        a.expanded = " ".join(_end(s) for s in pool[:10])
     a.expanded, removed2 = strip_unsupported(a.expanded, support)
     a.removed_claims += [p.model_dump() for p in removed2]
     if a.source == "none":
@@ -480,7 +511,7 @@ def stream_events(a: Answer) -> Iterator[dict[str, Any]]:
     yield {"type": "follow_ups", "items": a.follow_ups}
     yield {"type": "done", "source": a.source, "uncertainty": a.uncertainty, "keywords": a.keywords, "references": a.references,
            "evidence": a.evidence, "within_limits": a.within_limits, "removed_claims": len(a.removed_claims),
-           "needs_clarification": a.needs_clarification, "contradictions": a.contradictions, "language_support": a.language_support}
+           "needs_clarification": a.needs_clarification, "contradictions": a.contradictions, "language_support": a.language_support, "model": a.model}
 
 
 def compare_formats(question: str, *, facts: list[PFact], cases: list[CaseDoc], formats: list[str], persona: str = "architect") -> list[dict[str, Any]]:
@@ -488,5 +519,6 @@ def compare_formats(question: str, *, facts: list[PFact], cases: list[CaseDoc], 
     for f in formats:
         a = compose(question, facts=facts, cases=cases, fmt=f, persona=persona)
         out.append({"format": f, "label": FORMAT_LABELS.get(f, f), "word_count": a.word_count, "limits": list(a.word_limits),
-                    "within_limits": a.within_limits, "text": a.text, "talking_points": a.talking_points, "source": a.source})
+                    "within_limits": a.within_limits, "text": a.text, "talking_points": a.talking_points, "source": a.source,
+                    "labels": a.labels, "diagram": a.diagram or None})
     return out

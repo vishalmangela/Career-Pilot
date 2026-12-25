@@ -9,6 +9,8 @@ Rules
   weight is reported as ``unknown_weight`` instead of being guessed
 * hard eligibility gates are evaluated separately from points; any failed gate makes the job
   ineligible and any unknown gate requires candidate review
+* when ``REVIEW_UNKNOWN_WEIGHT`` or more of the 100 points could not be assessed, the posting says too
+  little to call the candidate eligible: that also requires review
 """
 
 from __future__ import annotations
@@ -17,6 +19,11 @@ from typing import Any, Literal
 
 from cp_contracts import ENGINE_VERSION
 from pydantic import BaseModel, Field, model_validator
+
+REVIEW_UNKNOWN_WEIGHT = 30.0
+# how a country key reads in a sentence shown to the candidate
+COUNTRY_NAMES = {"usa": "the United States", "uk": "the United Kingdom", "uae": "the United Arab Emirates", "india": "India",
+                 "singapore": "Singapore", "canada": "Canada", "australia": "Australia", "germany": "Germany"}
 
 DEFAULT_WEIGHTS: dict[str, float] = {
     "mandatory_skills": 25,
@@ -186,6 +193,21 @@ def _coverage(key: str, w: float, required: list[str], have: dict[str, list[Evid
     )
 
 
+def score_of_known(earned: float, known: float) -> float | None:
+    """Points earned as a share of the weight that could be assessed. Shown for reference; never used as the score."""
+    return _r(earned / known * 100) if known > 0 else None
+
+
+def review_reasons(gates: list[dict[str, Any]], unknown_weight: float) -> list[str]:
+    """Why a person has to look at this match before it counts as eligible (empty: nothing to review).
+
+    Works on stored gate records as well, so a saved match explains itself without being re-scored."""
+    out = [f"gate '{g['key']}' is unknown: {g.get('reason') or 'not stated'}" for g in gates if g.get("status") == "unknown"]
+    if unknown_weight >= REVIEW_UNKNOWN_WEIGHT:
+        out.append(f"{unknown_weight:g} of 100 points could not be assessed")
+    return out
+
+
 def score_job(job: JobFacts, cand: CandidateFacts, weights: Weights | None = None,
               bands: list[tuple[float, str]] | None = None) -> ScoreResult:
     w = (weights or Weights()).model_dump()
@@ -322,7 +344,8 @@ def score_job(job: JobFacts, cand: CandidateFacts, weights: Weights | None = Non
     # ---- hard gates ---------------------------------------------------------------------
     gates: list[Gate] = []
     for country in job.work_authorization:
-        req = f"work authorisation for {country}"
+        place = COUNTRY_NAMES.get(country, country.title())
+        req = f"work authorisation for {place}"
         if country in cand.work_authorization:
             gates.append(Gate(key=f"work_authorization:{country}", status="pass", requirement=req,
                               reason="candidate declared authorisation"))
@@ -334,7 +357,7 @@ def score_job(job: JobFacts, cand: CandidateFacts, weights: Weights | None = Non
                               reason="not authorised; JD mentions sponsorship — needs candidate review"))
         else:
             gates.append(Gate(key=f"work_authorization:{country}", status="fail", requirement=req,
-                              reason=f"candidate is not authorised to work in {country}"))
+                              reason=f"candidate is not authorised to work in {place}"))
     if job.max_notice_days is not None:
         req = f"joining within {job.max_notice_days} days"
         if cand.notice_days is None:
@@ -408,13 +431,11 @@ def score_job(job: JobFacts, cand: CandidateFacts, weights: Weights | None = Non
     known = _r(100 - unknown)
     failed = [g for g in gates if g.status == "fail"]
     unk_gates = [g for g in gates if g.status == "unknown"]
-    eligibility: Literal["eligible", "ineligible", "review"] = (
-        "ineligible" if failed else "review" if unk_gates else "eligible")
-    review = [f"gate '{g.key}' is unknown: {g.reason}" for g in unk_gates]
-    if unknown >= 40:
-        review.append(f"{unknown:g} of 100 points could not be assessed")
+    review = review_reasons([g.model_dump() for g in unk_gates], unknown)
+    # a failed gate decides; otherwise anything that could not be established needs a person, never a guess
+    eligibility: Literal["eligible", "ineligible", "review"] = "ineligible" if failed else "review" if review else "eligible"
     return ScoreResult(
         weights=w, earned_points=earned, unknown_weight=unknown, known_weight=known, score=earned,
-        score_of_known=_r(earned / known * 100) if known > 0 else None, band=band_for(earned, bands),
+        score_of_known=score_of_known(earned, known), band=band_for(earned, bands),
         eligibility=eligibility, components=comps, gates=gates, review_reasons=review,
     )

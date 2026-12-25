@@ -1,0 +1,4 @@
+/* The companion uses the web app's design tokens and components unchanged. */
+@import "../../web/src/app/globals.css";
+@source "../../web/src";
+@source ".";

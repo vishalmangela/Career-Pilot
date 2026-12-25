@@ -129,7 +129,6 @@ class Session(IdMixin, TimeMixin, Base):
     tenant_id: Mapped[UUIDT] = _fk("accounts.id")
     user_id: Mapped[UUIDT] = _fk("users.id")
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
-    csrf_token: Mapped[str] = mapped_column(String(64))
     kind: Mapped[str] = mapped_column(String(20), default="web")  # web | api | desktop
     label: Mapped[str] = mapped_column(String(120), default="")
     mfa_pending: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -498,7 +497,7 @@ class ResumeRevision(TenantMixin, Base):
     docx_document_id: Mapped[UUIDT | None] = _fk("documents.id", nullable=True, ondelete="SET NULL", index=False)
     pdf_document_id: Mapped[UUIDT | None] = _fk("documents.id", nullable=True, ondelete="SET NULL", index=False)
     filename_base: Mapped[str | None] = mapped_column(String(200))
-    created_by: Mapped[str] = mapped_column(String(40), default="user")
+    created_by: Mapped[str] = mapped_column(String(80), default="user")  # actor reference, e.g. user:<uuid>
     note: Mapped[str] = mapped_column(String(300), default="")
     pinned: Mapped[bool] = mapped_column(Boolean, default=False)  # pinned by a submission, never deleted
     __table_args__ = (UniqueConstraint("resume_id", "revision_no"),)
@@ -523,7 +522,7 @@ class CoverLetterRevision(TenantMixin, Base):
     docx_document_id: Mapped[UUIDT | None] = _fk("documents.id", nullable=True, ondelete="SET NULL", index=False)
     pdf_document_id: Mapped[UUIDT | None] = _fk("documents.id", nullable=True, ondelete="SET NULL", index=False)
     filename_base: Mapped[str | None] = mapped_column(String(200))
-    created_by: Mapped[str] = mapped_column(String(40), default="user")
+    created_by: Mapped[str] = mapped_column(String(80), default="user")  # actor reference, e.g. user:<uuid>
     pinned: Mapped[bool] = mapped_column(Boolean, default=False)
     __table_args__ = (UniqueConstraint("cover_letter_id", "revision_no"),)
 
@@ -865,8 +864,11 @@ class PracticeItem(OwnedMixin, Base):
     question_id: Mapped[UUIDT | None] = _fk("questions.id", nullable=True)
     feedback_id: Mapped[UUIDT | None] = _fk("feedback.id", nullable=True, ondelete="SET NULL", index=False)
     kind: Mapped[str] = mapped_column(String(20), default="drill")  # drill | review | daily
-    topic: Mapped[str] = mapped_column(String(40), default="")
+    topic: Mapped[str] = mapped_column(String(80), default="")
     prompt: Mapped[str] = mapped_column(Text, default="")
+    # place of the item in the plan that created it (weakest first). Items of one plan share their creation
+    # instant and often their due date, so nothing else can keep them in the plan's order.
+    position: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
     due_on: Mapped[date] = mapped_column(Date, index=True)
     interval_days: Mapped[int] = mapped_column(Integer, default=1)
     ease: Mapped[float] = mapped_column(Float, default=2.5)
@@ -909,6 +911,27 @@ class Provider(TenantMixin, Base):
     latency_tier: Mapped[int] = mapped_column(Integer, default=2)  # 1 fastest .. 3 slowest
     extra: Mapped[dict[str, Any]] = jdict()  # REST mapping, headers, etc. (no secrets)
     capabilities: Mapped[dict[str, Any]] = jdict()
+    last_health: Mapped[dict[str, Any]] = jdict()
+    __table_args__ = (UniqueConstraint("tenant_id", "name"),)
+
+
+class SpeechEngine(TenantMixin, Base):
+    """A configured speech-to-text engine. Audio is never stored; this row only says where it may be sent."""
+
+    __tablename__ = "speech_engines"
+    name: Mapped[str] = mapped_column(String(120))
+    kind: Mapped[str] = mapped_column(String(30))
+    endpoint: Mapped[str | None] = mapped_column(String(500))
+    secret_ref_id: Mapped[UUIDT | None] = _fk("secret_references.id", nullable=True, ondelete="SET NULL", index=False)
+    region: Mapped[str | None] = mapped_column(String(40))
+    model: Mapped[str | None] = mapped_column(String(160))
+    timeout_s: Mapped[float] = mapped_column(Float, default=20)
+    privacy: Mapped[str] = mapped_column(String(20), default="public_cloud")
+    data_destination_approved: Mapped[bool] = mapped_column(Boolean, default=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    priority: Mapped[int] = mapped_column(Integer, default=100)
+    diarize: Mapped[bool] = mapped_column(Boolean, default=False)
+    extra: Mapped[dict[str, Any]] = jdict()  # request/response mapping, model directory, etc. (no secrets)
     last_health: Mapped[dict[str, Any]] = jdict()
     __table_args__ = (UniqueConstraint("tenant_id", "name"),)
 

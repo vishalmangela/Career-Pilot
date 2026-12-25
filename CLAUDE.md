@@ -31,6 +31,13 @@
   the API takes ~4 s on the host and ~150 s in the container, because other projects' containers saturate
   the shared Docker VM's disk. Only PostgreSQL and Redis are used from the compose project (forwarded ports,
   ~30 ms per round trip). Host ports 4101/4102 are held by the `dev` container; use 4201/4202 on the host.
+- The test session prepares its database through the forwarded port (migrations + one TRUNCATE); under load
+  from other projects this alone takes 80–170 s and has exceeded 300 s. Run pytest in the background with
+  output in `.cache/tmp/<name>.log` and a trailing `echo "rc=$?"`; never chain `git commit` after a pipe.
+  pytest's per-test timeout is 600 s for that reason.
+- Temporal: `docker compose -p careerpilot-dev -f infrastructure/docker/compose.dev.yml --profile temporal up -d temporal`
+  (dev server, namespace `careerpilot`, gRPC 127.0.0.1:4133, UI 127.0.0.1:4134). Tests marked `temporal`
+  skip with a recorded reason when it is not reachable.
 - Host Python: `.venv/Scripts/python.exe` (uv, Python 3.12). `python` on PATH is the Store stub.
   Set `PYTHONUTF8=1` for console output. uv cache lives in `./.cache/uv` (C: is nearly full).
 - Not installed on the host: Rust/cargo, MSVC build tools, LibreOffice, Tesseract, Helm, make.

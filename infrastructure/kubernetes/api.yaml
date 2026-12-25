@@ -1,0 +1,176 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: careerpilot-api
+  namespace: careerpilot
+  labels:
+    app.kubernetes.io/name: careerpilot
+    app.kubernetes.io/component: api
+spec:
+  selector:
+    app.kubernetes.io/name: careerpilot
+    app.kubernetes.io/component: api
+  ports:
+    - name: http
+      port: 4101
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: careerpilot-api
+  namespace: careerpilot
+  labels:
+    app.kubernetes.io/name: careerpilot
+    app.kubernetes.io/component: api
+spec:
+  replicas: 1   # the HorizontalPodAutoscaler in hpa.yaml takes over this number
+  revisionHistoryLimit: 5   # kept so `kubectl rollout undo` can go back
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: careerpilot
+      app.kubernetes.io/component: api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: careerpilot
+        app.kubernetes.io/component: api
+        careerpilot.io/data-volume: "true"
+      annotations:
+        # for Prometheus installations that discover targets by annotation; the endpoint is not on the Ingress
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "4101"
+        prometheus.io/path: /metrics
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      affinity:
+        # ReadWriteOnce document store: every pod that mounts it has to be on one node (see storage.yaml)
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  careerpilot.io/data-volume: "true"
+      initContainers:
+        # the migration job owns schema changes; the application starts only once the schema is at head
+        - name: wait-for-migrations
+          image: careerpilot-api:0.1.0
+          command: ["sh", "-c"]
+          args:
+            - until python -m alembic current 2>/dev/null | grep -q "(head)"; do echo "waiting for the migration job"; sleep 5; done
+          env: &app-env
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: careerpilot-secrets
+                  key: postgres-password
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: careerpilot-secrets
+                  key: redis-password
+            - name: CP_DATABASE_URL
+              value: postgresql+asyncpg://careerpilot:$(POSTGRES_PASSWORD)@careerpilot-postgres:5432/careerpilot
+            - name: CP_REDIS_URL
+              value: redis://:$(REDIS_PASSWORD)@careerpilot-redis:6379/0
+            - name: CP_MASTER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: careerpilot-secrets
+                  key: master-key
+            - name: CP_BOOTSTRAP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: careerpilot-secrets
+                  key: bootstrap-token
+                  optional: true
+          envFrom: &app-env-from
+            - configMapRef:
+                name: careerpilot-config
+            # optional: provider keys and OIDC client secrets the application reads from its environment
+            # (CP_SECRET_T<tenant>_..., see .env.example). Only the API and the worker receive them.
+            - secretRef:
+                name: careerpilot-app-secrets
+                optional: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 192Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext: &container-security
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      containers:
+        - name: api
+          image: careerpilot-api:0.1.0
+          ports:
+            - name: http
+              containerPort: 4101
+          env: *app-env
+          envFrom: *app-env-from
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            failureThreshold: 36
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 4
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              # keep serving while the endpoint is removed from the Service, then uvicorn drains for up to 25 s
+              exec:
+                command: ["python", "-c", "import time; time.sleep(8)"]
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 1536Mi
+          securityContext: *container-security
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: careerpilot-data
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi

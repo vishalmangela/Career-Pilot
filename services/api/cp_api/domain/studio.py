@@ -51,7 +51,8 @@ async def jd_terms(ctx: Ctx, job: m.Job, revision_id: uuid.UUID | None = None) -
     facts = rev.parsed.get("facts") or {}
     return JDTerms(job_id=str(job.id), title=job.title, employer=job.employer_name or None,
                    mandatory=facts.get("mandatory_skills") or [], preferred=facts.get("preferred_skills") or [],
-                   terms=rev.parsed.get("terms") or {}), rev
+                   terms=rev.parsed.get("terms") or {}, mandatory_certs=facts.get("mandatory_certs") or [],
+                   mandatory_degree=facts.get("mandatory_degree")), rev
 
 
 async def convert_docx(docx_bytes: bytes) -> bytes | None:

@@ -64,6 +64,15 @@ def constant_eq(a: str, b: str) -> bool:
     return hmac.compare_digest(a.encode(), b.encode())
 
 
+def csrf_token(raw_session_token: str) -> str:
+    """The CSRF token of a session, derived from the session token with a key only the server holds.
+
+    Nothing is stored: the server recomputes it from the cookie on every request. A copy of the database (a dump,
+    a backup) therefore holds neither a session token - only its hash - nor the CSRF token that goes with it."""
+    mac = hmac.new(_subkey("csrf"), raw_session_token.encode(), hashlib.sha256).digest()
+    return base64.urlsafe_b64encode(mac).rstrip(b"=").decode()
+
+
 # ----------------------------------------------------------------------------- encryption
 
 

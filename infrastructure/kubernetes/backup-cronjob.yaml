@@ -1,0 +1,99 @@
+# Nightly backup: PostgreSQL dump + document store + manifest in one archive on the careerpilot-backups volume.
+# The archive is encrypted when the Secret has a "backup-passphrase" key. The master key is never in the archive.
+# Copy the archives off the cluster; this job does not do that.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: careerpilot-backup
+  namespace: careerpilot
+  labels:
+    app.kubernetes.io/name: careerpilot
+    app.kubernetes.io/component: backup
+spec:
+  schedule: "30 20 * * *"   # 02:00 Asia/Kolkata expressed in UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 14400
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: careerpilot
+            app.kubernetes.io/component: backup
+            careerpilot.io/data-volume: "true"
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile:
+              type: RuntimeDefault
+          affinity:
+            podAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                - topologyKey: kubernetes.io/hostname
+                  labelSelector:
+                    matchLabels:
+                      careerpilot.io/data-volume: "true"
+          containers:
+            - name: backup
+              image: careerpilot-ops:0.1.0
+              args: ["/opt/ops/backup.py", "create", "--out-dir", "/backups", "--data-dir", "/data", "--keep", "14"]
+              env:
+                - name: PGHOST
+                  value: careerpilot-postgres
+                - name: PGPORT
+                  value: "5432"
+                - name: PGUSER
+                  value: careerpilot
+                - name: PGDATABASE
+                  value: careerpilot
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: careerpilot-secrets
+                      key: postgres-password
+                - name: CP_BACKUP_PASSPHRASE
+                  valueFrom:
+                    secretKeyRef:
+                      name: careerpilot-secrets
+                      key: backup-passphrase
+                      optional: true
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  cpu: "1"
+                  memory: 1Gi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+                  readOnly: true
+                - name: backups
+                  mountPath: /backups
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: careerpilot-data
+                readOnly: true
+            - name: backups
+              persistentVolumeClaim:
+                claimName: careerpilot-backups
+            - name: tmp
+              emptyDir:
+                sizeLimit: 64Mi

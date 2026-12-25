@@ -49,7 +49,7 @@ def _merge(cap: Capability, cfg: m.AgentConfig | None) -> dict[str, Any]:
         "enabled": True if cfg is None else cfg.enabled,
         "route": cap.route.value if cfg is None else cfg.route,
         "provider_id": None if cfg is None or cfg.provider_id is None else str(cfg.provider_id),
-        "use_model": (cap.engine == "hybrid") if cfg is None else (cfg.use_model and cap.engine == "hybrid"),
+        "use_model": (cap.engine == "hybrid" and cap.model_default) if cfg is None else (cfg.use_model and cap.engine == "hybrid"),
         "budget_per_run": cap.budget_per_run if cfg is None or cfg.budget_per_run is None else cfg.budget_per_run,
         "budget_daily": None if cfg is None else cfg.budget_daily,
         "timeout_s": cap.timeout_s if cfg is None else cfg.timeout_s,
@@ -78,6 +78,7 @@ async def configure_agent(ctx: Ctx, agent_key: str, changes: dict[str, Any]) -> 
     ).scalar_one_or_none()
     if cfg is None:
         cfg = m.AgentConfig(tenant_id=ctx.tenant_id, agent_key=agent_key, route=cap.route.value,
+                            use_model=cap.engine == "hybrid" and cap.model_default,  # configuring one setting changes no other
                             timeout_s=cap.timeout_s, retries=cap.retries, permitted_tools=list(cap.tools))
         ctx.db.add(cfg)
     if "permitted_tools" in changes:
@@ -160,4 +161,4 @@ async def list_runs(ctx: Ctx, *, agent_key: str | None = None, limit: int = 50) 
     stmt = select(m.AgentRun).where(m.AgentRun.tenant_id == ctx.tenant_id, m.AgentRun.user_id == ctx.user_id)
     if agent_key:
         stmt = stmt.where(m.AgentRun.agent_key == agent_key)
-    return list((await ctx.db.execute(stmt.order_by(m.AgentRun.created_at.desc()).limit(min(limit, 200)))).scalars())
+    return list((await ctx.db.execute(stmt.order_by(m.AgentRun.created_at.desc(), m.AgentRun.id).limit(min(limit, 200)))).scalars())

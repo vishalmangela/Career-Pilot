@@ -1,0 +1,49 @@
+# syntax=docker/dockerfile:1.7
+# CareerPilot AI — web UI (Next.js standalone server), multi-stage, non-root.
+#
+#   docker build -f infrastructure/docker/Dockerfile.web -t careerpilot-web:local .
+#
+# apps/web is self-contained (its own package.json and lockfile); the build context is the repository root so the
+# same context serves every image. next.config.ts switches to `output: "standalone"` when CP_WEB_STANDALONE=1.
+#
+# CP_API_ORIGIN is read by next.config.ts when the image is BUILT (the /api rewrite is written into the routes
+# manifest), so it is a build argument. Behind the reverse proxy or an Ingress, /api goes straight to the API
+# service and that rewrite is never used; the default below matters only when the web container is reached directly.
+ARG NODE_IMAGE=node:26.15.1-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214
+
+FROM ${NODE_IMAGE} AS deps
+WORKDIR /src
+COPY apps/web/package.json apps/web/package-lock.json apps/web/.npmrc* ./
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
+
+FROM deps AS build
+COPY apps/web/ ./
+ARG CP_API_ORIGIN=http://api:4101
+ENV CP_WEB_STANDALONE=1 \
+    CP_API_ORIGIN=${CP_API_ORIGIN} \
+    NEXT_TELEMETRY_DISABLED=1 \
+    NODE_ENV=production
+RUN npm run build \
+ && test -f .next/standalone/server.js
+
+FROM ${NODE_IMAGE} AS web
+ARG CP_VERSION=0.1.0
+ARG CP_REVISION=unknown
+LABEL org.opencontainers.image.title="CareerPilot AI web" \
+      org.opencontainers.image.version="${CP_VERSION}" \
+      org.opencontainers.image.revision="${CP_REVISION}"
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=4100 \
+    HOSTNAME=0.0.0.0
+WORKDIR /app
+# the standalone folder holds server.js and only the node_modules the server needs; static assets are copied beside it
+COPY --from=build --chown=node:node /src/.next/standalone ./
+COPY --from=build --chown=node:node /src/.next/static ./.next/static
+COPY --from=build --chown=node:node /src/public ./public
+USER node
+EXPOSE 4100
+STOPSIGNAL SIGTERM
+HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=6 \
+  CMD ["node", "-e", "fetch('http://127.0.0.1:4100/',{redirect:'manual'}).then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+CMD ["node", "server.js"]

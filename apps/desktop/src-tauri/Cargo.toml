@@ -1,0 +1,32 @@
+[package]
+name = "careerpilot-companion"
+version = "0.1.0"
+description = "CareerPilot companion: the interview panel in its own window"
+edition = "2021"
+publish = false
+
+[lib]
+# the library holds the application; main.rs only starts it
+name = "careerpilot_companion_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-http = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# the access token is kept in the operating system's credential store (Windows Credential Manager)
+keyring = { version = "3", features = ["windows-native", "apple-native", "sync-secret-service"] }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-global-shortcut = "2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

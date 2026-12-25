@@ -61,6 +61,7 @@ class Capability(BaseModel):
     route: Route
     engine: Literal["deterministic", "hybrid"] = "hybrid"
     # hybrid = deterministic engine always runs; a permitted model may refine the result
+    model_default: bool = True  # hybrid only: whether the model refinement is on before the account configures it
     timeout_s: float = 30
     retries: int = 1
     budget_per_run: float = 0.05
@@ -86,7 +87,7 @@ CAPABILITIES: list[Capability] = [
        "Plans which capabilities run for a request and merges their results; never calls more than the "
        "plan needs and never performs external actions itself.",
        {"intent": "str", "application_id": "uuid?"}, {"plan": "list[step]", "results": "dict"},
-       ["applications.read", "jobs.read", "policy.evaluate"], Route.COST, engine="deterministic", timeout_s=20),
+       ["applications.read", "jobs.read", "policy.evaluate"], Route.COST, model_default=False, timeout_s=20),
     _c("profile_extraction", "Profile extraction", "career",
        "Extracts source-traceable facts (page, excerpt, confidence) from uploaded documents as unverified.",
        {"document_id": "uuid"}, {"facts": "list[fact]", "conflicts": "list[conflict]"},

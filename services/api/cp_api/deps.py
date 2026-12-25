@@ -17,6 +17,7 @@ from .core import Ctx
 from .db import get_db
 from .domain import identity
 from .errors import Forbidden, RateLimited, Unauthorized
+from .security import csrf_token
 from .telemetry import correlation_var
 
 COOKIE = "cp_session"
@@ -72,7 +73,7 @@ def _origin_ok(request: Request) -> bool:
     return origin.rstrip("/") in {s.web_origin.rstrip("/"), s.public_url.rstrip("/")}
 
 
-async def get_ctx(request: Request, db: AsyncSession = Depends(get_db)) -> Ctx:
+async def get_ctx(request: Request, db: AsyncSession = Depends(get_db, scope="function")) -> Ctx:
     """Authenticate the caller. Cookie sessions need a matching CSRF header on unsafe methods; bearer
     tokens (API / desktop) do not use ambient credentials, so they are exempt."""
     raw: str | None = None
@@ -92,20 +93,21 @@ async def get_ctx(request: Request, db: AsyncSession = Depends(get_db)) -> Ctx:
         if not _origin_ok(request):
             raise Forbidden("cross-origin request refused", code="bad_origin")
         sent = request.headers.get("x-csrf-token", "")
-        if not sent or not identity.constant_eq(sent, sess.csrf_token):
+        if not sent or not identity.constant_eq(sent, csrf_token(raw)):
             raise Forbidden("missing or invalid CSRF token", code="csrf")
     await identity.touch_session(db, sess)
     ctx = Ctx(db=db, tenant_id=sess.tenant_id, user_id=user.id, role=role, correlation_id=correlation_var.get(),
               ip=client_ip(request), session_id=sess.id, session_kind=sess.kind)
     request.state.ctx = ctx
     request.state.session = sess
+    request.state.csrf_token = csrf_token(raw)
     request.state.user = user
     return ctx
 
 
 # ----------------------------------------------------------------------------- serialisation
 
-SENSITIVE_COLUMNS = {"password_hash", "mfa_secret_enc", "mfa_recovery_hashes", "token_hash", "csrf_token",
+SENSITIVE_COLUMNS = {"password_hash", "mfa_secret_enc", "mfa_recovery_hashes", "token_hash",
                      "ciphertext", "answer_enc", "answers_enc", "payload_enc", "storage_key", "embedding", "tsv",
                      "lock_token"}
 

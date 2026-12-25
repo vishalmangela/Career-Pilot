@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-ENGINE_VERSION = "2026.12.1"
+ENGINE_VERSION = "2026.12.2"
 
 
 class Role(StrEnum):

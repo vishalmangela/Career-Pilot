@@ -73,8 +73,9 @@ async def get_prefs(ctx: Ctx) -> Prefs:
 async def put_prefs(ctx: Ctx, prefs: Prefs) -> Prefs:
     data = prefs.model_dump(mode="json")
     stmt = pg_insert(m.Preference).values(tenant_id=ctx.tenant_id, user_id=ctx.user_id, data=data)
-    await ctx.db.execute(stmt.on_conflict_do_update(index_elements=["tenant_id", "user_id"],
-                                                    set_={"data": data, "updated_at": func.now()}))
+    # merged, not replaced: the row also keeps settings owned by other screens (e.g. the time-saved assumptions)
+    await ctx.db.execute(stmt.on_conflict_do_update(index_elements=["tenant_id", "user_id"], set_={
+        "data": m.Preference.data.op("||")(stmt.excluded.data), "updated_at": func.now()}))
     await audit(ctx, "preferences.updated", "preference", ctx.user_id, {"keys": sorted(data)})
     await emit(ctx, Topic.FACT_CHANGED, {"reason": "preferences"})
     return prefs
@@ -438,7 +439,7 @@ async def list_facts(ctx: Ctx, *, fact_type: str | None = None, status: str | No
     if q:
         like = f"%{q.strip()[:80]}%"
         stmt = stmt.where(or_(m.CareerFact.title.ilike(like), m.CareerFact.statement.ilike(like)))
-    stmt = stmt.order_by(m.CareerFact.fact_type, m.CareerFact.start_date.desc().nulls_last(), m.CareerFact.created_at)
+    stmt = stmt.order_by(m.CareerFact.fact_type, m.CareerFact.start_date.desc().nulls_last(), m.CareerFact.created_at, m.CareerFact.id)  # the id settles ties: one import stores many facts at one instant
     return list((await ctx.db.execute(stmt.limit(min(limit, 2000)))).scalars())
 
 
@@ -514,7 +515,17 @@ def _usable(f: m.CareerFact) -> bool:
 
 async def verified_facts(ctx: Ctx) -> list[m.CareerFact]:
     return list((await ctx.db.execute(scoped(ctx, m.CareerFact).where(m.CareerFact.status == FactStatus.VERIFIED)
-                                      .order_by(m.CareerFact.created_at))).scalars())
+                                      .order_by(m.CareerFact.created_at, m.CareerFact.id))).scalars())
+
+
+# Which fact is shown first as evidence for a score: a specific accomplishment before a bare skill entry.
+_EVIDENCE_RANK = {"achievement": 0, "metric": 1, "project": 2, "employment": 2, "certification": 2, "education": 2, "skill": 3}
+
+
+def evidence_order(f: m.CareerFact) -> tuple[int, str, str, str]:
+    """Order facts for scoring by what they say, not by when or with which id they were stored, so that the same
+    profile always shows the same evidence (the id only separates facts whose wording is identical)."""
+    return (_EVIDENCE_RANK.get(f.fact_type, 4), (f.statement or "").casefold(), (f.title or "").casefold(), str(f.id))
 
 
 async def publishable_facts(ctx: Ctx) -> list[PFact]:
@@ -541,7 +552,7 @@ async def candidate_profile(ctx: Ctx, today: date | None = None) -> tuple[Candid
     """Build the scoring view from verified facts and preferences, with its content hash."""
     today = today or utcnow().date()
     prefs = await get_prefs(ctx)
-    facts = await verified_facts(ctx)
+    facts = sorted(await verified_facts(ctx), key=evidence_order)
     cf = CandidateFacts(
         preferred_locations=[x.lower() for x in prefs.locations],
         countries=[x.lower() for x in prefs.remote_countries + prefs.international],
@@ -666,6 +677,7 @@ async def save_project(ctx: Ctx, body: ProjectIn, project_id: uuid.UUID | None =
         if p.status == "verified":
             p.status, p.verified_at = "draft", None  # edited cases must be verified again
     await ctx.db.flush()
+    await ctx.db.refresh(p)  # server-side timestamps are read here, not lazily while the response is serialised
     await audit(ctx, "case.saved", "project", p.id, {"new": project_id is None})
     await emit(ctx, Topic.FACT_CHANGED, {"project_id": str(p.id), "reason": "case_saved"})
     return p
@@ -677,6 +689,7 @@ async def set_project_status(ctx: Ctx, project_id: uuid.UUID, status: Literal["v
     p.status = status
     p.verified_at = utcnow() if status == "verified" else None
     await ctx.db.flush()
+    await ctx.db.refresh(p)  # see save_project: without this the changed row's updated_at is loaded lazily and fails
     await audit(ctx, f"case.{status}", "project", p.id, {})
     await emit(ctx, Topic.FACT_CHANGED, {"project_id": str(p.id), "reason": f"case_{status}"})
     return p

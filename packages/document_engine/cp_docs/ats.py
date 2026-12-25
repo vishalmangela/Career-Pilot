@@ -15,8 +15,9 @@ import re
 from collections import Counter
 from typing import Any
 
-from cp_contracts.taxonomy import SKILL_BY_KEY, find_skills
+from cp_contracts.taxonomy import CERT_BY_KEY, SKILL_BY_KEY, find_certs, find_skills
 
+from .extract import DEGREES
 from .parse import parse_document
 from .render import HEADINGS, PAGE_H, PAGE_W, export_text
 from .resume import JDTerms, LetterContent, ResumeContent
@@ -319,13 +320,25 @@ def quality_report(content: ResumeContent, *, jd: JDTerms | None = None,
     # requirement coverage against the JD
     present = set(find_skills(text))
     coverage: dict[str, Any] = {"measured": False, "note": "no target JD"}
-    if jd and (jd.mandatory or jd.preferred):
+    if jd and (jd.mandatory or jd.preferred or jd.mandatory_certs or jd.mandatory_degree):
         must = list(dict.fromkeys(jd.mandatory))
         pref = [k for k in dict.fromkeys(jd.preferred) if k not in must]
+        # qualifications the JD makes mandatory count as requirements too: a certification by its catalogue key,
+        # a degree by level (a higher degree satisfies a lower requirement)
+        held_certs = set(find_certs(text))
+        quals = [(CERT_BY_KEY[k].label, k in held_certs) for k in dict.fromkeys(jd.mandatory_certs) if k in CERT_BY_KEY]
+        if jd.mandatory_degree:
+            levels = [lvl for lvl, _, _ in DEGREES]
+            need = levels.index(jd.mandatory_degree) if jd.mandatory_degree in levels else None
+            if need is not None:
+                held = any(pat.search(text) for i, (_, _, pat) in enumerate(DEGREES) if i <= need)
+                quals.append((DEGREES[need][1], held))
         coverage = {
             "measured": True,
-            "mandatory_total": len(must), "mandatory_covered": sum(1 for k in must if k in present),
-            "mandatory_missing": [SKILL_BY_KEY[k].label for k in must if k not in present and k in SKILL_BY_KEY],
+            "mandatory_total": len(must) + len(quals),
+            "mandatory_covered": sum(1 for k in must if k in present) + sum(1 for _, ok in quals if ok),
+            "mandatory_missing": [SKILL_BY_KEY[k].label for k in must if k not in present and k in SKILL_BY_KEY]
+                                 + [label for label, ok in quals if not ok],
             "preferred_total": len(pref), "preferred_covered": sum(1 for k in pref if k in present),
             "preferred_missing": [SKILL_BY_KEY[k].label for k in pref if k not in present and k in SKILL_BY_KEY],
             "note": "a missing requirement means there is no verified evidence for it; it is never added to fill a gap",

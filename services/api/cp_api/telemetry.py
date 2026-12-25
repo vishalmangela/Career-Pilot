@@ -57,13 +57,24 @@ def _correlation(_logger: Any, _name: str, event: dict[str, Any]) -> dict[str, A
     return event
 
 
+class _Stdout:
+    """Writes to whatever ``sys.stdout`` is at the time of the write. Logging is configured once, early; binding it to
+    the stream object of that moment would bypass any later redirection (a supervisor, a test capture)."""
+
+    def write(self, text: str) -> int:
+        return sys.stdout.write(text)
+
+    def flush(self) -> None:
+        sys.stdout.flush()
+
+
 def configure(service: str = "careerpilot-api") -> None:
     global _configured
     if _configured:
         return
     s = get_settings()
     level = getattr(logging, s.log_level.upper(), logging.INFO)
-    logging.basicConfig(stream=sys.stdout, level=level, format="%(message)s")
+    logging.basicConfig(stream=_Stdout(), level=level, format="%(message)s")
     for noisy in ("uvicorn.access", "httpx", "httpcore", "sqlalchemy.engine", "temporalio"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
     structlog.configure(
@@ -76,7 +87,7 @@ def configure(service: str = "careerpilot-api") -> None:
             structlog.processors.JSONRenderer(),
         ],
         wrapper_class=structlog.make_filtering_bound_logger(level),
-        logger_factory=structlog.PrintLoggerFactory(sys.stdout),
+        logger_factory=structlog.PrintLoggerFactory(_Stdout()),
         cache_logger_on_first_use=True,
     )
     provider = TracerProvider(resource=Resource.create({"service.name": service, "deployment.environment": s.env}))

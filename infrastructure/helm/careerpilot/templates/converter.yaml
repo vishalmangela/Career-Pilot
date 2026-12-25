@@ -1,0 +1,89 @@
+{{- if .Values.converter.enabled }}
+# Sandboxed document converter. Untrusted documents are opened here only; the network policy gives it no egress.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "careerpilot.fullname" . }}-converter
+  labels:
+    {{- include "careerpilot.labels" . | nindent 4 }}
+    app.kubernetes.io/component: converter
+spec:
+  selector:
+    {{- include "careerpilot.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: converter
+  ports:
+    - name: http
+      port: 4105
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "careerpilot.fullname" . }}-converter
+  labels:
+    {{- include "careerpilot.labels" . | nindent 4 }}
+    app.kubernetes.io/component: converter
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      {{- include "careerpilot.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: converter
+  template:
+    metadata:
+      labels:
+        {{- include "careerpilot.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: converter
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 15
+      {{- with .Values.image.pullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10002
+        runAsGroup: 10002
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: converter
+          image: {{ include "careerpilot.image" (list . "converter") | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 4105
+          env:
+            - name: CONVERTER_MAX_MB
+              value: {{ .Values.converter.maxDocumentMb | quote }}
+            - name: CONVERTER_CONCURRENCY
+              value: {{ .Values.converter.concurrency | quote }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            {{- toYaml .Values.converter.resources | nindent 12 }}
+          securityContext:
+            {{- include "careerpilot.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 512Mi
+{{- end }}

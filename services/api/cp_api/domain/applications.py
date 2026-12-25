@@ -88,7 +88,7 @@ async def ensure_application(ctx: Ctx, job_id: uuid.UUID) -> tuple[m.Application
     app = (await ctx.db.execute(scoped(ctx, m.Application).where(m.Application.job_id == job.id).with_for_update())).scalar_one()
     if new_id is not None:
         ctx.db.add(m.ApplicationEvent(tenant_id=ctx.tenant_id, application_id=app.id, kind="created", to_status=app.status,
-                                      actor=ctx.actor, correlation_id=ctx.correlation_id, detail={"job_id": str(job.id)}))
+                                      created_at=utcnow(), actor=ctx.actor, correlation_id=ctx.correlation_id, detail={"job_id": str(job.id)}))
         await audit(ctx, "application.created", "application", app.id, {"job_id": str(job.id)})
         await emit(ctx, Topic.APPLICATION_STATUS, {"application_id": str(app.id), "from": None, "to": app.status,
                                                    "job_id": str(job.id)}, dedupe_key=f"app:{app.id}:created")
@@ -114,7 +114,7 @@ async def transition(ctx: Ctx, app: m.Application, to: str, *, reason: str = "",
     prev = app.status
     app.status = to
     app.version += 1
-    ctx.db.add(m.ApplicationEvent(tenant_id=ctx.tenant_id, application_id=app.id, kind="status", from_status=prev,
+    ctx.db.add(m.ApplicationEvent(tenant_id=ctx.tenant_id, application_id=app.id, kind="status", created_at=utcnow(), from_status=prev,
                                   to_status=to, actor=ctx.actor, correlation_id=ctx.correlation_id,
                                   detail={"reason": reason, **(detail or {})}))
     await ctx.db.flush()
@@ -161,8 +161,7 @@ async def set_meta(ctx: Ctx, app_id: uuid.UUID, *, notes: str | None = None, pri
     if submission_mode is not None:
         mode = SubmissionMode(submission_mode)
         if mode == SubmissionMode.POLICY:
-            defn, _ = await guard.effective_policy(ctx)
-            if defn is None or defn.approvals.submission != "policy":
+            if not await guard.any_policy_permits(ctx, "submit_application"):
                 raise PolicyBlocked("policy-based submission needs an enabled policy that explicitly permits it",
                                     code="policy_mode_not_enabled")
         app.submission_mode = mode.value
@@ -355,8 +354,13 @@ async def review_questionnaire(ctx: Ctx, app_id: uuid.UUID, decisions: list[Revi
     return rev
 
 
+def _frozen(app: m.Application) -> bool:
+    """Dispatched (or being dispatched): what was sent is history and is shown and reused exactly as pinned."""
+    return AppStatus(app.status) in POST_SUBMISSION or app.status in (AppStatus.SUBMITTING, AppStatus.UNCERTAIN)
+
+
 def _editable(app: m.Application) -> None:
-    if AppStatus(app.status) in POST_SUBMISSION or app.status in (AppStatus.SUBMITTING, AppStatus.UNCERTAIN):
+    if _frozen(app):
         raise Conflict("the application has been dispatched; its submitted documents are frozen history",
                        code="frozen_after_submission")
 
@@ -395,21 +399,35 @@ async def prepare_package(ctx: Ctx, app_id: uuid.UUID, *, variant_key: str = "cu
 
 
 async def _package_state(ctx: Ctx, app: m.Application) -> dict[str, Any]:
-    """Current revisions of everything that would be dispatched."""
+    """The revisions of everything in the application's package.
+
+    Before dispatch these are the current revisions (what would be sent). Once the application has been
+    dispatched they are the pinned revisions (what was sent): a later edit to the resume or letter creates a new
+    revision for future use and never changes what this application shows, attaches or is checked against."""
     job = await owned(ctx, m.Job, app.job_id, what="job")
+    frozen = _frozen(app)
     resume = rrev = letter = lrev = None
     if app.resume_id:
         resume = (await ctx.db.execute(scoped(ctx, m.Resume).where(m.Resume.id == app.resume_id))).scalar_one_or_none()
-        if resume and resume.current_revision_id:
+        rid = (app.pinned_resume_revision_id if frozen else None) or (resume.current_revision_id if resume else None)
+        if resume and rid:
             rrev = (await ctx.db.execute(select(m.ResumeRevision).where(
-                m.ResumeRevision.id == resume.current_revision_id, m.ResumeRevision.tenant_id == ctx.tenant_id))).scalar_one_or_none()
+                m.ResumeRevision.id == rid, m.ResumeRevision.resume_id == resume.id,
+                m.ResumeRevision.tenant_id == ctx.tenant_id))).scalar_one_or_none()
     if app.cover_letter_id:
         letter = (await ctx.db.execute(scoped(ctx, m.CoverLetter).where(m.CoverLetter.id == app.cover_letter_id))).scalar_one_or_none()
-        if letter and letter.current_revision_id:
+        lid = (app.pinned_cover_letter_revision_id if frozen else None) or (letter.current_revision_id if letter else None)
+        if letter and lid:
             lrev = (await ctx.db.execute(select(m.CoverLetterRevision).where(
-                m.CoverLetterRevision.id == letter.current_revision_id,
+                m.CoverLetterRevision.id == lid, m.CoverLetterRevision.cover_letter_id == letter.id,
                 m.CoverLetterRevision.tenant_id == ctx.tenant_id))).scalar_one_or_none()
-    qrev = await _latest_questionnaire(ctx, app.id)
+    qrev = None
+    if frozen and app.pinned_questionnaire_revision_id:
+        qrev = (await ctx.db.execute(select(m.QuestionnaireRevision).where(
+            m.QuestionnaireRevision.id == app.pinned_questionnaire_revision_id, m.QuestionnaireRevision.application_id == app.id,
+            m.QuestionnaireRevision.tenant_id == ctx.tenant_id))).scalar_one_or_none()
+    if qrev is None:
+        qrev = await _latest_questionnaire(ctx, app.id)
     return {"job": job, "resume": resume, "rrev": rrev, "letter": letter, "lrev": lrev, "qrev": qrev}
 
 
@@ -606,7 +624,7 @@ async def list_approvals(ctx: Ctx, status: str | None = "pending") -> list[m.App
     stmt = scoped(ctx, m.Approval)
     if status:
         stmt = stmt.where(m.Approval.status == status)
-    return list((await ctx.db.execute(stmt.order_by(m.Approval.created_at.desc()).limit(300))).scalars())
+    return list((await ctx.db.execute(stmt.order_by(m.Approval.created_at.desc(), m.Approval.id).limit(300))).scalars())
 
 
 # ----------------------------------------------------------------------------- submission
@@ -617,11 +635,14 @@ def _idempotency_key(app: m.Application, binding_hash: str) -> str:
 
 
 async def _policy_grant(ctx: Ctx, app: m.Application) -> m.Approval | None:
-    """Policy-based submission: only when the candidate explicitly enabled a policy that permits it."""
-    defn, rev = await guard.effective_policy(ctx)
-    if defn is None or rev is None or defn.approvals.submission != "policy" or app.submission_mode != SubmissionMode.POLICY:
+    """Policy-based submission: only for the running policy, for a job it selected, on an application
+    that is in policy mode (see ``guard.policy_grant``)."""
+    if app.submission_mode != SubmissionMode.POLICY:
         return None
-    pol = (await ctx.db.execute(scoped(ctx, m.Policy).where(m.Policy.id == rev.policy_id))).scalar_one()
+    grant = await guard.policy_grant(ctx, "submit_application", app.job_id)
+    if grant is None:
+        return None
+    pol, rev = grant.policy, grant.revision
     binding, st, problems = await current_binding(ctx, app, policy_revision_id=rev.id)
     if problems:
         raise PolicyBlocked("the package is not ready", code="package_not_ready", detail=problems)
@@ -728,7 +749,9 @@ async def submit_application(ctx: Ctx, app_id: uuid.UUID) -> dict[str, Any]:
 
 async def _record_outcome(ctx: Ctx, app_id: uuid.UUID, attempt_id: uuid.UUID, outcome: str, *, external_ref: str | None,
                           received_at: str | None, detail: str, raw: dict[str, Any], evidence_label: str,
-                          cap_day: Any = None) -> dict[str, Any]:
+                          cap_day: Any = None, dispatched: bool = True) -> dict[str, Any]:
+    """Record what the destination said. ``dispatched`` tells the caller whether this call sent a request to the
+    destination, or only learned the result of an earlier one."""
     app = await owned(ctx, m.Application, app_id, lock=True, what="application")
     attempt = (await ctx.db.execute(select(m.SubmissionAttempt).where(m.SubmissionAttempt.id == attempt_id)
                                     .with_for_update())).scalar_one()
@@ -775,7 +798,7 @@ async def _record_outcome(ctx: Ctx, app_id: uuid.UUID, attempt_id: uuid.UUID, ou
                      severity="warning", link=f"/applications/{app.id}", dedupe_key=f"subunc:{attempt.id}")
     await ctx.db.flush()
     return {"state": attempt.state, "application_status": app.status, "attempt_id": str(attempt.id),
-            "external_ref": attempt.external_ref, "dispatched": True, "detail": detail or None}
+            "external_ref": attempt.external_ref, "dispatched": dispatched, "detail": detail or None}
 
 
 async def reconcile_attempt(ctx: Ctx, attempt_id: uuid.UUID) -> dict[str, Any]:
@@ -805,7 +828,7 @@ async def reconcile_attempt(ctx: Ctx, attempt_id: uuid.UUID) -> dict[str, Any]:
     if found.outcome == "found":
         return await _record_outcome(ctx, app_id, attempt_id, "accepted", external_ref=found.external_ref,
                                      received_at=found.received_at, detail="confirmed by reconciliation", raw=found.raw,
-                                     evidence_label=connector.evidence_label)
+                                     evidence_label=connector.evidence_label, dispatched=False)
     if found.outcome == "unavailable":
         attempt = (await ctx.db.execute(select(m.SubmissionAttempt).where(m.SubmissionAttempt.id == attempt_id)
                                         .with_for_update())).scalar_one()
@@ -829,7 +852,7 @@ async def reconcile_attempt(ctx: Ctx, attempt_id: uuid.UUID) -> dict[str, Any]:
         return await _record_outcome(
             ctx, app_id, attempt_id, "rejected", external_ref=None, received_at=None, raw={},
             detail="the package changed after it was approved; nothing was sent again and a new approval is required",
-            evidence_label=connector.evidence_label)
+            evidence_label=connector.evidence_label, dispatched=False)
     files = await _files_for(ctx, st)
     job: m.Job = st["job"]
     qrev = None
@@ -983,7 +1006,7 @@ async def application_detail(ctx: Ctx, app_id: uuid.UUID) -> dict[str, Any]:
         "questionnaire": q,
         "package": {"ready": not problems, "problems": problems, "recipient": binding.recipient,
                     "files": [f.model_dump() for f in binding.files], "content_hash": binding.content_hash,
-                    "manual_link": job.canonical_url if app.connector_key == "manual" else None},
+                    "manual_link": jobs.original_link(job) if app.connector_key == "manual" else None},
         "approvals": [approval_view(a) for a in approvals_],
         "attempts": [{"id": str(a.id), "state": a.state, "connector": a.connector_key, "external_ref": a.external_ref,
                       "dispatch_count": a.dispatch_count, "reconcile_count": a.reconcile_count, "last_error": a.last_error,

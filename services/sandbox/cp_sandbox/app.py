@@ -14,6 +14,8 @@ hard rejections and an unavailable lookup, which is what the reconciliation logi
                                              ``slot`` names one simulated provider instance
   Speech   POST /stt/{slot}/transcribe       simulated speech-to-text: returns the transcript that the
                                              fixture declares, with timings; it does no recognition
+           POST /stt/{slot}/<kind>/...       the same in each provider's wire format (see speech_sim.py)
+           POST /_control/stt/fixtures       register the text spoken in an audio fixture
   Control  POST /_control/faults, /_control/reset   GET /_control/stats
            POST /_control/llm                (behaviour and faults of one slot)
            GET  /_control/llm/requests       (payloads the simulated providers received)
@@ -33,6 +35,9 @@ from cp_gateway.contract import SimTimeout, WireSimulator
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
+
+from . import speech_sim
+from .timing import hold
 
 FaultMode = Literal["timeout_after_accept", "timeout_before_accept", "error_500", "reject_422", "lookup_down",
                     "mail_bounce", "mail_timeout_after_accept"]
@@ -140,6 +145,10 @@ class State:
         self.seq = 0
         self.llm: dict[str, LlmSlot] = {}
         self.stt_requests: list[dict[str, Any]] = []
+        speech_sim.reset()
+        self.feeds: dict[str, list[dict[str, Any]]] = {}  # "<kind>/<board>" -> postings
+        self.feed_status: dict[str, int] = {}  # "<kind>/<board>" -> HTTP status to answer with
+        self.feed_requests: list[dict[str, Any]] = []
 
     def take_fault(self, *modes: str) -> Fault | None:
         for f in self.faults:
@@ -157,6 +166,8 @@ class State:
 
 S = State()
 app = FastAPI(title="CareerPilot sandbox", docs_url=None, redoc_url=None)
+app.include_router(speech_sim.router)
+speech_sim.slot_of = lambda name: S.llm.setdefault(name, LlmSlot())
 
 
 def _now() -> str:
@@ -317,7 +328,7 @@ async def llm(slot: str, kind: str, rest: str, request: Request) -> Response:
         raise HTTPException(404, f"no simulated wire format for '{kind}'") from e
     body = await request.body()
     if c.delay_ms:
-        await asyncio.sleep(c.delay_ms / 1000)
+        await hold(c.delay_ms / 1000)
     try:
         resp = sim.handle(request.method, str(request.url), dict(request.headers), body)
     except SimTimeout:
@@ -338,7 +349,7 @@ async def llm(slot: str, kind: str, rest: str, request: Request) -> Response:
                 raise RuntimeError("simulated connection loss")  # the server drops the connection mid-stream
             yield chunk
             if c.chunk_delay_ms:
-                await asyncio.sleep(c.chunk_delay_ms / 1000)
+                await hold(c.chunk_delay_ms / 1000)
 
     return StreamingResponse(body_iter(), status_code=resp.status, headers=resp.headers)
 
@@ -350,7 +361,7 @@ class SttIn(BaseModel):
     audio_sha256: str
     duration_ms: int = Field(ge=0, le=4 * 3600 * 1000)
     language: str = "en-IN"
-    declared_transcript: str = Field(max_length=20000)
+    declared_transcript: str | None = Field(default=None, max_length=20000)
     interim: bool = True
 
 
@@ -358,11 +369,14 @@ class SttIn(BaseModel):
 async def stt(slot: str, body: SttIn) -> dict[str, Any]:
     st = S.llm.setdefault(f"stt-{slot}", LlmSlot())
     fault = st.take_fault()
-    S.stt_requests.append({"slot": slot, "audio_sha256": body.audio_sha256, "duration_ms": body.duration_ms,
-                           "language": body.language, "chars": len(body.declared_transcript), "at": _now()})
+    text = body.declared_transcript
+    if text is None:
+        text = str((speech_sim.fixtures.get(body.audio_sha256) or {}).get("transcript") or "")
+    S.stt_requests.append({"slot": slot, "kind": "sandbox", "audio_sha256": body.audio_sha256, "duration_ms": body.duration_ms,
+                           "language": body.language, "chars": len(text), "at": _now()})
     del S.stt_requests[:-500]
     if st.control.delay_ms:
-        await asyncio.sleep(st.control.delay_ms / 1000)
+        await hold(st.control.delay_ms / 1000)
     if fault == "timeout":
         await asyncio.sleep(st.control.timeout_hold_s)
         raise HTTPException(504, "simulated timeout")
@@ -372,10 +386,10 @@ async def stt(slot: str, body: SttIn) -> dict[str, Any]:
         raise HTTPException(429, "simulated rate limit", headers={"retry-after": "1"})
     if fault == "auth":
         raise HTTPException(401, "simulated credential failure")
-    words = body.declared_transcript.split()
+    words = text.split()
     per = (body.duration_ms / len(words)) if words else 0
     segments = [{"text": w, "start_ms": int(i * per), "end_ms": int((i + 1) * per)} for i, w in enumerate(words)]
-    return {"text": body.declared_transcript, "language": body.language, "segments": segments,
+    return {"text": text, "language": body.language, "segments": segments,
             "engine": "sandbox-declared-transcript", "recognised": False}
 
 
@@ -389,7 +403,118 @@ async def llm_control(body: LlmControl) -> dict[str, Any]:
 @app.get("/_control/llm/requests")
 async def llm_requests(slot: str | None = None) -> dict[str, Any]:
     rows = [r for name, st in S.llm.items() if slot in (None, name) for r in st.requests]
-    return {"requests": rows, "stt": S.stt_requests if slot is None else [r for r in S.stt_requests if r["slot"] == slot]}
+    stt = [*S.stt_requests, *speech_sim.requests]
+    return {"requests": rows, "stt": stt if slot is None else [r for r in stt if r["slot"] == slot]}
+
+
+# --------------------------------------------------------------------------- simulated public job feeds
+#
+# Same paths and response shapes as the providers' documented public endpoints, under /feeds/<kind>:
+#   greenhouse       GET /v1/boards/{token}/jobs?content=true
+#   lever            GET /v0/postings/{site}?mode=json&skip=&limit=
+#   smartrecruiters  GET /v1/companies/{company}/postings?limit=&offset=   and   .../postings/{id}
+
+
+class FeedControl(BaseModel):
+    kind: str = Field(pattern="^(greenhouse|lever|smartrecruiters)$")
+    board: str = Field(min_length=1, max_length=100)
+    postings: list[dict[str, Any]] | None = None  # replace the board's postings: id, title, location, description, ...
+    status: int | None = Field(default=None, ge=200, le=599)  # answer every request for this board with this status
+
+
+@app.post("/_control/feeds")
+async def feed_control(body: FeedControl) -> dict[str, Any]:
+    key = f"{body.kind}/{body.board}"
+    if body.postings is not None:
+        S.feeds[key] = body.postings
+    if body.status is not None:
+        if body.status == 200:
+            S.feed_status.pop(key, None)
+        else:
+            S.feed_status[key] = body.status
+    return {"board": key, "postings": len(S.feeds.get(key, [])), "status": S.feed_status.get(key, 200)}
+
+
+@app.get("/_control/feeds/requests")
+async def feed_requests() -> list[dict[str, Any]]:
+    return S.feed_requests
+
+
+def _feed(kind: str, board: str, request: Request) -> list[dict[str, Any]]:
+    key = f"{kind}/{board}"
+    S.feed_requests.append({"kind": kind, "board": board, "path": request.url.path, "query": dict(request.query_params)})
+    if key in S.feed_status:
+        raise HTTPException(S.feed_status[key], "simulated provider error")
+    if key not in S.feeds:
+        raise HTTPException(404, "no such board")
+    return S.feeds[key]
+
+
+def _escape(markup: str) -> str:
+    return markup.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+
+def _as_html(text: str) -> str:
+    return "".join(f"<p>{line}</p>" if not line.startswith("- ") else f"<li>{line[2:]}</li>" for line in text.splitlines() if line.strip())
+
+
+@app.get("/feeds/greenhouse/v1/boards/{token}/jobs")
+async def greenhouse_jobs(token: str, request: Request, content: str = "false") -> dict[str, Any]:
+    rows = _feed("greenhouse", token, request)
+    jobs = []
+    for p in rows:
+        job: dict[str, Any] = {"id": p["id"], "internal_job_id": p.get("internal_job_id", p["id"]), "title": p["title"],
+                               "updated_at": p.get("updated_at"), "requisition_id": p.get("requisition_id"),
+                               "location": {"name": p.get("location")}, "language": "en", "metadata": None,
+                               "absolute_url": p.get("url") or f"https://boards.greenhouse.io/{token}/jobs/{p['id']}"}
+        if "first_published" in p:
+            job["first_published"] = p["first_published"]
+        if content == "true":
+            job["content"] = _escape(_as_html(p.get("description", "")))  # the real API entity-escapes the HTML
+            job["departments"], job["offices"] = [], []
+        jobs.append(job)
+    return {"jobs": jobs, "meta": {"total": len(jobs)}}
+
+
+@app.get("/feeds/lever/v0/postings/{site}")
+async def lever_postings(site: str, request: Request, skip: int = 0, limit: int = 100) -> list[dict[str, Any]]:
+    rows = _feed("lever", site, request)
+    out = []
+    for p in rows[skip: skip + max(0, limit)]:
+        text = p.get("description", "")
+        out.append({"id": str(p["id"]), "text": p["title"], "hostedUrl": p.get("url") or f"https://jobs.lever.co/{site}/{p['id']}",
+                    "applyUrl": f"https://jobs.lever.co/{site}/{p['id']}/apply",
+                    "categories": {"location": p.get("location"), "commitment": p.get("commitment", "Full-time"), "team": p.get("team")},
+                    "country": p.get("country"), "workplaceType": p.get("workplace", "unspecified"),
+                    "description": _as_html(text), "descriptionPlain": text, "lists": p.get("lists", []),
+                    "additional": "", "additionalPlain": "", "createdAt": p.get("created_ms")})
+    return out
+
+
+@app.get("/feeds/smartrecruiters/v1/companies/{company}/postings")
+async def sr_postings(company: str, request: Request, limit: int = 10, offset: int = 0) -> dict[str, Any]:
+    rows = _feed("smartrecruiters", company, request)
+    limit = min(max(limit, 0), 100)
+    content = [{"id": str(p["id"]), "uuid": str(p["id"]), "name": p["title"], "refNumber": p.get("ref"),
+                "company": {"identifier": company, "name": p.get("company", company)}, "releasedDate": p.get("released"),
+                "location": {"city": p.get("city"), "region": p.get("region"), "country": p.get("country", "in"),
+                             "remote": bool(p.get("remote"))},
+                "typeOfEmployment": {"id": "permanent", "label": "Full-time"}} for p in rows[offset: offset + limit]]
+    return {"offset": offset, "limit": limit, "totalFound": len(rows), "content": content}
+
+
+@app.get("/feeds/smartrecruiters/v1/companies/{company}/postings/{posting_id}")
+async def sr_posting(company: str, posting_id: str, request: Request) -> dict[str, Any]:
+    rows = _feed("smartrecruiters", company, request)
+    p = next((x for x in rows if str(x["id"]) == posting_id), None)
+    if p is None:
+        raise HTTPException(404, "no such posting")
+    return {"id": str(p["id"]), "name": p["title"], "active": True, "releasedDate": p.get("released"),
+            "postingUrl": p.get("url") or f"https://jobs.smartrecruiters.com/{company}/{p['id']}",
+            "applyUrl": f"https://jobs.smartrecruiters.com/{company}/{p['id']}?oga=true",
+            "company": {"identifier": company, "name": p.get("company", company)},
+            "jobAd": {"sections": {"jobDescription": {"title": "Job Description", "text": _as_html(p.get("description", ""))},
+                                   "qualifications": {"title": "Qualifications", "text": _as_html(p.get("qualifications", ""))}}}}
 
 
 @app.post("/_control/reset")

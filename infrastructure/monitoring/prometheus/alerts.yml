@@ -1,0 +1,141 @@
+# CareerPilot AI — alert rules.
+#
+# Every expression uses a metric the API really records. Three metrics are declared by the API but never
+# updated anywhere in the code (cp_outbox_pending, cp_answer_stage_seconds, cp_workflow_runs_total), and the
+# worker has no metrics endpoint, so there is deliberately no outbox-backlog, answer-latency or workflow alert:
+# such a rule could never fire and would only look like coverage. The worker is watched through its container
+# health check (Redis heartbeat) and through Temporal's own metrics.
+groups:
+  - name: careerpilot-availability
+    rules:
+      - alert: CareerPilotApiDown
+        expr: up{job="careerpilot-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: The CareerPilot API is not answering metric scrapes
+          description: Prometheus could not scrape api:4101/metrics for 2 minutes. Check `docker compose ps api` and the API logs.
+
+      - alert: CareerPilotApiMetricsMissing
+        expr: absent(up{job="careerpilot-api"})
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: No scrape target for the CareerPilot API
+          description: The careerpilot-api job has no target. The API container may never have started, or CP_METRICS_ENABLED is false.
+
+      - alert: CareerPilotTemporalDown
+        expr: up{job="temporal"} == 0
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: The Temporal server is not answering metric scrapes
+          description: Scheduled work (outbox dispatch, follow-ups, retention) stops while Temporal is down. Approved actions stay queued in the database and are dispatched when it returns.
+
+      - alert: CareerPilotCollectorDown
+        expr: up{job="otel-collector"} == 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: The OpenTelemetry collector is not answering metric scrapes
+          description: Traces are being dropped by the API's exporter. The application itself is not affected.
+
+  - name: careerpilot-http
+    rules:
+      - alert: CareerPilotHighServerErrorRate
+        expr: |
+          sum(rate(cp_http_requests_total{status=~"5.."}[5m]))
+            / sum(rate(cp_http_requests_total[5m])) > 0.05
+          and sum(rate(cp_http_requests_total[5m])) > 0.1
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: More than 5% of API requests fail with a server error
+          description: "5xx ratio over 5 minutes: {{ $value | humanizePercentage }}. Find the failing route on the CareerPilot overview dashboard and its correlation ids in the API logs."
+
+      - alert: CareerPilotSlowRequests
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(cp_http_request_seconds_bucket{route!~"/api/events|.*/answer/stream"}[10m]))) > 4
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: The 95th percentile API latency is above 4 seconds
+          description: "p95 over 10 minutes: {{ $value | humanizeDuration }}. Streaming routes are excluded."
+
+      - alert: CareerPilotAuthRejectionsSpike
+        expr: sum(increase(cp_http_requests_total{status=~"401|403|429", route=~"/api/auth/.*"}[10m])) > 100
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Unusually many rejected sign-in requests
+          description: "{{ $value | humanize }} rejected or rate-limited authentication requests in 10 minutes. This can be a password-guessing attempt."
+
+  - name: careerpilot-model-gateway
+    rules:
+      - alert: CareerPilotProviderFailing
+        expr: |
+          sum by (provider) (rate(cp_provider_calls_total{status!~"ok|refusal"}[15m]))
+            / sum by (provider) (rate(cp_provider_calls_total[15m])) > 0.25
+          and sum by (provider) (increase(cp_provider_calls_total[15m])) >= 8
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Model provider {{ $labels.provider }} is failing"
+          description: "{{ $value | humanizePercentage }} of calls to {{ $labels.provider }} failed over 15 minutes. The gateway falls back to the next permitted provider; check the provider's status and credentials."
+
+      - alert: CareerPilotProviderBudgetOrAuth
+        expr: sum by (provider, status) (increase(cp_provider_calls_total{status=~"auth|budget"}[30m])) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Provider {{ $labels.provider }} refused calls: {{ $labels.status }}"
+          description: A credential was rejected or a configured budget was reached. Calls to this provider stop until it is fixed.
+
+      - alert: CareerPilotAgentRunsFailing
+        expr: |
+          sum by (agent) (increase(cp_agent_runs_total{status="failed"}[30m])) >= 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Agent {{ $labels.agent }} is failing repeatedly"
+          description: "{{ $value | humanize }} failed runs in 30 minutes. Each failure has a record in the agent run history with its correlation id."
+
+  - name: careerpilot-external-actions
+    rules:
+      - alert: CareerPilotExternalActionUncertain
+        expr: sum by (kind) (increase(cp_external_actions_total{outcome="uncertain"}[30m])) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "An external {{ $labels.kind }} action ended in an unknown state"
+          description: The connector did not confirm whether the action happened. It is NOT retried automatically, to avoid a duplicate; a person has to check the destination and resolve it in the approval queue.
+
+      - alert: CareerPilotExternalActionsRejected
+        expr: sum by (kind) (increase(cp_external_actions_total{outcome="rejected"}[1h])) >= 3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "External {{ $labels.kind }} actions are being rejected by the destination"
+          description: "{{ $value | humanize }} rejections in an hour. Check the connector's credentials and the destination's response in the audit trail."
+
+      - alert: CareerPilotPolicyBlocksSpike
+        expr: sum by (reason) (increase(cp_policy_blocks_total{reason!~"external_actions_disabled|sandbox_only"}[15m])) > 50
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Policy is refusing many actions: {{ $labels.reason }}"
+          description: "{{ $value | humanize }} refusals in 15 minutes. Something is repeatedly attempting an action the policy forbids."

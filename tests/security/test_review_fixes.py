@@ -7,6 +7,8 @@ administrator can delete.
 
 from __future__ import annotations
 
+import json
+import secrets
 import time
 import uuid
 from datetime import timedelta
@@ -25,7 +27,7 @@ from cp_gateway.contract import contract_resolver, sample_config
 from cp_gateway.egress import EgressBlocked, EgressPolicy, check_destination, guarded_client, pin_request
 from cp_gateway.router import Gateway
 from cp_gateway.types import GenerateRequest, Message, ProviderError
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 
 from tests.helpers import add_provider
 
@@ -93,6 +95,21 @@ def test_gateway_refuses_local_declaration_outside_the_list():
     with pytest.raises(EgressBlocked) as e:
         check_destination(rogue.endpoint, denied)
     assert e.value.reason.startswith("private or loopback")
+
+
+def test_private_access_needs_every_origin_on_the_list():
+    listed = {"model-host.internal.test:11434"}
+    cfg = sample_config("bedrock", name="local-bedrock", privacy="local", endpoint="http://model-host.internal.test:11434",
+                        extra={"control_endpoint": "http://model-host.internal.test:5432"})
+    assert origins_of(cfg) == ["model-host.internal.test:11434", "model-host.internal.test:5432"]
+    policy = policy_for(cfg, local_only=False, resolver=contract_resolver, local_origins=listed)
+    assert policy.allow_private is False  # one unlisted origin withdraws private access for the whole client
+    for url in ("http://model-host.internal.test:11434/x", "http://model-host.internal.test:5432/foundation-models"):
+        with pytest.raises(EgressBlocked):
+            check_destination(url, policy)
+    gw = Gateway([cfg], resolver=contract_resolver, local_origins=listed)
+    assert gw.local_permitted(cfg) is False
+    assert gw.select().excluded == [{"provider": "local-bedrock", "reason": "local_host_not_allowed"}]
 
 
 def test_provider_client_is_bound_to_its_configured_origin():
@@ -309,3 +326,29 @@ async def test_retention_run_only_touches_the_callers_account(api, make_user):
         left = {str(t) for t in (await db.execute(select(m.Notification.tenant_id).where(m.Notification.title == "old",
                 m.Notification.tenant_id.in_([api.tenant_id, other.tenant_id])))).scalars()}
     assert left == {str(other.tenant_id)}
+
+
+async def test_a_created_record_is_committed_before_the_response_leaves(app):
+    """Found by the browser suite (an occasional 404 for a record created a moment earlier): the transaction was
+    committed after the response had been sent. Here the application is called without a client in between, and
+    at the moment the status line leaves, a second database connection must already see the new row."""
+    email = f"commit-{uuid.uuid4().hex[:12]}@example.com"
+    password = "Synthetic-" + secrets.token_urlsafe(12) + "-7q"  # generated for this test, never a real credential
+    body = json.dumps({"email": email, "password": password, "full_name": "Asha Verma", "account_name": "Commit order"}).encode()
+    seen: dict[str, int] = {}
+
+    async def receive() -> dict:
+        return {"type": "http.request", "body": body, "more_body": False}
+
+    async def send(message: dict) -> None:
+        if message["type"] == "http.response.start":
+            seen["status"] = message["status"]
+            async with session_scope() as other:  # its own connection and transaction
+                seen["visible"] = (await other.execute(select(func.count()).select_from(m.User).where(m.User.email == email))).scalar_one()
+
+    scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "POST", "scheme": "http",
+             "path": "/api/auth/register", "raw_path": b"/api/auth/register", "query_string": b"", "root_path": "",
+             "headers": [(b"host", b"testserver"), (b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())],
+             "client": ("127.0.0.77", 50000), "server": ("testserver", 80), "state": {}}
+    await app(scope, receive, send)
+    assert seen == {"status": 201, "visible": 1}

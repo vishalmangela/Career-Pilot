@@ -146,7 +146,7 @@ async def storage_usage(ctx: Ctx = Depends(get_ctx)) -> dict[str, Any]:
 
 @router.post("/privacy/export")
 async def export(ctx: Ctx = Depends(get_ctx)) -> Response:
-    await rate_limit(f"export:{ctx.user_id}", 6, 3600)
+    await rate_limit(f"privacy-export:{ctx.user_id}", 6, 3600)
     data, _ = await account.export_user_data(ctx)
     return Response(content=data, media_type="application/zip",
                     headers={"Content-Disposition": 'attachment; filename="careerpilot-export.zip"', "Cache-Control": "no-store"})

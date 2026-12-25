@@ -1,0 +1,6 @@
+{
+  "extends": "../web/tsconfig.desktop.json",
+  "compilerOptions": {
+    "typeRoots": ["../web/node_modules"]
+  }
+}

@@ -37,6 +37,7 @@ from ..security import (
     verify_password,
     verify_totp,
 )
+from ..telemetry import log
 
 MAX_FAILED = 8
 LOCK_MINUTES = 15
@@ -89,8 +90,7 @@ async def _new_session(db: AsyncSession, user: m.User, tenant_id: uuid.UUID, *, 
     s = get_settings()
     raw, th = new_token()
     ttl = ttl or (timedelta(hours=s.session_ttl_hours) if kind == "web" else timedelta(days=s.api_token_ttl_days))
-    sess = m.Session(tenant_id=tenant_id, user_id=user.id, token_hash=th, csrf_token=secrets.token_urlsafe(24),
-                     kind=kind, label=label[:120], mfa_pending=mfa_pending, expires_at=utcnow() + ttl, ip=ip,
+    sess = m.Session(tenant_id=tenant_id, user_id=user.id, token_hash=th, kind=kind, label=label[:120], mfa_pending=mfa_pending, expires_at=utcnow() + ttl, ip=ip,
                      user_agent=(user_agent or "")[:300])
     db.add(sess)
     await db.flush()
@@ -109,9 +109,11 @@ async def _default_tenant(db: AsyncSession, user_id: uuid.UUID) -> m.Membership:
 async def _auth_failed(db: AsyncSession, user: m.User, *, ip: str | None, event: str) -> None:
     """One failure path for the password, TOTP and SSO second-factor branches: counts, locks, audits."""
     user.failed_logins += 1
-    if user.failed_logins >= MAX_FAILED:
+    locked = user.failed_logins >= MAX_FAILED
+    if locked:
         user.locked_until = utcnow() + timedelta(minutes=LOCK_MINUTES)
         user.failed_logins = 0
+    log.warning(event, user_id=str(user.id), locked=locked)  # who by id, never the address or what was typed
     mem = (await db.execute(select(m.Membership).where(m.Membership.user_id == user.id))).scalars().first()
     if mem:
         await audit(Ctx(db=db, tenant_id=mem.tenant_id, user_id=user.id, ip=ip), event, "user", user.id, {})

@@ -1,0 +1,66 @@
+# CareerPilot AI - release. A tag v<major>.<minor>.<patch> produces:
+#   * container images on GHCR (images.yml runs on the same tag),
+#   * the Windows installer of the desktop companion (unsigned), and
+#   * a DRAFT GitHub release with the installer, its checksums and the Helm chart attached.
+# A person reviews the draft and publishes it; nothing is published automatically.
+#
+# Actions are pinned to full commit SHAs. This workflow has not run yet (no GitHub remote where it was written).
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    uses: ./.github/workflows/desktop.yml
+
+  chart:
+    name: Package the Helm chart
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Lint and package
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          helm lint infrastructure/helm/careerpilot
+          helm package infrastructure/helm/careerpilot --version "${version}" --app-version "${version}" --destination dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: careerpilot-helm-chart
+          path: dist/*.tgz
+          if-no-files-found: error
+
+  draft-release:
+    name: Draft GitHub release
+    needs: [desktop, chart]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -R dist || true
+          files="$(find dist -type f \( -name '*.exe' -o -name '*.msi' -o -name '*.tgz' -o -name 'SHA256SUMS.txt' \) | sort)"
+          cat > notes.md <<'NOTES'
+          ## Before you install
+
+          - Release stage: see `PROGRESS.md` in this tag. Unless it says otherwise, this is not a production-verified release.
+          - No model provider, job feed, mail or speech integration has been verified against a live service.
+            External actions are disabled by default in production deployments.
+          - The Windows installer is unsigned; verify it against `SHA256SUMS.txt`.
+          - Upgrade and rollback: `DEPLOYMENT.md`.
+          NOTES
+          # shellcheck disable=SC2086
+          gh release create "${GITHUB_REF_NAME}" --draft --verify-tag --title "CareerPilot AI ${GITHUB_REF_NAME}" \
+            --notes-file notes.md --generate-notes ${files}

@@ -39,6 +39,17 @@ def canonical_url(url: str | None) -> str | None:
     return urlunsplit(("https", host, path, urlencode(query), ""))
 
 
+def original_url(url: str | None) -> str | None:
+    """The posting link exactly as the source gave it, for the candidate to open. Only http(s), never an identity:
+    ``canonical_url`` is what postings are compared by, and it may not be a link that still opens."""
+    if not url:
+        return None
+    url = url.strip()
+    if len(url) > 600 or not re.match(r"^https?://[^\s<>\"']+$", url, re.I):
+        return None
+    return url
+
+
 def tokens(text: str) -> list[str]:
     return [w for w in WORD.findall(text.lower()) if w not in STOP and len(w) > 1]
 
@@ -87,13 +98,28 @@ def dedupe_key(employer: str | None, title: str | None, location: str | None) ->
     return hashlib.sha256(basis.encode()).hexdigest()
 
 
+STUB_TOKENS = 40  # fewer meaningful words than this is a headline (a job-alert entry), not a description
+
+
+def is_stub(text: str) -> bool:
+    """A posting known only by its headline: title, employer and place, as job-alert e-mails carry it."""
+    return len(tokens(text)) < STUB_TOKENS
+
+
 def is_duplicate(*, text_a: str, fp_a: str, text_b: str, fp_b: str, same_key: bool, max_hamming: int = 6,
                  min_jaccard: float = 0.72) -> tuple[bool, dict[str, float]]:
     """Two postings are the same job when their text is near-identical, or when employer/title/city
-    agree and the text is substantially similar (cross-postings often add a boilerplate header/footer)."""
+    agree and the text is substantially similar (cross-postings often add a boilerplate header/footer).
+
+    When employer, title and city agree and one side is only a headline, there is no text to compare: the
+    headline is taken to announce the same job. Without the same key a headline never matches anything."""
     dist = hamming(fp_a, fp_b)
     jac = jaccard(text_a, text_b)
     detail = {"hamming": float(dist), "jaccard": round(jac, 3)}
+    if same_key and (is_stub(text_a) or is_stub(text_b)):
+        return True, {**detail, "headline_only": 1.0}
+    if is_stub(text_a) or is_stub(text_b):
+        return False, detail
     if dist <= 3 and jac >= 0.5:
         return True, detail
     if same_key and (dist <= max_hamming or jac >= min_jaccard):

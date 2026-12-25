@@ -1,0 +1,35 @@
+# Document store: encrypted document objects and file-backed secret references (CP_DATA_DIR).
+#
+# The API and the worker both mount it. With ReadWriteOnce (the default here, available on every cluster) all
+# pods that mount it must run on the same node; api.yaml, worker.yaml and backup-cronjob.yaml carry a pod
+# affinity rule for that. To spread API replicas across nodes, use a ReadWriteMany storage class (Azure Files,
+# Amazon EFS, Filestore, CephFS), change accessModes below and remove those affinity rules.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: careerpilot-data
+  namespace: careerpilot
+  labels:
+    app.kubernetes.io/name: careerpilot
+    app.kubernetes.io/component: storage
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 20Gi
+---
+# Backup archives written by the CronJob. Copy them off the cluster; a volume in the same cluster is not a backup
+# of the cluster.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: careerpilot-backups
+  namespace: careerpilot
+  labels:
+    app.kubernetes.io/name: careerpilot
+    app.kubernetes.io/component: backup
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 50Gi

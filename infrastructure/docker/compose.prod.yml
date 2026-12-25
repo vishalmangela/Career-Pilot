@@ -1,0 +1,707 @@
+# CareerPilot AI — production stack on one Docker host.
+#
+#   docker compose --env-file .env -f infrastructure/docker/compose.prod.yml up -d --build
+#
+# (scripts/install.*, start.*, stop.*, backup.*, restore.* and upgrade.* wrap exactly this; run them from the
+# repository root.) Every secret comes from the env file; nothing secret is written in this file. Variables
+# marked ":?" must be set or Compose refuses to start.
+#
+# What runs
+#   edge              Caddy reverse proxy: the only published application port. /api -> api, everything else -> web.
+#   web               Next.js UI (not published; reached through edge)
+#   api               FastAPI application (not published)
+#   worker            Temporal worker: outbox dispatcher, schedules, retention
+#   migrate           one-shot: alembic upgrade head. api and worker start only after it succeeds.
+#   converter         LibreOffice/Tesseract sandbox. No network route out, read-only root, hard limits.
+#   postgres, redis   application database (pgvector) and short-lived cache
+#   temporal*         Temporal server on its own PostgreSQL (not the single-binary development server)
+#   prometheus, grafana, otel-collector   metrics, dashboards, traces (loopback ports only)
+#   ops               one-shot backup/restore tool (profile "ops"; never started by "up")
+#
+# What does NOT run here: the sandbox ATS / mail sink / provider simulators. Those are development and test
+# fixtures (compose.dev.yml) and are never part of a production deployment.
+#
+# External actions (sending e-mail, reading job feeds, calling model providers) are DISABLED by default
+# (CP_EXTERNAL_ACTIONS=disabled). The operator turns them on deliberately after configuring and verifying each
+# integration. No provider, feed, mail or speech integration has been verified against a live service from
+# this repository.
+#
+# TLS: by default the edge serves plain HTTP on 127.0.0.1:4100, for a single machine or behind a load balancer
+# that terminates TLS. For a public host with automatic certificates add the overlay:
+#   -f infrastructure/docker/compose.prod.yml -f infrastructure/docker/compose.tls.yml
+# (the scripts do this when CP_SITE_ADDRESS is a host name). See DEPLOYMENT.md.
+
+name: careerpilot
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
+x-hardening: &hardening
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+x-python-build: &python-build
+  context: ../..
+  dockerfile: infrastructure/docker/Dockerfile.python
+  args:
+    CP_VERSION: ${CP_VERSION:-local}
+    CP_REVISION: ${CP_REVISION:-unknown}
+
+# Settings shared by api, worker and migrate. Names and meanings are documented in .env.example.
+x-app-env: &app-env
+  CP_ENV: production
+  CP_DATA_DIR: /data
+  CP_DATABASE_URL: postgresql+asyncpg://${CP_POSTGRES_USER:-careerpilot}:${CP_POSTGRES_PASSWORD:?set CP_POSTGRES_PASSWORD in the env file}@postgres:5432/${CP_POSTGRES_DB:-careerpilot}
+  CP_REDIS_URL: redis://:${CP_REDIS_PASSWORD:?set CP_REDIS_PASSWORD in the env file}@redis:6379/0
+  CP_MASTER_KEY: ${CP_MASTER_KEY:?set CP_MASTER_KEY in the env file (32 random bytes, base64)}
+  CP_PUBLIC_URL: ${CP_PUBLIC_URL:-http://127.0.0.1:4100}
+  CP_WEB_ORIGIN: ${CP_PUBLIC_URL:-http://127.0.0.1:4100}
+  CP_COOKIE_SECURE: ${CP_COOKIE_SECURE:-false}
+  CP_SESSION_TTL_HOURS: ${CP_SESSION_TTL_HOURS:-12}
+  CP_API_TOKEN_TTL_DAYS: ${CP_API_TOKEN_TTL_DAYS:-30}
+  CP_ALLOW_REGISTRATION: ${CP_ALLOW_REGISTRATION:-false}
+  CP_BOOTSTRAP_TOKEN: ${CP_BOOTSTRAP_TOKEN:-}
+  # disabled | sandbox | live. Production default: nothing leaves the installation.
+  CP_EXTERNAL_ACTIONS: ${CP_EXTERNAL_ACTIONS:-disabled}
+  CP_MODEL_CALLS: ${CP_MODEL_CALLS:-}
+  CP_JOB_FEEDS: ${CP_JOB_FEEDS:-}
+  CP_LOCAL_ONLY: ${CP_LOCAL_ONLY:-false}
+  CP_LOCAL_HOSTS: ${CP_LOCAL_HOSTS:-}
+  CP_SSRF_ALLOW_HOSTS: ${CP_SSRF_ALLOW_HOSTS:-}
+  CP_LOCAL_MODEL_HOSTS: ${CP_LOCAL_MODEL_HOSTS:-}
+  CP_SECRET_ENV_SHARED: ${CP_SECRET_ENV_SHARED:-false}
+  CP_TEMPORAL_ENABLED: "true"
+  CP_TEMPORAL_ADDRESS: temporal:7233
+  CP_TEMPORAL_NAMESPACE: ${CP_TEMPORAL_NAMESPACE:-careerpilot}
+  CP_TEMPORAL_TASK_QUEUE: ${CP_TEMPORAL_TASK_QUEUE:-careerpilot-main}
+  # the worker owns the dispatcher and the schedules; the API must not run a second copy
+  CP_INLINE_RUNTIME: "false"
+  CP_CONVERTER_URL: http://converter:4105
+  CP_OCR_ENABLED: ${CP_OCR_ENABLED:-true}
+  CP_MAX_UPLOAD_MB: ${CP_MAX_UPLOAD_MB:-15}
+  CP_USER_STORAGE_QUOTA_MB: ${CP_USER_STORAGE_QUOTA_MB:-500}
+  CP_UPLOAD_RATE_PER_HOUR: ${CP_UPLOAD_RATE_PER_HOUR:-120}
+  CP_OTEL_ENDPOINT: ${CP_OTEL_ENDPOINT-http://otel-collector:4318}
+  CP_LOG_LEVEL: ${CP_LOG_LEVEL:-INFO}
+  CP_METRICS_ENABLED: ${CP_METRICS_ENABLED:-true}
+  CP_OIDC_MICROSOFT_CLIENT_ID: ${CP_OIDC_MICROSOFT_CLIENT_ID:-}
+  CP_OIDC_MICROSOFT_CLIENT_SECRET_REF: ${CP_OIDC_MICROSOFT_CLIENT_SECRET_REF:-}
+  CP_OIDC_MICROSOFT_TENANT: ${CP_OIDC_MICROSOFT_TENANT:-common}
+  CP_OIDC_GOOGLE_CLIENT_ID: ${CP_OIDC_GOOGLE_CLIENT_ID:-}
+  CP_OIDC_GOOGLE_CLIENT_SECRET_REF: ${CP_OIDC_GOOGLE_CLIENT_SECRET_REF:-}
+  CP_DEFAULT_TIMEZONE: ${CP_DEFAULT_TIMEZONE:-Asia/Kolkata}
+  CP_SSE_MAX_SECONDS: ${CP_SSE_MAX_SECONDS:-900}
+  CP_SSE_HEARTBEAT_S: ${CP_SSE_HEARTBEAT_S:-15}
+  CP_RUNTIME_INTERVAL_S: ${CP_RUNTIME_INTERVAL_S:-1.0}
+  CP_RETENTION_DAYS_DEFAULT: ${CP_RETENTION_DAYS_DEFAULT:-730}
+
+# Optional second env file for api and worker only: provider keys and OIDC client secrets that the application
+# reads from the environment (CP_SECRET_T<tenant>_..., or CP_SECRET_... with CP_SECRET_ENV_SHARED=true).
+# Kept apart from .env so those values never reach any other container. Needs Docker Compose 2.24 or newer.
+x-app-secrets: &app-secrets
+  - path: ${CP_SECRETS_ENV_FILE:-../../.env.secrets}
+    required: false
+
+services:
+  # ------------------------------------------------------------------------------------------- data stores
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg16-trixie@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${CP_POSTGRES_USER:-careerpilot}
+      POSTGRES_PASSWORD: ${CP_POSTGRES_PASSWORD:?set CP_POSTGRES_PASSWORD in the env file}
+      POSTGRES_DB: ${CP_POSTGRES_DB:-careerpilot}
+      POSTGRES_INITDB_ARGS: --data-checksums --auth-host=scram-sha-256
+    command:
+      - postgres
+      - -c
+      - shared_buffers=${CP_POSTGRES_SHARED_BUFFERS:-256MB}
+      - -c
+      - max_connections=${CP_POSTGRES_MAX_CONNECTIONS:-100}
+      - -c
+      - password_encryption=scram-sha-256
+      - -c
+      - log_min_duration_statement=2000
+    volumes:
+      - cp_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\" -h 127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    stop_grace_period: 60s
+    shm_size: 256m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:   # what the official entrypoint needs to initialise the data directory and step down to "postgres"
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    deploy:
+      resources:
+        limits:
+          cpus: "${CP_POSTGRES_CPUS:-2.0}"
+          memory: ${CP_POSTGRES_MEMORY:-1536M}
+    networks:
+      - data
+    logging: *logging
+
+  redis:
+    image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    restart: unless-stopped
+    user: redis
+    environment:
+      REDIS_PASSWORD: ${CP_REDIS_PASSWORD:?set CP_REDIS_PASSWORD in the env file}
+    # Cache only (rate limits, one-time codes, encrypted interview working memory, worker heartbeat): nothing in it
+    # needs to survive a restart, so persistence is off and it is not part of the backup.
+    command:
+      - sh
+      - -c
+      - exec redis-server --requirepass "$$REDIS_PASSWORD" --save "" --appendonly no --maxmemory ${CP_REDIS_MAXMEMORY:-256mb} --maxmemory-policy volatile-lru
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    read_only: true
+    tmpfs:
+      - /data:mode=1777,size=16m
+    <<: *hardening
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: ${CP_REDIS_MEMORY:-384M}
+    networks:
+      - data
+    logging: *logging
+
+  # ------------------------------------------------------------------------------------------- application
+  migrate:
+    image: ${CP_IMAGE_PREFIX:-careerpilot}-api:${CP_VERSION:-local}
+    build:
+      <<: *python-build
+      target: api
+    restart: "no"
+    command: ["python", "-m", "alembic", "upgrade", "head"]
+    environment: *app-env
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    <<: *hardening
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    networks:
+      - data
+    logging: *logging
+
+  api:
+    image: ${CP_IMAGE_PREFIX:-careerpilot}-api:${CP_VERSION:-local}
+    build:
+      <<: *python-build
+      target: api
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      # the reverse proxy is the only client; it sets X-Forwarded-For / X-Forwarded-Proto
+      FORWARDED_ALLOW_IPS: ${CP_FORWARDED_ALLOW_IPS:-*}
+    env_file: *app-secrets
+    extra_hosts:   # lets a model server on this host (Ollama, LM Studio) be reached when CP_LOCAL_MODEL_HOSTS allows it
+      - host.docker.internal:host-gateway
+    volumes:
+      - cp_data:/data
+    # ready = database reachable and migrated (liveness alone is the image's own /healthz check)
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys,urllib.request as u; sys.exit(0 if u.urlopen('http://127.0.0.1:4101/readyz', timeout=5).status == 200 else 1)"]
+      interval: 15s
+      timeout: 8s
+      retries: 8
+      start_period: 60s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # uvicorn gets 25 s to finish in-flight requests after SIGTERM; Docker waits a little longer before SIGKILL
+    stop_grace_period: 35s
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    <<: *hardening
+    deploy:
+      resources:
+        limits:
+          cpus: "${CP_API_CPUS:-2.0}"
+          memory: ${CP_API_MEMORY:-1536M}
+          pids: 512
+    networks:
+      - app
+      - data
+      - convert
+      - observe
+      - egress
+    logging: *logging
+
+  worker:
+    image: ${CP_IMAGE_PREFIX:-careerpilot}-worker:${CP_VERSION:-local}
+    build:
+      <<: *python-build
+      target: worker
+    restart: unless-stopped
+    environment: *app-env
+    env_file: *app-secrets
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - cp_data:/data
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      temporal-namespace:
+        condition: service_completed_successfully
+    # the worker finishes running activities for up to 20 s after SIGTERM
+    stop_grace_period: 40s
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    <<: *hardening
+    deploy:
+      resources:
+        limits:
+          cpus: "${CP_WORKER_CPUS:-2.0}"
+          memory: ${CP_WORKER_MEMORY:-1536M}
+          pids: 512
+    networks:
+      - data
+      - convert
+      - temporal
+      - egress
+    logging: *logging
+
+  web:
+    image: ${CP_IMAGE_PREFIX:-careerpilot}-web:${CP_VERSION:-local}
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.web
+      args:
+        CP_API_ORIGIN: http://api:4101
+        CP_VERSION: ${CP_VERSION:-local}
+        CP_REVISION: ${CP_REVISION:-unknown}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    stop_grace_period: 20s
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+      - /app/.next/cache:uid=1000,gid=1000,mode=0755,size=128m
+    <<: *hardening
+    deploy:
+      resources:
+        limits:
+          cpus: "${CP_WEB_CPUS:-1.0}"
+          memory: ${CP_WEB_MEMORY:-512M}
+          pids: 256
+    networks:
+      - app
+    logging: *logging
+
+  converter:
+    image: ${CP_IMAGE_PREFIX:-careerpilot}-converter:${CP_VERSION:-local}
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.converter
+    restart: unless-stopped
+    environment:
+      CONVERTER_MAX_MB: ${CP_CONVERTER_MAX_MB:-20}
+      CONVERTER_TIMEOUT_S: "75"
+      CONVERTER_CONCURRENCY: ${CP_CONVERTER_CONCURRENCY:-2}
+    # Untrusted documents are opened here. The only network is "convert", which is internal (no route out), the
+    # root filesystem is read-only, every capability is dropped and scratch space is a size-limited tmpfs.
+    read_only: true
+    tmpfs:
+      - /tmp:uid=10002,gid=10002,mode=0700,size=512m
+    <<: *hardening
+    stop_grace_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "${CP_CONVERTER_CPUS:-2.0}"
+          memory: ${CP_CONVERTER_MEMORY:-1536M}
+          pids: 256
+    networks:
+      - convert
+    logging: *logging
+
+  edge:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    environment:
+      CP_SITE_ADDRESS: ${CP_SITE_ADDRESS:-:80}
+      CP_EDGE_MAX_BODY: ${CP_EDGE_MAX_BODY:-20MB}
+      CP_TRUSTED_PROXIES: ${CP_TRUSTED_PROXIES:-127.0.0.1/32}
+    ports:
+      - "${CP_HTTP_BIND:-127.0.0.1:4100}:80"
+    volumes:
+      - ./edge/Caddyfile:/etc/caddy/Caddyfile:ro
+      - cp_edge_data:/data
+      - cp_edge_config:/config
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    stop_grace_period: 20s
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 256M
+    networks:
+      - front
+      - app
+    logging: *logging
+
+  # ------------------------------------------------------------------------------------------- Temporal
+  # Temporal keeps its own state in its own PostgreSQL server and volume. That state is not part of the
+  # application backup: the worker recreates its schedules and the dispatcher workflow when it starts, and the
+  # application's source of truth (outbox, approvals, audit trail) is the application database.
+  temporal-postgres:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: temporal
+      POSTGRES_PASSWORD: ${CP_TEMPORAL_DB_PASSWORD:?set CP_TEMPORAL_DB_PASSWORD in the env file}
+    volumes:
+      - cp_temporal_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U temporal -h 127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    stop_grace_period: 60s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 768M
+    networks:
+      - temporal
+    logging: *logging
+
+  temporal-schema:
+    image: temporalio/admin-tools:1.33.0@sha256:6a92ffde3fd4d949204e3216b0c749bcc536b2902ec808ea665059762fcca27f
+    restart: on-failure:6
+    environment:
+      DB: postgres12
+      DB_PORT: "5432"
+      POSTGRES_SEEDS: temporal-postgres
+      POSTGRES_USER: temporal
+      SQL_PASSWORD: ${CP_TEMPORAL_DB_PASSWORD:?set CP_TEMPORAL_DB_PASSWORD in the env file}
+    volumes:
+      - ./temporal/setup-postgres.sh:/scripts/setup-postgres.sh:ro
+    entrypoint: ["/bin/sh"]
+    command: ["/scripts/setup-postgres.sh"]
+    depends_on:
+      temporal-postgres:
+        condition: service_healthy
+    <<: *hardening
+    networks:
+      - temporal
+    logging: *logging
+
+  temporal:
+    image: temporalio/server:1.33.0@sha256:186e82429c2c22489a82cd1ef38f22b101d3b9e06a4e1d88b662061587182518
+    restart: unless-stopped
+    environment:
+      DB: postgres12
+      DB_PORT: "5432"
+      POSTGRES_SEEDS: temporal-postgres
+      POSTGRES_USER: temporal
+      POSTGRES_PWD: ${CP_TEMPORAL_DB_PASSWORD:?set CP_TEMPORAL_DB_PASSWORD in the env file}
+      BIND_ON_IP: 0.0.0.0
+      DYNAMIC_CONFIG_FILE_PATH: config/dynamicconfig/production-sql.yaml
+      PROMETHEUS_ENDPOINT: 0.0.0.0:8000
+    volumes:
+      - ./temporal/dynamicconfig:/etc/temporal/config/dynamicconfig:ro
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "7233"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 30s
+    depends_on:
+      temporal-schema:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+    <<: *hardening
+    deploy:
+      resources:
+        limits:
+          cpus: "${CP_TEMPORAL_CPUS:-2.0}"
+          memory: ${CP_TEMPORAL_MEMORY:-1024M}
+    networks:
+      - temporal
+      - observe
+    logging: *logging
+
+  temporal-namespace:
+    image: temporalio/admin-tools:1.33.0@sha256:6a92ffde3fd4d949204e3216b0c749bcc536b2902ec808ea665059762fcca27f
+    restart: on-failure:5
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      DEFAULT_NAMESPACE: ${CP_TEMPORAL_NAMESPACE:-careerpilot}
+      NAMESPACE_RETENTION: ${CP_TEMPORAL_RETENTION:-7d}
+    volumes:
+      - ./temporal/create-namespace.sh:/scripts/create-namespace.sh:ro
+    entrypoint: ["/bin/sh"]
+    command: ["/scripts/create-namespace.sh"]
+    depends_on:
+      temporal:
+        condition: service_healthy
+    <<: *hardening
+    networks:
+      - temporal
+    logging: *logging
+
+  # Workflow history viewer. It has no login of its own, so it is opt-in and bound to loopback:
+  #   docker compose ... --profile temporal-ui up -d temporal-ui     ->  http://127.0.0.1:4134
+  temporal-ui:
+    image: temporalio/ui:2.56.1@sha256:584dd3408ab8333888d50b12d4a683e550e963409bf95fa2c9159d40d7cb825f
+    profiles: ["temporal-ui"]
+    restart: unless-stopped
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_DEFAULT_NAMESPACE: ${CP_TEMPORAL_NAMESPACE:-careerpilot}
+    ports:
+      - "${CP_TEMPORAL_UI_BIND:-127.0.0.1:4134}:8080"
+    depends_on:
+      temporal:
+        condition: service_healthy
+    <<: *hardening
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+    networks:
+      - temporal
+      - front
+    logging: *logging
+
+  # ------------------------------------------------------------------------------------------- observability
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0@sha256:f563e1c93442c64c14b6922c9ec92ef611b74af509987e17014e685d64f2b8d0
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol/config.yaml"]
+    environment:
+      # only used by collector-upstream.yaml (CP_OTEL_CONFIG=collector-upstream.yaml)
+      CP_OTEL_UPSTREAM_ENDPOINT: ${CP_OTEL_UPSTREAM_ENDPOINT:-}
+      CP_OTEL_UPSTREAM_AUTHORIZATION: ${CP_OTEL_UPSTREAM_AUTHORIZATION:-}
+    volumes:
+      - ../monitoring/otel/${CP_OTEL_CONFIG:-collector.yaml}:/etc/otelcol/config.yaml:ro
+    read_only: true
+    <<: *hardening
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    networks:
+      - observe
+      - egress
+    logging: *logging
+
+  prometheus:
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${CP_PROMETHEUS_RETENTION:-15d}
+      - --web.listen-address=0.0.0.0:9090
+    ports:
+      - "${CP_PROMETHEUS_BIND:-127.0.0.1:4190}:9090"
+    volumes:
+      - ../monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - cp_prometheus:/prometheus
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
+    read_only: true
+    <<: *hardening
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: ${CP_PROMETHEUS_MEMORY:-768M}
+    networks:
+      - observe
+      - front
+    logging: *logging
+
+  grafana:
+    image: grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${CP_GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${CP_GRAFANA_ADMIN_PASSWORD:?set CP_GRAFANA_ADMIN_PASSWORD in the env file}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/careerpilot-overview.json
+    ports:
+      - "${CP_GRAFANA_BIND:-127.0.0.1:4191}:3000"
+    volumes:
+      - ../monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - cp_grafana:/var/lib/grafana
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/api/health || curl -fsS -o /dev/null http://127.0.0.1:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 40s
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    <<: *hardening
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    networks:
+      - observe
+      - front
+    logging: *logging
+
+  # ------------------------------------------------------------------------------------------- operations
+  # Backup / restore tool. Never started by "up"; the scripts run it as:
+  #   docker compose ... run --rm ops /opt/ops/backup.py create
+  # It runs as root with every capability dropped except the three it needs to read the application's data
+  # volume, write into the operator's backup folder and hand files back to the right owner.
+  ops:
+    image: ${CP_IMAGE_PREFIX:-careerpilot}-ops:${CP_VERSION:-local}
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.ops
+    profiles: ["ops"]
+    restart: "no"
+    user: "0:0"
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: ${CP_POSTGRES_USER:-careerpilot}
+      PGPASSWORD: ${CP_POSTGRES_PASSWORD:?set CP_POSTGRES_PASSWORD in the env file}
+      PGDATABASE: ${CP_POSTGRES_DB:-careerpilot}
+      CP_DATA_DIR: /data
+      # set in the shell that runs the backup or restore script; never stored in the env file by the scripts
+      CP_BACKUP_PASSPHRASE: ${CP_BACKUP_PASSPHRASE:-}
+      CP_BACKUP_KEEP: ${CP_BACKUP_KEEP:-0}
+      CP_BACKUP_UID: ${CP_BACKUP_UID:-}
+      CP_BACKUP_GID: ${CP_BACKUP_GID:-}
+    volumes:
+      - cp_data:/data
+      - ${CP_BACKUP_DIR:-../../backups}:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+      # the base image declares this path as a volume; a tmpfs here keeps one-off runs from leaving anonymous volumes
+      - /var/lib/postgresql/data:size=1m
+    networks:
+      - data
+    logging: *logging
+
+volumes:
+  cp_pg:              # application database
+  cp_data:            # document store (encrypted objects) and file-backed secret references
+  cp_temporal_pg:     # Temporal's own database
+  cp_prometheus:
+  cp_grafana:
+  cp_edge_data:       # TLS certificates and ACME account (when the edge terminates TLS)
+  cp_edge_config:
+
+networks:
+  front:              # published ports: edge, and the loopback-only operator UIs
+  egress:             # outbound internet for api, worker and the collector (nothing is published here)
+  app:
+    internal: true    # edge <-> web <-> api
+  data:
+    internal: true    # api, worker, migrate, ops <-> postgres, redis
+  convert:
+    internal: true    # api, worker <-> converter; the converter has no other network
+  temporal:
+    internal: true
+  observe:
+    internal: true

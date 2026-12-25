@@ -53,6 +53,7 @@ from ..core import (
     utcnow,
 )
 from ..errors import Conflict, Forbidden, PolicyBlocked, Unprocessable
+from ..redaction import remember_secret
 from ..security import content_hash, encrypt_str
 from . import applications as apps
 from . import guard, jobs, profile, studio
@@ -100,6 +101,7 @@ async def _store_secret(ctx: Ctx, name: str, value: str) -> m.SecretReference:
         row.rotated_at = utcnow()
     row.backend, row.locator = "vault", None
     row.ciphertext = encrypt_str(value, purpose="secret", context=str(ctx.tenant_id))
+    remember_secret(value)
     await ctx.db.flush()
     await audit(ctx, "secret.stored", "secret_reference", row.id, {"name": name})
     return row
@@ -793,10 +795,17 @@ async def send(ctx: Ctx, message_id: uuid.UUID) -> dict[str, Any]:
 
 
 async def _policy_grant(ctx: Ctx, msg: m.EmailMessage) -> m.Approval | None:
-    """Policy-based sending: only when the candidate explicitly enabled a policy that grants it."""
-    defn, rev = await guard.effective_policy(ctx)
-    if defn is None or rev is None or defn.approvals.email != "policy":
+    """Policy-based sending: only for the running policy and only for the application e-mail of a job that
+    policy selected (see ``guard.policy_grant``). Replies, follow-ups and anything else always need approval."""
+    if msg.kind != "application" or msg.application_id is None:
         return None
+    job_id = (await ctx.db.execute(select(m.Application.job_id).where(
+        m.Application.id == msg.application_id, m.Application.tenant_id == ctx.tenant_id,
+        m.Application.user_id == ctx.user_id))).scalar_one_or_none()
+    grant = await guard.policy_grant(ctx, "send_email", job_id)
+    if grant is None:
+        return None
+    rev = grant.revision
     problems = await validate_message(ctx, msg)
     if problems:
         raise PolicyBlocked("the message is not ready to send", code="message_not_ready", detail=problems)
@@ -1040,6 +1049,7 @@ async def ingest(ctx: Ctx, acct: m.MailAccount, im: mailc.InMessage, *, now: dat
             cls.label not in (EmailClass.OTHER, EmailClass.JOB_ALERT, EmailClass.BOUNCE) and app_id is None) or (
             app_id is not None and not cls.may_change_state and cls.label != EmailClass.OTHER)
         if needs_review:
+            thread.status = "review"  # stays in the review queue until the candidate resolves it
             await notify(ctx, "inbox_review", "An e-mail needs your review",
                          f"{cls.label.replace('_', ' ')} from {sender}: {match.reason or 'classification is uncertain'}"[:500],
                          severity="warning", link=f"/inbox/threads/{thread.id}", dedupe_key=f"inboxreview:{msg.id}")
@@ -1117,10 +1127,14 @@ async def _apply_inbound(ctx: Ctx, acct: m.MailAccount, thread: m.EmailThread, m
             .on_conflict_do_nothing(index_elements=["application_id", "kind", "external_ref"]))
         effects.append("receipt_recorded")
         return effects
-    if not cls.may_change_state:
-        return effects
     if AppStatus(app.status) not in POST_SUBMISSION:
         return effects  # replies never move an application that has not been submitted
+    if not cls.may_change_state:
+        # What kind of reply this is, is not certain enough to act on. That a person at the employer replied to
+        # this application's thread is not a judgement, so a submitted application becomes "responded" - never more.
+        if human_reply and app.status == AppStatus.SUBMITTED:
+            await _move(ctx, app, AppStatus.RESPONDED, "reply received", effects)
+        return effects
     if label == EmailClass.REJECTION:
         await _move(ctx, app, AppStatus.REJECTED, "rejection e-mail", effects)
     elif label == EmailClass.OFFER:
@@ -1149,6 +1163,7 @@ async def resolve_thread(ctx: Ctx, thread_id: uuid.UUID, application_id: uuid.UU
         await owned(ctx, m.Application, application_id, what="application")
     thread.application_id = application_id
     thread.match_status, thread.match_candidates = ("matched" if application_id else "unmatched"), []
+    thread.status = "open"  # reviewed
     await ctx.db.execute(update(m.EmailMessage).where(m.EmailMessage.thread_id == thread.id, m.EmailMessage.tenant_id == ctx.tenant_id)
                          .values(application_id=application_id))
     await audit(ctx, "thread.resolved", "email_thread", thread.id, {"application_id": str(application_id) if application_id else None})
@@ -1363,13 +1378,19 @@ def message_view(x: m.EmailMessage, *, full: bool = True) -> dict[str, Any]:
     return d
 
 
+def _in_review(t: Any) -> Any:
+    """A thread waits for the candidate when its application is ambiguous or one of its messages was held for review
+    (unmatched but meaningful, uncertain classification, or instructions found in it). Works on a row and on the model."""
+    return (t.match_status == "ambiguous") | (t.status == "review")
+
+
 async def list_threads(ctx: Ctx, *, box: str = "all", q: str | None = None, application_id: uuid.UUID | None = None,
                        needs_review: bool = False) -> list[dict[str, Any]]:
     stmt = scoped(ctx, m.EmailThread)
     if application_id:
         stmt = stmt.where(m.EmailThread.application_id == application_id)
     if needs_review:
-        stmt = stmt.where(m.EmailThread.match_status == "ambiguous")
+        stmt = stmt.where(_in_review(m.EmailThread))
     if q:
         like = f"%{q.strip()[:80]}%"
         stmt = stmt.where(m.EmailThread.subject.ilike(like) | m.EmailThread.counterpart.ilike(like))
@@ -1391,7 +1412,7 @@ async def list_threads(ctx: Ctx, *, box: str = "all", q: str | None = None, appl
             continue
         out.append({"id": str(t.id), "subject": t.subject, "counterpart": t.counterpart, "classification": t.classification,
                     "application_id": str(t.application_id) if t.application_id else None, "match_status": t.match_status,
-                    "match_candidates": t.match_candidates, "status": t.status,
+                    "match_candidates": t.match_candidates, "status": t.status, "needs_review": _in_review(t),
                     "last_message_at": t.last_message_at.isoformat() if t.last_message_at else None,
                     "counts": {"inbound": n_in, "drafts": n_draft, "sent": n_sent}})
     return out
@@ -1403,7 +1424,8 @@ async def thread_detail(ctx: Ctx, thread_id: uuid.UUID) -> dict[str, Any]:
                                  .order_by(m.EmailMessage.created_at))).scalars().all()
     return {"id": str(t.id), "subject": t.subject, "counterpart": t.counterpart, "classification": t.classification,
             "application_id": str(t.application_id) if t.application_id else None, "match_status": t.match_status,
-            "match_candidates": t.match_candidates, "messages": [message_view(x) for x in msgs]}
+            "match_candidates": t.match_candidates, "status": t.status, "needs_review": _in_review(t),
+            "messages": [message_view(x) for x in msgs]}
 
 
 async def message_detail(ctx: Ctx, message_id: uuid.UUID) -> dict[str, Any]:

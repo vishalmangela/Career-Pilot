@@ -182,7 +182,8 @@ class Gateway:
         """A provider declared local must be on the operator's list of local model servers."""
         if not p.is_local or self.local_origins is None or p.kind == "builtin":
             return True
-        return self._origin(p) in (self.local_origins | self.sandbox_origins)
+        allowed = self.local_origins | self.sandbox_origins
+        return all(o in allowed for o in origins_of(p))
 
     def evidence_label(self, p: ProviderConfig) -> str:
         """How a call to this provider must be labelled: sandbox | local | live."""

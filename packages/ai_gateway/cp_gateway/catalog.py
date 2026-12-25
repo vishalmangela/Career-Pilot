@@ -134,7 +134,8 @@ def policy_for(cfg: ProviderConfig, *, local_only: bool, allow_hosts: set[str] |
     given, declaring a provider local opens a private address only for an origin on that list, so the
     declaration alone cannot be used to reach other services on the internal network. ``None`` means
     the caller applies no list (library use and the contract suite); the API always passes one."""
-    permitted = cfg.is_local and (local_origins is None or origin_of(endpoint_of(cfg)) in local_origins)
+    # private access is granted only when *every* origin the adapter can contact is on the list
+    permitted = cfg.is_local and (local_origins is None or all(o in local_origins for o in origins_of(cfg)))
     # the client is bound to the provider's own origins: the check runs on every URL actually requested,
     # so the allow-list decision above cannot be side-stepped by a path or mapping that names another host
     return EgressPolicy(local_only=local_only, allow_private=permitted, require_local=cfg.is_local,

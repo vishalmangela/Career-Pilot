@@ -1,0 +1,975 @@
+"""Acceptance tests 23, 24 and 28 - operations on the packaged production stack.
+
+28  Verify clean installation and health checks (also: limits and hardening as the runtime applies them).
+24  Restart containers without losing data (also: every service ends by itself on the stop signal).
+23  Restore backup into a clean database and compare records.
+
+Two more tests use the same installation for what the development host cannot do, because LibreOffice and
+Tesseract exist only in the images: the DOCX export rendered by the sandboxed converter and compared with the
+PDF export (the visual-layout part of acceptance test 06), and text read from an image and from a scanned page.
+
+What these tests do
+    They install the real production stack (``infrastructure/docker/compose.prod.yml``) with the platform's own
+    install script, exactly as the README tells an operator to, and then exercise it through its public HTTP
+    address and through the platform's own backup / restore / start scripts.
+
+Isolation
+    * The stack runs as the Compose project ``careerpilot-optest`` and nothing else is ever addressed: every
+      docker call in this file names that project, so the shared ``careerpilot-dev`` services and other projects'
+      containers on the host are never stopped, restarted or removed.
+    * Host ports 4310 (application), 4390 (Prometheus) and 4391 (Grafana) - outside the ranges reserved for the
+      development stack. Override with CP_OPTEST_HTTP_PORT / CP_OPTEST_PROMETHEUS_PORT / CP_OPTEST_GRAFANA_PORT.
+    * Images are tagged ``careerpilot-optest-*:optest`` so locally built ``careerpilot-*:local`` images are untouched.
+    * The stack gets a throw-away env file with freshly generated secrets under ``.cache/optest/`` (git-ignored);
+      no value from it is printed or recorded. ``CP_EXTERNAL_ACTIONS`` is ``disabled`` and the production stack
+      contains no sandbox, so nothing can leave the host.
+    * The shared session fixture of ``tests/conftest.py`` (which prepares the development test database) is
+      replaced by a no-op for this module: these tests never connect to the development database or Redis.
+
+Opt-in
+    The tests build five images and start fifteen containers, so they are not part of the default regression
+    run. They are skipped with a recorded reason unless ``CP_RUN_DOCKER_TESTS=1``:
+
+        CP_RUN_DOCKER_TESTS=1 PYTHONUTF8=1 .venv/Scripts/python.exe -m pytest tests/acceptance/test_operations.py -q
+
+    CP_OPTEST_KEEP=1 leaves the stack and its env file in place afterwards (for inspection). Remove it with
+        docker compose -p careerpilot-optest down -v --remove-orphans
+
+    CP_OPTEST_SHELL=bash runs the Bash operator scripts instead of the PowerShell ones on Windows (Git Bash).
+    That is not a supported host for them - they are written for Linux - but it is the only way to execute them
+    on a machine without Linux; the evidence records which scripts ran and under what.
+
+Evidence label: ``local`` - a real stack on this machine, no external service involved.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import json
+import os
+import re
+import secrets
+import shutil
+import socket
+import subprocess
+import time
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from tests.helpers import usable_bash
+
+ROOT = Path(__file__).resolve().parents[2]
+PROJECT = "careerpilot-optest"
+COMPOSE_FILE = ROOT / "infrastructure" / "docker" / "compose.prod.yml"
+WORK = ROOT / ".cache" / "optest"
+ENV_FILE = WORK / "stack.env"
+BACKUPS = WORK / "backups"
+LOGS = WORK / "logs"
+# which family of operator scripts runs: PowerShell on Windows, Bash elsewhere, unless CP_OPTEST_SHELL says otherwise
+SHELL = (os.environ.get("CP_OPTEST_SHELL") or ("powershell" if os.name == "nt" else "bash")).lower()
+SCRIPT_EXT = "sh" if SHELL == "bash" else "ps1"
+SCRIPT_HOST = ("Git Bash on Windows (not a supported host for the Bash scripts)" if SHELL == "bash" and os.name == "nt"
+               else "Bash" if SHELL == "bash" else "Windows PowerShell")
+
+HTTP_PORT = int(os.environ.get("CP_OPTEST_HTTP_PORT", "4310"))
+PROMETHEUS_PORT = int(os.environ.get("CP_OPTEST_PROMETHEUS_PORT", "4390"))
+GRAFANA_PORT = int(os.environ.get("CP_OPTEST_GRAFANA_PORT", "4391"))
+BASE = f"http://127.0.0.1:{HTTP_PORT}"
+
+LONG_RUNNING = {"postgres", "redis", "api", "worker", "web", "converter", "edge", "temporal-postgres", "temporal",
+                "otel-collector", "prometheus", "grafana"}
+ONE_SHOT = {"migrate", "temporal-schema", "temporal-namespace"}
+OWN_IMAGES = ("api", "worker", "web", "converter")   # built from this repository; must not run as root
+VOLUMES = {"cp_pg", "cp_data", "cp_temporal_pg", "cp_prometheus", "cp_grafana", "cp_edge_data", "cp_edge_config"}
+
+# Budgets in seconds. They are deliberately far below the pytest timeout so that a hung step fails here, where
+# the teardown still runs, instead of the whole process being killed with the stack left behind.
+T_INSTALL = 100 * 60
+T_STEP = 20 * 60
+T_QUICK = 5 * 60
+
+pytestmark = [pytest.mark.docker, pytest.mark.evidence("local"), pytest.mark.timeout(4 * 3600)]
+
+assert PROJECT.startswith("careerpilot-") and PROJECT != "careerpilot-dev"  # never the shared development project
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _infrastructure() -> Iterator[None]:
+    """Replaces the shared session fixture for this module: no development database, no development Redis."""
+    yield
+
+
+# ----------------------------------------------------------------------------- running commands
+
+_seq = 0
+
+
+@dataclass
+class Done:
+    code: int
+    out: str
+    err: str
+    seconds: float
+    label: str
+
+    def tail(self, n: int = 2500) -> str:
+        return f"--- stdout\n{self.out[-n:]}\n--- stderr\n{self.err[-n:]}"
+
+
+def _kill_tree(proc: subprocess.Popen[bytes]) -> None:
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True, check=False)  # noqa: S603, S607
+    else:
+        with contextlib.suppress(ProcessLookupError, PermissionError):
+            os.killpg(proc.pid, 9)
+    with contextlib.suppress(Exception):
+        proc.wait(30)
+
+
+def clean_environment() -> dict[str, str]:
+    """This process's environment without any ``CP_`` variable.
+
+    The test session sets a dozen of them for the development test environment (a well-known master key,
+    ``CP_EXTERNAL_ACTIONS=sandbox``, ``CP_PUBLIC_URL=http://testserver`` ...) and Docker Compose prefers a variable of
+    the calling shell to the same key in the env file. An operator's shell on a clean host has none of them, and
+    the stack under test must be configured by its env file alone."""
+    return {k: v for k, v in os.environ.items() if not k.upper().startswith("CP_")}
+
+
+def run(cmd: list[str], *, label: str, timeout: float, env: dict[str, str] | None = None, stdin: str | None = None,
+        check: bool = True) -> Done:
+    """Run a command with its output in files (never pipes: a surviving grandchild cannot block the test).
+
+    The whole process tree is killed when the budget is exceeded."""
+    global _seq  # noqa: PLW0603
+    _seq += 1
+    LOGS.mkdir(parents=True, exist_ok=True)
+    stem = LOGS / f"{_seq:03d}-{re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-')}"
+    out_path, err_path, in_path = stem.with_suffix(".out"), stem.with_suffix(".err"), stem.with_suffix(".in")
+    started = time.monotonic()
+    with out_path.open("wb") as out, err_path.open("wb") as err:
+        if stdin is not None:
+            in_path.write_text(stdin, encoding="utf-8", newline="\n")
+        with (in_path.open("rb") if stdin is not None else open(os.devnull, "rb")) as inp:
+            proc = subprocess.Popen(cmd, cwd=ROOT, env={**clean_environment(), **(env or {})}, stdin=inp, stdout=out, stderr=err,  # noqa: S603
+                                    start_new_session=os.name != "nt")
+            try:
+                code = proc.wait(timeout)
+            except subprocess.TimeoutExpired:
+                _kill_tree(proc)
+                code = -9
+    done = Done(code, out_path.read_text("utf-8", "replace"), err_path.read_text("utf-8", "replace"),
+                round(time.monotonic() - started, 1), label)
+    if stdin is not None:
+        in_path.unlink(missing_ok=True)
+    if code == -9:
+        raise AssertionError(f"{label}: no result after {timeout:.0f} s (process tree killed)\n{done.tail()}")
+    if check and code != 0:
+        raise AssertionError(f"{label}: exit status {code}\n{done.tail()}")
+    return done
+
+
+def compose(*args: str, label: str, timeout: float = T_QUICK, check: bool = True, stdin: str | None = None,
+            env: dict[str, str] | None = None) -> Done:
+    """docker compose for the test project only."""
+    return run(["docker", "compose", "-p", PROJECT, "--env-file", str(ENV_FILE), "-f", str(COMPOSE_FILE), *args],
+               label=label, timeout=timeout, check=check, stdin=stdin, env=env)
+
+
+def script(name: str, *, windows: list[str], posix: list[str], label: str, timeout: float,
+           env: dict[str, str] | None = None, check: bool = True) -> Done:
+    """Run one of the platform's operator scripts (PowerShell on Windows, Bash elsewhere) against the test stack."""
+    scoped = {"CP_ENV_FILE": str(ENV_FILE), "CP_COMPOSE_PROJECT": PROJECT, "CP_BACKUP_DIR": str(BACKUPS), **(env or {})}
+    if SHELL == "bash" and os.name == "nt":
+        # Git Bash rewrites arguments that look like POSIX paths before it starts docker.exe. Paths inside the
+        # ops container (/opt/ops/..., /backups/..., /data) must reach docker unchanged, as they do on Linux.
+        scoped.update({"CP_ENV_FILE": ENV_FILE.as_posix(), "CP_BACKUP_DIR": BACKUPS.as_posix(),
+                       "MSYS2_ARG_CONV_EXCL": "/opt;/backups;/data"})
+        cmd = [usable_bash() or "bash", (ROOT / "scripts" / f"{name}.sh").as_posix(), *posix]
+    elif SHELL != "bash":
+        shell = shutil.which("pwsh") or shutil.which("powershell") or "powershell"
+        cmd = [shell, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File",
+               str(ROOT / "scripts" / f"{name}.ps1"), *windows]
+    else:
+        cmd = ["bash", str(ROOT / "scripts" / f"{name}.sh"), *posix]
+    return run(cmd, label=label, timeout=timeout, env=scoped, check=check)
+
+
+# ----------------------------------------------------------------------------- the stack
+
+
+def env_value(key: str) -> str:
+    """Value of a key in the test env file. Callers never print or record what this returns."""
+    value = ""
+    for line in ENV_FILE.read_text(encoding="utf-8").splitlines():
+        m = re.match(rf"\s*{re.escape(key)}\s*=\s*(.*)$", line)
+        if m:
+            value = m.group(1).strip()
+    return value
+
+
+def render_env(template: str, overrides: dict[str, str]) -> str:
+    """The template with the given keys set (first active assignment replaced, otherwise appended)."""
+    lines = template.splitlines()
+    for key, value in overrides.items():
+        for i, line in enumerate(lines):
+            if re.match(rf"\s*{re.escape(key)}\s*=", line):
+                lines[i] = f"{key}={value}"
+                break
+        else:
+            lines.append(f"{key}={value}")
+    return "\n".join(lines) + "\n"
+
+
+def port_free(port: int) -> bool:
+    with contextlib.closing(socket.socket()) as s:
+        s.settimeout(1)
+        return s.connect_ex(("127.0.0.1", port)) != 0
+
+
+def project_volumes() -> set[str]:
+    out = run(["docker", "volume", "ls", "-q", "--filter", f"label=com.docker.compose.project={PROJECT}"],
+              label="volume ls", timeout=120).out
+    # named volumes only: an image's anonymous volumes are not part of the installation's data
+    return {v.strip().removeprefix(f"{PROJECT}_") for v in out.splitlines() if v.strip().startswith(f"{PROJECT}_")}
+
+
+def ps() -> dict[str, dict[str, Any]]:
+    """Service name -> container state of the test project (stopped containers included)."""
+    out = compose("ps", "-a", "--format", "json", label="ps").out.strip()
+    if not out:
+        return {}
+    items = json.loads(out) if out.startswith("[") else [json.loads(line) for line in out.splitlines() if line.strip()]
+    return {i["Service"]: i for i in items}
+
+
+def http_ready(timeout: float) -> float:
+    """Wait until the application reports ready through the reverse proxy; returns the seconds waited."""
+    import httpx
+
+    started, last = time.monotonic(), "no answer"
+    while time.monotonic() - started < timeout:
+        try:
+            r = httpx.get(f"{BASE}/readyz", timeout=8)
+            if r.status_code == 200:
+                return round(time.monotonic() - started, 1)
+            last = f"HTTP {r.status_code}"
+        except httpx.HTTPError as e:
+            last = type(e).__name__
+        time.sleep(4)
+    state = {name: f"{c.get('State')}/{c.get('Health') or '-'}" for name, c in ps().items()}
+    raise AssertionError(f"the application was not ready after {timeout:.0f} s ({last}); containers: {state}")
+
+
+def settle(timeout: float = 420) -> dict[str, dict[str, Any]]:
+    """Wait until every long-running service is running and, where a health check exists, healthy."""
+    deadline = time.monotonic() + timeout
+    pending: dict[str, str] = {}
+    while True:
+        state = ps()
+        pending = {n: f"{state.get(n, {}).get('State', 'missing')}/{state.get(n, {}).get('Health') or '-'}"
+                   for n in LONG_RUNNING
+                   if state.get(n, {}).get("State") != "running" or state[n].get("Health") not in ("", "healthy", None)}
+        if not pending:
+            return state
+        if time.monotonic() > deadline:
+            raise AssertionError(f"services not healthy after {timeout:.0f} s: {pending}")
+        time.sleep(5)
+
+
+def psql(sql: str, *, database: str | None = None, label: str = "psql") -> list[list[str]]:
+    """Run SQL inside the stack's own database container; rows as lists of text columns."""
+    user = env_value("CP_POSTGRES_USER") or "careerpilot"
+    db = database or env_value("CP_POSTGRES_DB") or "careerpilot"
+    out = compose("exec", "-T", "postgres", "psql", "-X", "-q", "-At", "-F", "|", "-v", "ON_ERROR_STOP=1", "-U", user,
+                  "-d", db, "-f", "-", label=label, stdin=sql).out
+    return [line.split("|") for line in out.splitlines() if line.strip()]
+
+
+def table_snapshot() -> dict[str, tuple[int, str]]:
+    """Every table of the application schema -> (row count, order-independent checksum of all rows).
+
+    Computed here, independently of the checksums the backup tool writes into its manifest."""
+    tables = [r[0] for r in psql("select tablename from pg_tables where schemaname = 'public' order by 1;", label="tables")]
+    if not tables:
+        return {}
+    for t in tables:
+        assert re.fullmatch(r"[a-z_][a-z0-9_]*", t), f"unexpected table name {t!r}"
+    parts = [f"select '{t}', count(*)::text, coalesce(md5(string_agg(h, '' order by h)), '-') "  # noqa: S608 - names validated above
+             f"from (select md5(x::text) as h from public.\"{t}\" x) s" for t in tables]
+    rows = psql(" union all ".join(parts) + ";", label="table snapshot")
+    snap = {r[0]: (int(r[1]), r[2]) for r in rows}
+    assert set(snap) == set(tables)
+    return snap
+
+
+_FILES = """
+import hashlib, json, os
+out = {}
+for d, _, names in os.walk('/data'):
+    for n in names:
+        p = os.path.join(d, n)
+        if os.path.islink(p):
+            continue
+        h = hashlib.sha256()
+        with open(p, 'rb') as f:
+            for block in iter(lambda: f.read(1 << 20), b''):
+                h.update(block)
+        out[os.path.relpath(p, '/data')] = [os.path.getsize(p), h.hexdigest()]
+print('FILES ' + json.dumps(out, sort_keys=True))
+"""
+
+
+def data_files() -> dict[str, list[Any]]:
+    """Every file in the document volume -> [size, SHA-256], read by a one-off container of the ops image."""
+    code = f"exec(bytes.fromhex('{_FILES.encode().hex()}').decode())"   # hex: immune to any quoting rule on the way
+    out = compose("run", "--rm", "-T", "--no-deps", "ops", "-c", code, label="data files", timeout=T_STEP).out
+    line = next(ln for ln in out.splitlines() if ln.startswith("FILES "))
+    return json.loads(line[6:])
+
+
+def runtime_settings() -> dict[str, dict[str, Any]]:
+    """Service name -> what the container runtime actually applies (limits, hardening, last exit).
+
+    Only the named fields are read: a full ``docker inspect`` also holds the container's environment."""
+    ids = run(["docker", "ps", "-aq", "--filter", f"label=com.docker.compose.project={PROJECT}"],
+              label="container ids", timeout=120).out.split()
+    if not ids:
+        return {}
+    fmt = ('{{index .Config.Labels "com.docker.compose.service"}}|{{.HostConfig.Memory}}|{{.HostConfig.NanoCpus}}|'
+           "{{.HostConfig.ReadonlyRootfs}}|{{json .HostConfig.CapDrop}}|{{json .HostConfig.SecurityOpt}}|"
+           "{{.State.Status}}|{{.State.ExitCode}}|{{.State.OOMKilled}}")
+    out = run(["docker", "inspect", "--format", fmt, *ids], label="runtime settings", timeout=120).out
+    settings: dict[str, dict[str, Any]] = {}
+    for line in out.splitlines():
+        parts = line.strip().split("|")
+        if len(parts) != 9:
+            continue
+        settings[parts[0]] = {
+            "memory": int(parts[1] or 0), "nano_cpus": int(parts[2] or 0), "read_only": parts[3] == "true",
+            "cap_drop": json.loads(parts[4]) or [], "security_opt": json.loads(parts[5]) or [],
+            "status": parts[6], "exit_code": int(parts[7] or 0), "oom_killed": parts[8] == "true"}
+    return settings
+
+
+def stop_writers() -> None:
+    """Stop the only two services that write to the application database, so that a snapshot is exact."""
+    compose("stop", "api", "worker", label="stop api worker", timeout=T_STEP)
+
+
+def start_all() -> float:
+    compose("up", "-d", label="up", timeout=T_STEP)
+    waited = http_ready(T_STEP)
+    settle()
+    return waited
+
+
+def diff(a: dict[str, Any], b: dict[str, Any]) -> dict[str, tuple[Any, Any]]:
+    return {k: (a.get(k), b.get(k)) for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)}
+
+
+@dataclass
+class Stack:
+    install_seconds: float
+    ready_seconds: float
+    versions: dict[str, str] = field(default_factory=dict)
+
+
+@pytest.fixture(scope="module")
+def stack() -> Iterator[Stack]:
+    if os.environ.get("CP_RUN_DOCKER_TESTS") != "1":
+        pytest.skip("opt-in: set CP_RUN_DOCKER_TESTS=1 to run - builds five images and starts the complete production "
+                    f"stack as Compose project {PROJECT}; not part of the default regression run")
+    if not shutil.which("docker"):
+        pytest.skip("docker is not installed on this machine")
+    if subprocess.run(["docker", "info", "--format", "{{.ServerVersion}}"], capture_output=True, timeout=60, check=False).returncode != 0:  # noqa: S603, S607
+        pytest.skip("the Docker daemon is not reachable")
+    if not (ROOT / "apps" / "web" / "package.json").exists():
+        pytest.skip("apps/web is not present yet: the web image cannot be built")
+    if SHELL == "bash" and not usable_bash():
+        pytest.skip("bash is needed to run the operator scripts")
+
+    # ---- a clean slate for this project only (also removes what a killed or kept earlier run left behind)
+    WORK.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(LOGS, ignore_errors=True)
+    shutil.rmtree(BACKUPS, ignore_errors=True)
+    BACKUPS.mkdir(parents=True, exist_ok=True)
+    template = (ROOT / ".env.example").read_text(encoding="utf-8")
+    ENV_FILE.write_text(render_env(template, {
+        "CP_PUBLIC_URL": BASE, "CP_HTTP_BIND": f"127.0.0.1:{HTTP_PORT}", "CP_SITE_ADDRESS": "", "CP_COOKIE_SECURE": "false",
+        "CP_PROMETHEUS_BIND": f"127.0.0.1:{PROMETHEUS_PORT}", "CP_GRAFANA_BIND": f"127.0.0.1:{GRAFANA_PORT}",
+        "CP_IMAGE_PREFIX": PROJECT, "CP_VERSION": "optest", "CP_EXTERNAL_ACTIONS": "disabled",
+        # never the operator's real integration secrets: point the optional secrets file at a path that does not exist
+        "CP_SECRETS_ENV_FILE": (WORK / "no-integration-secrets.env").as_posix(),
+        "CP_BACKUP_DIR": BACKUPS.as_posix(),
+    }), encoding="utf-8", newline="\n")
+    compose("down", "-v", "--remove-orphans", label="clean slate", timeout=T_STEP, check=False)
+    assert project_volumes() == set(), "volumes of an earlier run are still present"
+    busy = [p for p in (HTTP_PORT, PROMETHEUS_PORT, GRAFANA_PORT) if not port_free(p)]
+    if busy:
+        ENV_FILE.unlink(missing_ok=True)
+        pytest.skip(f"host port(s) {busy} are in use; set CP_OPTEST_HTTP_PORT / CP_OPTEST_PROMETHEUS_PORT / CP_OPTEST_GRAFANA_PORT")
+
+    keep = os.environ.get("CP_OPTEST_KEEP") == "1"
+    try:
+        # ---- the documented installation path: generated secrets, build, `up -d`, wait for readiness
+        try:
+            done = script("install", windows=[], posix=[], label="install script", timeout=T_INSTALL)
+        except AssertionError as e:
+            logs = compose("logs", "--no-color", "--tail", "40", "migrate", "api", "worker", "temporal-schema",
+                           label="logs after failed install", check=False)
+            raise AssertionError(f"{e}\n--- container logs\n{logs.out[-4000:]}") from None
+        ready = http_ready(T_QUICK)
+        versions = {
+            "docker": run(["docker", "version", "--format", "{{.Server.Version}}"], label="docker version", timeout=120).out.strip(),
+            "compose": run(["docker", "compose", "version", "--short"], label="compose version", timeout=120).out.strip(),
+        }
+        yield Stack(install_seconds=done.seconds, ready_seconds=ready, versions=versions)
+    finally:
+        if not keep:
+            compose("down", "-v", "--remove-orphans", label="teardown", timeout=T_STEP, check=False)
+            if os.environ.get("CP_OPTEST_REMOVE_IMAGES") == "1":
+                for name in (*OWN_IMAGES, "ops"):
+                    run(["docker", "image", "rm", f"{PROJECT}-{name}:optest"], label=f"remove image {name}", timeout=300, check=False)
+            ENV_FILE.unlink(missing_ok=True)   # generated throw-away secrets
+            shutil.rmtree(BACKUPS, ignore_errors=True)
+
+
+# ----------------------------------------------------------------------------- the first owner and seeded data
+
+
+@dataclass
+class Owner:
+    email: str
+    password: str   # generated for this run, never a real credential
+    client: Any
+    csrf: str
+    user_id: str
+    account_id: str
+    refused_without_token: int
+    refused_with_wrong_token: int
+    refused_second_owner: int
+
+    def post(self, path: str, **kw: Any) -> Any:
+        return self.client.post(path, headers={"x-csrf-token": self.csrf}, **kw)
+
+    def put(self, path: str, **kw: Any) -> Any:
+        return self.client.put(path, headers={"x-csrf-token": self.csrf}, **kw)
+
+
+def _client() -> Any:
+    import httpx
+
+    return httpx.Client(base_url=BASE, timeout=120, follow_redirects=False)
+
+
+@pytest.fixture(scope="module")
+def owner(stack: Stack) -> Iterator[Owner]:
+    """Create the first owner with the one-time bootstrap token, the way scripts/bootstrap-owner.* does."""
+    email = f"owner-{secrets.token_hex(5)}@example.com"
+    password = "Synthetic-" + secrets.token_urlsafe(14) + "-7q"
+    body = {"email": email, "password": password, "full_name": "Aarav Deshmukh", "account_name": "Operations test"}
+    c = _client()
+    try:
+        without = c.post("/api/auth/register", json=body).status_code
+        wrong = c.post("/api/auth/register", json={**body, "bootstrap_token": "not-the-token-" + secrets.token_hex(8)}).status_code
+        r = c.post("/api/auth/register", json={**body, "bootstrap_token": env_value("CP_BOOTSTRAP_TOKEN")})
+        assert r.status_code == 201, f"creating the first owner with the bootstrap token failed: HTTP {r.status_code} {r.text[:300]}"
+        d = r.json()
+        with _client() as other:
+            second = other.post("/api/auth/register", json={
+                **body, "email": f"second-{secrets.token_hex(5)}@example.com", "bootstrap_token": env_value("CP_BOOTSTRAP_TOKEN")}).status_code
+        yield Owner(email=email, password=password, client=c, csrf=d["csrf_token"], user_id=d["user"]["id"],
+                    account_id=d["account"]["id"], refused_without_token=without, refused_with_wrong_token=wrong,
+                    refused_second_owner=second)
+    finally:
+        c.close()
+
+
+@dataclass
+class Seed:
+    uploads: dict[str, str]   # document id -> SHA-256 of the bytes that were uploaded
+    facts: int
+
+
+@pytest.fixture(scope="module")
+def seeded(stack: Stack, owner: Owner) -> Seed:
+    """Synthetic candidate data: two uploaded documents (DOCX and text), extracted facts, preferences."""
+    from tests.fixtures import synthetic
+
+    uploads: dict[str, str] = {}
+    for name, mime, content in (
+        ("aarav-resume.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", synthetic.resume_docx()),
+        ("aarav-resume.txt", "text/plain", synthetic.resume_txt()),
+    ):
+        r = owner.post("/api/profile/documents", files={"file": (name, content, mime)}, data={"kind": "resume", "extract": "true"})
+        assert r.status_code == 201, f"upload of {name} failed: HTTP {r.status_code} {r.text[:300]}"
+        uploads[r.json()["document"]["id"]] = hashlib.sha256(content).hexdigest()
+    prefs = owner.client.get("/api/profile/preferences")
+    assert prefs.status_code == 200, prefs.text[:300]
+    r = owner.put("/api/profile/preferences", json={**prefs.json(), "target_roles": ["Cloud Operations Head"], "locations": ["Mumbai", "Remote"],
+                                                    "notice_days": 60, "timezone": "Asia/Kolkata"})
+    assert r.status_code == 200, f"saving preferences failed: HTTP {r.status_code} {r.text[:300]}"
+    facts = owner.client.get("/api/profile/facts")
+    assert facts.status_code == 200 and len(facts.json()) > 0, "the synthetic resume produced no facts"
+    quiet()
+    return Seed(uploads=uploads, facts=len(facts.json()))
+
+
+def quiet(timeout: float = 150) -> bool:
+    """Wait until the worker has finished reacting to what was just written (two identical snapshots in a row)."""
+    deadline, previous = time.monotonic() + timeout, None
+    while time.monotonic() < deadline:
+        current = table_snapshot()
+        if current == previous:
+            return True
+        previous = current
+        time.sleep(6)
+    return False
+
+
+def view(c: Any) -> dict[str, Any]:
+    """What the signed-in owner can see through the public API: identity, documents (with content hashes),
+    facts and preferences. Used to compare the installation before and after an operation."""
+    me = c.get("/api/auth/me")
+    assert me.status_code == 200, f"the session is no longer accepted: HTTP {me.status_code} {me.text[:200]}"
+    docs = c.get("/api/profile/documents")
+    facts = c.get("/api/profile/facts")
+    prefs = c.get("/api/profile/preferences")
+    assert docs.status_code == facts.status_code == prefs.status_code == 200
+    content = {}
+    for d in docs.json():
+        dl = c.get(f"/api/profile/documents/{d['id']}/download")
+        assert dl.status_code == 200, f"document {d['filename']} cannot be downloaded: HTTP {dl.status_code}"
+        content[d["id"]] = hashlib.sha256(dl.content).hexdigest()
+    m = me.json()
+    return {
+        "user": m["user"]["id"], "email": m["user"]["email"], "account": m["account"]["id"], "role": m["role"],
+        "documents": sorted((d["id"], d["filename"]) for d in docs.json()), "content": content,
+        "facts": sorted(facts.json(), key=lambda f: f["id"]), "preferences": prefs.json(),
+    }
+
+
+@contextlib.contextmanager
+def login(owner: Owner) -> Iterator[Any]:
+    """A second, fresh session for the owner, signed in with the password; closed on exit.
+
+    (httpx refuses ``with client:`` once the client has sent a request, so this is its own context manager.)"""
+    c = _client()
+    try:
+        r = c.post("/api/auth/login", json={"email": owner.email, "password": owner.password})
+        assert r.status_code == 200, f"signing in with the owner's password failed: HTTP {r.status_code} {r.text[:200]}"
+        yield c
+    finally:
+        c.close()
+
+
+# ----------------------------------------------------------------------------- AT-28
+
+
+@pytest.mark.acceptance(28)
+def test_at28_clean_installation_and_health_checks(stack: Stack, owner: Owner, evidence_note: Any) -> None:
+    """A clean host: the install script generates the configuration, builds, starts, and every service reports
+    healthy; the installation is closed, non-root, and cannot act on the outside world."""
+    import httpx
+
+    # -- what was installed
+    services = set(compose("config", "--services", label="config services").out.split())
+    assert services == LONG_RUNNING | ONE_SHOT, f"unexpected service set: {sorted(services ^ (LONG_RUNNING | ONE_SHOT))}"
+    assert "sandbox" not in services, "the simulated job board / mail sink must not be part of a production stack"
+    assert project_volumes() == VOLUMES, f"persistent volumes: {sorted(project_volumes() ^ VOLUMES)}"
+    assert not [k for k in ("CP_MASTER_KEY", "CP_POSTGRES_PASSWORD", "CP_REDIS_PASSWORD", "CP_TEMPORAL_DB_PASSWORD",
+                            "CP_GRAFANA_ADMIN_PASSWORD", "CP_BOOTSTRAP_TOKEN")
+                if env_value(k).startswith("CHANGE_ME") or not env_value(k)], "the install script left a placeholder secret"
+
+    # -- every container is up and healthy; the one-shot jobs finished successfully
+    state = settle()
+    for name in ONE_SHOT:
+        assert state[name]["State"] == "exited" and int(state[name]["ExitCode"]) == 0, \
+            f"one-shot service {name}: {state[name]['State']} exit {state[name].get('ExitCode')}"
+    health = {n: state[n].get("Health") or "no health check" for n in sorted(LONG_RUNNING)}
+    for name in ("postgres", "redis", "api", "worker", "web", "converter", "edge", "temporal", "prometheus", "grafana"):
+        assert health[name] == "healthy", f"{name} has no passing health check: {health[name]}"
+
+    # -- health and readiness through the public address
+    assert httpx.get(f"{BASE}/healthz", timeout=15).status_code == 200
+    ready = httpx.get(f"{BASE}/readyz", timeout=15)
+    assert ready.status_code == 200 and ready.json()["status"] == "ready", ready.text[:300]
+    checks = ready.json()["checks"]
+    deadline = time.monotonic() + 150
+    while checks.get("worker") == "not_seen" and time.monotonic() < deadline:   # the worker reports in once a minute
+        time.sleep(5)
+        checks = httpx.get(f"{BASE}/readyz", timeout=15).json()["checks"]
+    assert checks.get("database") == "ok" and checks.get("redis") == "ok", checks
+    assert checks.get("schema") not in (None, "missing"), "the database has no schema revision"
+    assert checks.get("worker") not in (None, "not_seen", "inline"), f"no background worker has reported in: {checks}"
+    home = httpx.get(f"{BASE}/", timeout=60, follow_redirects=True)
+    assert home.status_code == 200 and "text/html" in home.headers.get("content-type", ""), f"web UI: HTTP {home.status_code}"
+    assert httpx.get(f"{BASE}/metrics", timeout=15).status_code == 404, "/metrics must not be reachable from outside"
+    assert httpx.get(f"{BASE}/api/auth/me", timeout=15).status_code == 401, "an anonymous caller must not get a session"
+
+    # -- closed installation: only the one-time token creates the first owner, and only once
+    assert owner.refused_without_token == 403, f"registration without the token: HTTP {owner.refused_without_token}"
+    assert owner.refused_with_wrong_token == 403, f"registration with a wrong token: HTTP {owner.refused_with_wrong_token}"
+    assert owner.refused_second_owner == 403, f"the bootstrap token worked a second time: HTTP {owner.refused_second_owner}"
+    me = owner.client.get("/api/auth/me").json()
+    assert me["role"] == "owner"
+    assert me["environment"] == {"external_actions": "disabled", "env": "production"}, me["environment"]
+
+    # -- our own images do not run as root, and their root file system is read-only
+    users = {}
+    for name in OWN_IMAGES:
+        uid = compose("exec", "-T", name, "id", "-u", label=f"uid {name}").out.strip()
+        users[name] = uid
+        assert uid.isdigit() and uid != "0", f"{name} runs as uid {uid!r}"
+        write = compose("exec", "-T", name, "sh", "-c", "touch /cp-write-probe", label=f"read-only {name}", check=False)
+        assert write.code != 0, f"{name}: the root file system is writable"
+
+    # -- the converter answers its contract from the API's network position and is isolated from everything else
+    probe = ("import docx, io, urllib.request as u\n"
+             "d = docx.Document(); d.add_paragraph('Synthetic conversion probe'); b = io.BytesIO(); d.save(b)\n"
+             "r = u.urlopen(u.Request('http://converter:4105/convert', data=b.getvalue(), method='POST'), timeout=120)\n"
+             "body = r.read(); print('CONVERT', r.status, body[:5].decode('latin-1'), len(body))\n")
+    out = compose("exec", "-T", "api", "python", "-c", f"exec(bytes.fromhex('{probe.encode().hex()}').decode())",
+                  label="converter probe", timeout=T_QUICK).out
+    conv = next(ln for ln in out.splitlines() if ln.startswith("CONVERT ")).split()
+    assert conv[1] == "200" and conv[2] == "%PDF-" and int(conv[3]) > 500, f"converter answered {conv[1:]}"
+    container = compose("ps", "-q", "converter", label="converter id").out.strip()
+    nets = json.loads(run(["docker", "inspect", "--format", "{{json .NetworkSettings.Networks}}", container],
+                          label="converter networks", timeout=120).out)
+    assert set(nets) == {f"{PROJECT}_convert"}, f"the converter is attached to {sorted(nets)}"
+    internal = run(["docker", "network", "inspect", "--format", "{{.Internal}}", f"{PROJECT}_convert"],
+                   label="convert network", timeout=120).out.strip()
+    assert internal == "true", "the converter's network must have no route out"
+    reach = ("import socket\n"
+             "try:\n"
+             "    socket.create_connection(('postgres', 5432), 4); print('REACH yes')\n"
+             "except OSError as e:\n"
+             "    print('REACH no', type(e).__name__)\n")
+    out = compose("exec", "-T", "converter", "python3", "-c", f"exec(bytes.fromhex('{reach.encode().hex()}').decode())",
+                  label="converter isolation").out
+    assert "REACH no" in out, "the converter can reach the database"
+
+    # -- monitoring: Prometheus scrapes the API and loaded the alert rules; Grafana has the dashboard
+    prom = f"http://127.0.0.1:{PROMETHEUS_PORT}"
+    targets: dict[str, str] = {}
+    deadline = time.monotonic() + 150
+    while time.monotonic() < deadline:
+        active = httpx.get(f"{prom}/api/v1/targets", params={"state": "active"}, timeout=15).json()["data"]["activeTargets"]
+        targets = {t["labels"]["job"]: t["health"] for t in active}
+        if targets.get("careerpilot-api") == "up" and targets.get("prometheus") == "up":
+            break
+        time.sleep(5)
+    assert targets.get("careerpilot-api") == "up", f"Prometheus does not scrape the API: {targets}"
+    groups = httpx.get(f"{prom}/api/v1/rules", timeout=15).json()["data"]["groups"]
+    rules = [r for g in groups for r in g["rules"]]
+    assert {g["name"] for g in groups} >= {"careerpilot-availability", "careerpilot-http"} and rules, "alert rules are not loaded"
+    assert not [r["name"] for r in rules if r.get("health") == "err"], "an alert rule fails to evaluate"
+    seen = httpx.get(f"{prom}/api/v1/query", params={"query": "sum(cp_http_requests_total)"}, timeout=15).json()
+    assert seen["data"]["result"], "the API's request counter is not in Prometheus"
+    graf = f"http://127.0.0.1:{GRAFANA_PORT}"
+    gh = httpx.get(f"{graf}/api/health", timeout=15)
+    assert gh.status_code == 200 and gh.json().get("database") == "ok", gh.text[:200]
+    dash = httpx.get(f"{graf}/api/dashboards/uid/careerpilot-overview", timeout=15,
+                     auth=(env_value("CP_GRAFANA_ADMIN_USER") or "admin", env_value("CP_GRAFANA_ADMIN_PASSWORD")))
+    assert dash.status_code == 200, f"the provisioned dashboard is missing: HTTP {dash.status_code}"
+    assert httpx.get(f"{graf}/api/dashboards/uid/careerpilot-overview", timeout=15).status_code in (401, 403), \
+        "Grafana serves dashboards without signing in"
+
+    # -- limits and hardening as the runtime applies them, not only as the compose file states them
+    applied = runtime_settings()
+    for name in sorted(LONG_RUNNING):
+        assert applied[name]["memory"] > 0 and applied[name]["nano_cpus"] > 0, f"{name} runs without a memory or CPU limit"
+        assert not applied[name]["oom_killed"], f"{name} was killed for exceeding its memory limit"
+    for name in OWN_IMAGES:
+        a = applied[name]
+        assert a["read_only"], f"{name} has a writable root file system"
+        assert "ALL" in a["cap_drop"], f"{name} keeps Linux capabilities: {a['cap_drop']}"
+        assert any("no-new-privileges" in o for o in a["security_opt"]), f"{name} may gain privileges: {a['security_opt']}"
+    limits = {n: {"memory_mb": applied[n]["memory"] // (1024 * 1024), "cpus": round(applied[n]["nano_cpus"] / 1e9, 2)}
+              for n in sorted(LONG_RUNNING)}
+
+    evidence_note(
+        project=PROJECT, install_script=f"scripts/install.{SCRIPT_EXT}", script_host=SCRIPT_HOST,
+        install_and_build_seconds=stack.install_seconds, ready_after_install_seconds=stack.ready_seconds,
+        docker=stack.versions.get("docker"), compose=stack.versions.get("compose"), services=sorted(services),
+        health=health, container_uids=users, scrape_targets=targets, alert_rules=len(rules), limits=limits,
+        hardened=sorted(OWN_IMAGES),
+        schema_revision=checks.get("schema"), worker_engine=checks.get("worker"),
+        external_actions="disabled", note="clean = a project with no containers, volumes or env file before the install "
+        "script ran; image layers may have come from the local build cache")
+
+
+# ----------------------------------------------------------------------------- AT-24
+
+
+@pytest.mark.acceptance(24)
+def test_at24_restart_without_losing_data(stack: Stack, owner: Owner, seeded: Seed, evidence_note: Any) -> None:
+    """Restart in place, then remove and re-create every container: accounts, sessions, facts and stored
+    documents are unchanged, and the database is identical row for row."""
+    before = view(owner.client)
+    assert before["content"] == seeded.uploads, "a stored document does not match what was uploaded"
+    assert len(before["facts"]) == seeded.facts
+
+    # -- 1. restart every container in place
+    t0 = time.monotonic()
+    compose("restart", label="restart all", timeout=T_STEP)
+    http_ready(T_STEP)
+    settle()
+    restart_seconds = round(time.monotonic() - t0, 1)
+    after_restart = view(owner.client)   # the same browser session: it must still be accepted
+    assert after_restart == before, f"data changed across an in-place restart: {sorted(diff(before, after_restart))}"
+
+    # -- 2. remove the containers and networks (volumes stay) and create them again
+    quiet()
+    t_stop = time.monotonic()
+    stop_writers()
+    stop_seconds = round(time.monotonic() - t_stop, 1)
+    tables_before, files_before = table_snapshot(), data_files()
+    assert tables_before and sum(n for n, _ in tables_before.values()) > 0
+    assert len(files_before) >= len(seeded.uploads), "the document volume does not hold the uploaded documents"
+
+    # -- graceful shutdown: on the stop signal each of our services ends by itself, well inside its grace period,
+    #    and the API and the worker finish their shutdown work first. Exit status 137 would mean the runtime had
+    #    to kill the process. 143 is not a failure: uvicorn and the Next.js server complete their shutdown and
+    #    then end with the signal they were sent, so the proof of a completed shutdown is the last log line.
+    compose("stop", "web", "converter", "edge", label="stop web converter edge", timeout=T_STEP)
+    stopped = runtime_settings()
+    exits = {n: stopped[n]["exit_code"] for n in ("api", "worker", "web", "converter", "edge")}
+    for name, code in exits.items():
+        assert stopped[name]["status"] == "exited" and not stopped[name]["oom_killed"], f"{name}: {stopped[name]}"
+        assert code in (0, 143), f"{name} did not end by itself on the stop signal (exit {code}; 137 = killed)"
+    last_lines = {}
+    for name, event in (("api", "api.stop"), ("worker", "worker.stopped")):
+        logs = compose("logs", "--no-color", "--tail", "40", name, label=f"{name} last log lines", timeout=120)
+        last_lines[name] = event in (logs.out + logs.err)
+        assert last_lines[name], f"{name} did not report a completed shutdown ({event}) before it ended"
+    assert stop_seconds < 60, f"stopping api and worker took {stop_seconds} s"
+    compose("down", "--remove-orphans", label="down (volumes kept)", timeout=T_STEP)
+    assert ps() == {}, "containers are still present after down"
+    assert project_volumes() == VOLUMES, "a volume disappeared with the containers"
+
+    t0 = time.monotonic()
+    compose("up", "-d", "--wait", "postgres", label="up postgres", timeout=T_STEP)
+    tables_after, files_after = table_snapshot(), data_files()
+    assert tables_after == tables_before, f"tables differ after re-creating the containers: {diff(tables_before, tables_after)}"
+    assert files_after == files_before, f"stored files differ after re-creating the containers: {sorted(diff(files_before, files_after))}"
+    start_all()
+    recreate_seconds = round(time.monotonic() - t0, 1)
+
+    after_recreate = view(owner.client)
+    assert after_recreate == before, f"data changed after re-creating the containers: {sorted(diff(before, after_recreate))}"
+    with login(owner) as fresh:   # the password still works too
+        assert view(fresh)["content"] == seeded.uploads
+
+    evidence_note(
+        project=PROJECT, tables_compared=len(tables_before), rows_compared=sum(n for n, _ in tables_before.values()),
+        files_compared=len(files_before), documents=len(seeded.uploads), facts=seeded.facts,
+        restart_in_place_seconds=restart_seconds, recreate_seconds=recreate_seconds, session_survived=True,
+        stop_api_and_worker_seconds=stop_seconds, exit_status_on_stop=exits, shutdown_completed=last_lines,
+        note="row-for-row comparison taken with the api and worker stopped, so no background writer could change a row "
+        "between the two snapshots; Redis and Temporal history are not part of the comparison (Redis is not persisted by design)")
+
+
+# ----------------------------------------------------------------------------- AT-23
+
+
+@pytest.mark.acceptance(23)
+def test_at23_restore_backup_into_clean_database(stack: Stack, owner: Owner, seeded: Seed, evidence_note: Any) -> None:
+    """Back up with the platform script, destroy every volume, restore into the brand-new empty database and
+    document volume with the platform script, and compare every table and every stored file."""
+    before = view(owner.client)
+    assert before["content"] == seeded.uploads
+    quiet()
+    stop_writers()
+    tables_before, files_before = table_snapshot(), data_files()
+    assert sum(n for n, _ in tables_before.values()) > 0 and files_before
+
+    # -- back up (encrypted) and check the archive
+    passphrase = secrets.token_urlsafe(24)   # for this run only; never printed or recorded
+    done = script("backup", windows=["-Encrypt"], posix=["--encrypt"], label="backup script", timeout=T_STEP,
+                  env={"CP_BACKUP_PASSPHRASE": passphrase})
+    archives = sorted(BACKUPS.glob("careerpilot-backup-*.tar.enc"))
+    assert len(archives) == 1, f"expected one encrypted archive, found {[a.name for a in BACKUPS.iterdir()]}\n{done.tail(800)}"
+    archive = archives[0]
+    raw = archive.read_bytes()
+    assert raw.startswith(b"CPBK1\n") and len(raw) > 1000, "the archive is not in the encrypted container format"
+    assert owner.email.encode() not in raw and b"PGDMP" not in raw, "the archive holds readable database content"
+    assert not list(BACKUPS.glob("*.partial")) and not list(BACKUPS.glob(".*.partial")), "a partial archive was left behind"
+    script("backup", windows=["-Verify", str(archive)], posix=["--verify", archive.as_posix()], label="verify archive",
+           timeout=T_STEP, env={"CP_BACKUP_PASSPHRASE": passphrase})
+    wrong = script("backup", windows=["-Verify", str(archive)], posix=["--verify", archive.as_posix()], label="verify wrong passphrase",
+                   timeout=T_STEP, env={"CP_BACKUP_PASSPHRASE": "wrong-" + secrets.token_urlsafe(16)}, check=False)
+    assert wrong.code != 0, "an archive verified with the wrong passphrase"
+
+    # -- destroy the installation's data: every volume of this project
+    compose("down", "-v", "--remove-orphans", label="down -v", timeout=T_STEP)
+    assert project_volumes() == set(), "volumes survived down -v"
+    compose("up", "-d", "--wait", "postgres", label="up clean postgres", timeout=T_STEP)
+    assert table_snapshot() == {}, "the new database is not empty"
+    assert data_files() == {}, "the new document volume is not empty"
+
+    # -- restore with the platform script (application left stopped so the comparison is exact)
+    t0 = time.monotonic()
+    restored = script("restore", windows=[str(archive), "-Yes", "-NoStart"], posix=[archive.as_posix(), "--yes", "--no-start"],
+                      label="restore script", timeout=T_STEP, env={"CP_BACKUP_PASSPHRASE": passphrase})
+    restore_seconds = round(time.monotonic() - t0, 1)
+    tables_after, files_after = table_snapshot(), data_files()
+    assert tables_after == tables_before, f"tables differ after the restore: {diff(tables_before, tables_after)}"
+    assert files_after == files_before, f"stored files differ after the restore: {sorted(diff(files_before, files_after))}"
+    report = [ln for ln in restored.out.splitlines() if ln.lstrip().startswith("{") and '"ok"' in ln]
+    assert report and json.loads(report[-1])["ok"] is True, f"the restore tool did not report a verified restore\n{restored.tail(800)}"
+
+    # -- the restored installation works: same account, same session, same documents (they decrypt), new uploads work
+    script("start", windows=[], posix=[], label="start script", timeout=T_STEP)
+    settle()
+    after = view(owner.client)
+    assert after == before, f"the restored installation differs: {sorted(diff(before, after))}"
+    with login(owner) as fresh:
+        assert view(fresh)["content"] == seeded.uploads
+    extra = owner.post("/api/profile/documents", files={"file": ("after-restore.txt", b"Synthetic note written after the restore.\n", "text/plain")},
+                       data={"kind": "other", "extract": "false"})
+    assert extra.status_code == 201, f"the restored document volume is not writable: HTTP {extra.status_code} {extra.text[:200]}"
+    owner.client.request("DELETE", f"/api/profile/documents/{extra.json()['document']['id']}", headers={"x-csrf-token": owner.csrf})
+
+    tool = json.loads(report[-1])
+    evidence_note(
+        project=PROJECT, backup_script=f"scripts/backup.{SCRIPT_EXT}", restore_script=f"scripts/restore.{SCRIPT_EXT}", script_host=SCRIPT_HOST,
+        archive_bytes=len(raw), encrypted=True, tables_compared=len(tables_before),
+        rows_compared=sum(n for n, _ in tables_before.values()), files_compared=len(files_before),
+        restore_seconds=restore_seconds, tool_report={k: tool.get(k) for k in (
+            "tables_compared", "rows_expected", "rows_restored", "files_compared", "content_checksums_compared")},
+        note="clean database = every volume of the project removed and a new empty PostgreSQL initialised before the "
+        "restore; the comparison is this test's own row checksums, independent of the manifest the tool verifies against")
+
+
+# ----------------------------------------------------------------------------- AT-06 (the part that needs LibreOffice)
+
+
+@pytest.mark.acceptance(6)
+def test_at06_installed_stack_renders_the_docx_and_compares_it_with_the_pdf(stack: Stack, owner: Owner, seeded: Seed,
+                                                                             evidence_note: Any) -> None:
+    """The development host has no LibreOffice, so there test 06 records "DOCX was not rendered". In the installed
+    stack the DOCX export is converted by the sandboxed converter and its pages are compared with the PDF export.
+
+    Runs last, on the installation that test 23 restored from its backup."""
+    from tests.fixtures import synthetic
+
+    http_ready(T_STEP)
+    facts = owner.client.get("/api/profile/facts")
+    assert facts.status_code == 200, facts.text[:300]
+    ids = [f["id"] for f in facts.json() if f["status"] in ("unverified", "needs_review")]
+    if ids:   # the candidate reviews the extracted facts, verifies them and approves disclosure
+        r = owner.post("/api/profile/facts/verify", json={"fact_ids": ids, "disclosure_approved": True})
+        assert r.status_code == 200, f"verifying the facts failed: HTTP {r.status_code} {r.text[:300]}"
+    imported = owner.post("/api/jobs/import/text", json={"description": synthetic.JD_CLOUD_OPS_HEAD})
+    assert imported.status_code == 201, f"importing the job description failed: HTTP {imported.status_code} {imported.text[:300]}"
+    job_id = imported.json()["items"][0]["job_id"]
+
+    rendered: dict[str, Any] = {}
+    for variant, length, pages_allowed in (("custom_jd", "one_page", 1), ("custom_jd", "two_page", 2),
+                                           ("cloud_ops_head", "executive", None)):
+        body = {"variant_key": variant, "length": length, **({"job_id": job_id} if variant == "custom_jd" else {})}
+        r = owner.post("/api/studio/resumes", json=body)
+        assert r.status_code == 201, f"generating the {length} resume failed: HTTP {r.status_code} {r.text[:400]}"
+        rev = r.json()["revision"]
+        rep = rev["ats_report"]
+        assert rep["converter"] == "used", f"{length}: the converter was not used ({rep['visual']})"
+        visual = rep["visual"]
+        assert visual["docx_rendered"] is True
+        assert rep["status"] == "ok" and rep["problems"] == [], f"{length}: the export was blocked: {rep['problems']}"
+        assert visual["docx_render_problems"] == []
+        assert visual["rendered_text_similarity"] >= 0.9
+        assert visual["docx_pages"] >= 1 and visual["pdf_pages"] >= 1
+        if pages_allowed is not None:
+            assert visual["docx_pages"] <= pages_allowed and visual["pdf_pages"] <= pages_allowed
+        assert rep["fields_ok_docx"] == rep["fields_ok_pdf"] == rep["fields_total"] >= 10
+        for key in ("docx_document_id", "pdf_document_id"):   # both files were stored and download
+            dl = owner.client.get(f"/api/profile/documents/{rev[key]}/download")
+            assert dl.status_code == 200 and len(dl.content) > 2000, f"{length}: {key} does not download"
+        rendered[f"{variant}/{length}"] = {"docx_pages": visual["docx_pages"], "pdf_pages": visual["pdf_pages"],
+                                           "rendered_text_similarity": visual["rendered_text_similarity"],
+                                           "fields": rep["fields_total"], "filename": rev.get("filename_base")}
+    evidence_note(project=PROJECT, converter="LibreOffice in the converter container (isolated network, no route out)",
+                  rendered=rendered,
+                  note="the DOCX export was converted to PDF by the sandboxed converter; page count, layout problems and "
+                  "the text of the converted pages were compared with the PDF export")
+
+
+# ----------------------------------------------------------------------------- OCR in the installed stack
+
+
+def _certificate_png(lines: list[str]) -> bytes:
+    """A synthetic certificate as a picture: the text exists only as pixels."""
+    import pymupdf as fitz
+
+    doc = fitz.open()
+    page = doc.new_page(width=640, height=60 + 44 * len(lines))
+    for i, line in enumerate(lines):
+        page.insert_text((36, 60 + 44 * i), line, fontsize=22)
+    data = page.get_pixmap(dpi=150).tobytes("png")
+    doc.close()
+    return data
+
+
+def _scanned_pdf(png: bytes) -> bytes:
+    """A one-page PDF that holds only the picture, like a scan: no selectable text."""
+    import pymupdf as fitz
+
+    doc = fitz.open()
+    page = doc.new_page(width=640, height=300)
+    page.insert_image(page.rect, stream=png)
+    data = doc.tobytes()
+    doc.close()
+    return data
+
+
+def _words(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9]+", text.lower()) if len(w) > 2}
+
+
+def test_installed_stack_reads_text_from_an_image_and_a_scanned_page(stack: Stack, owner: Owner, seeded: Seed,
+                                                                     evidence_note: Any) -> None:
+    """Tesseract ships in the API image (it is not installed on the development host, where an image is stored
+    with a warning and no text). An uploaded picture of a certificate and a scanned PDF page become searchable
+    page text marked as read by OCR, traceable to their page."""
+    http_ready(T_STEP)
+    lines = ["CERTIFICATE OF ACHIEVEMENT", "Aarav Deshmukh", "Azure Solutions Architect Expert",
+             "Issued 14 March 2023 by Meridian Learning"]
+    expected = _words(" ".join(lines))
+    png = _certificate_png(lines)
+    letter = ["EXPERIENCE LETTER", "Aarav Deshmukh worked with Kestrel Infotech", "as Cloud Operations Manager",
+              "from June 2016 to August 2019"]
+    scanned = _scanned_pdf(_certificate_png(letter))
+    expected_scan = _words(" ".join(letter))
+
+    results: dict[str, Any] = {}
+    for label, name, mime, content, kind, want in (
+        ("image", "azure-certificate.png", "image/png", png, "certificate", expected),
+        ("scanned_pdf", "experience-letter-scan.pdf", "application/pdf", scanned, "letter", expected_scan),
+    ):
+        r = owner.post("/api/profile/documents", files={"file": (name, content, mime)}, data={"kind": kind, "extract": "false"})
+        assert r.status_code == 201, f"upload of {name} failed: HTTP {r.status_code} {r.text[:300]}"
+        doc_id = r.json()["document"]["id"]
+        detail = owner.client.get(f"/api/profile/documents/{doc_id}")
+        assert detail.status_code == 200, detail.text[:300]
+        body = detail.json()
+        pages = body["pages"]
+        assert len(pages) == 1 and pages[0]["page_no"] == 1
+        assert pages[0]["ocr"] is True, f"{label}: the page is not marked as read by OCR ({body['document'].get('meta')})"
+        got = _words(pages[0]["text"])
+        ratio = len(want & got) / len(want)
+        assert ratio >= 0.85, f"{label}: only {ratio:.0%} of the words were recognised: missing {sorted(want - got)}"
+        assert (body["document"].get("meta") or {}).get("warnings") == [], f"{label}: {body['document'].get('meta')}"
+        results[label] = {"words_expected": len(want), "words_recognised": len(want & got), "ratio": round(ratio, 3),
+                          "missing": sorted(want - got)}
+    version = compose("exec", "-T", "api", "tesseract", "--version", label="tesseract version", timeout=120, check=False)
+    evidence_note(project=PROJECT, engine=(version.out + version.err).strip().splitlines()[0] if (version.out + version.err).strip() else "unknown",
+                  results=results, language="eng",
+                  note="synthetic text rendered to pixels by the test; recognition of clean rendered text says nothing "
+                  "about photographs or poor scans")

@@ -15,7 +15,7 @@ from sqlalchemy import text as sql_text
 
 from .. import models as m
 from ..core import Ctx, audit, purge_expired, secret_purpose, storage, utcnow, verify_audit_chain
-from ..deps import SENSITIVE_COLUMNS, jsonable, row
+from ..deps import SENSITIVE_COLUMNS, jsonable, redis_client, row
 from ..errors import Conflict, Forbidden, NotFound, Unauthorized, Unprocessable
 from ..security import decrypt_json, verify_password
 
@@ -112,7 +112,7 @@ async def list_notifications(ctx: Ctx, *, unread: bool = False, limit: int = 50)
     stmt = select(m.Notification).where(*base)
     if unread:
         stmt = stmt.where(m.Notification.read_at.is_(None))
-    items = (await ctx.db.execute(stmt.order_by(m.Notification.created_at.desc()).limit(min(limit, 200)))).scalars()
+    items = (await ctx.db.execute(stmt.order_by(m.Notification.created_at.desc(), m.Notification.id).limit(min(limit, 200)))).scalars()
     n_unread = (await ctx.db.execute(select(func.count()).select_from(m.Notification).where(
         *base, m.Notification.read_at.is_(None)))).scalar_one()
     return {"unread": n_unread, "items": [row(n, exclude={"dedupe_key"}) for n in items]}
@@ -273,6 +273,26 @@ async def export_user_data(ctx: Ctx) -> tuple[bytes, dict[str, Any]]:
     return buf.getvalue(), manifest
 
 
+async def purge_ephemeral(tenant_id: uuid.UUID, user_id: uuid.UUID, *, whole_tenant: bool) -> int:
+    """Remove what Redis holds for an erased user: interview working memory, answer caches, the active-session
+    marker and rate-limit counters. They would expire on their own; erasure does not wait for that."""
+    r = redis_client()
+    patterns = [f"cp:*:{tenant_id}:{user_id}*", f"rl:*{user_id}*"]
+    if whole_tenant:
+        patterns.append(f"cp:*:{tenant_id}*")
+    removed = 0
+    for pattern in patterns:
+        batch: list[Any] = []
+        async for key in r.scan_iter(match=pattern, count=500):
+            batch.append(key)
+            if len(batch) >= 500:
+                removed += int(await r.delete(*batch))
+                batch = []
+        if batch:
+            removed += int(await r.delete(*batch))
+    return removed
+
+
 async def delete_my_account(ctx: Ctx, password: str) -> dict[str, Any]:
     """Erase the caller's data. When the caller is the only member the whole tenant is erased."""
     if not ctx.human:
@@ -300,8 +320,9 @@ async def delete_my_account(ctx: Ctx, password: str) -> dict[str, Any]:
     if not other_tenants:
         await ctx.db.execute(delete(m.User).where(m.User.id == ctx.user_id))
     await ctx.db.flush()
+    cached = await purge_ephemeral(ctx.tenant_id, ctx.user_id, whole_tenant=whole_tenant)
     return {"deleted": True, "tenant_deleted": whole_tenant, "user_deleted": not other_tenants,
-            "rows_by_table": counts, "files_removed": files}
+            "rows_by_table": counts, "files_removed": files, "cache_entries_removed": cached}
 
 
 async def storage_usage(ctx: Ctx) -> dict[str, Any]:

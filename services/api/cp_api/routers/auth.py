@@ -18,6 +18,7 @@ from ..db import get_db
 from ..deps import COOKIE, client_ip, get_ctx, rate_limit, row
 from ..domain import identity
 from ..errors import Unauthorized
+from ..security import csrf_token, token_hash
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -68,7 +69,7 @@ def _user(u: m.User) -> dict[str, Any]:
 
 @router.post("/register", status_code=201)
 async def register(body: RegisterIn, request: Request, response: Response,
-                   db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
+                   db: AsyncSession = Depends(get_db, scope="function")) -> dict[str, Any]:
     ip = client_ip(request)
     await rate_limit(f"register:{ip}", 20, 3600)
     user, acct = await identity.register(db, email=body.email, password=body.password, full_name=body.full_name,
@@ -77,23 +78,23 @@ async def register(body: RegisterIn, request: Request, response: Response,
                                             user_agent=request.headers.get("user-agent"))
     _set_cookie(response, raw)
     return {"user": _user(user), "account": {"id": str(acct.id), "name": acct.name}, "role": "owner",
-            "csrf_token": sess.csrf_token}
+            "csrf_token": csrf_token(raw)}
 
 
 @router.post("/login")
 async def login(body: LoginIn, request: Request, response: Response,
-                db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
+                db: AsyncSession = Depends(get_db, scope="function")) -> dict[str, Any]:
     ip = client_ip(request)
     await rate_limit(f"login:{ip}", 30, 300)
-    await rate_limit(f"login:{body.email.lower()}", 15, 300)
+    await rate_limit(f"login:{token_hash(body.email.lower())[:32]}", 15, 300)  # the address itself is not kept in Redis
     sess, raw, user = await identity.login(db, email=body.email, password=body.password, totp=body.totp, ip=ip,
                                            user_agent=request.headers.get("user-agent"))
     _set_cookie(response, raw)
-    return {"user": _user(user), "csrf_token": sess.csrf_token}
+    return {"user": _user(user), "csrf_token": csrf_token(raw)}
 
 
 @router.post("/logout")
-async def logout(request: Request, response: Response, db: AsyncSession = Depends(get_db)) -> dict[str, bool]:
+async def logout(request: Request, response: Response, db: AsyncSession = Depends(get_db, scope="function")) -> dict[str, bool]:
     raw = request.cookies.get(COOKIE)
     if raw:
         resolved = await identity.resolve_session(db, raw)
@@ -108,7 +109,7 @@ async def me(request: Request, ctx: Ctx = Depends(get_ctx)) -> dict[str, Any]:
     acct = (await ctx.db.execute(select(m.Account).where(m.Account.id == ctx.tenant_id))).scalar_one()
     s = get_settings()
     return {
-        "user": _user(request.state.user), "role": ctx.role, "csrf_token": request.state.session.csrf_token,
+        "user": _user(request.state.user), "role": ctx.role, "csrf_token": request.state.csrf_token,
         "account": {"id": str(acct.id), "name": acct.name, "local_only": acct.local_only or s.local_only,
                     "emergency_stop": acct.emergency_stop, "retention_days": acct.retention_days},
         "environment": {"external_actions": s.external_actions, "env": s.env},
@@ -214,7 +215,7 @@ async def sso_unlink(body: SsoUnlinkIn, ctx: Ctx = Depends(get_ctx)) -> dict[str
 
 @router.get("/sso/{provider}/callback")
 async def sso_callback(provider: str, request: Request, code: str = "", state: str = "",
-                       db: AsyncSession = Depends(get_db)) -> Response:
+                       db: AsyncSession = Depends(get_db, scope="function")) -> Response:
     await rate_limit(f"ssocb:{client_ip(request)}", 30, 300)
     if not code or not state:
         raise Unauthorized("sign-in was cancelled or failed")
@@ -241,9 +242,9 @@ async def sso_callback(provider: str, request: Request, code: str = "", state: s
 
 @router.post("/sso/complete")
 async def sso_complete(body: SsoCompleteIn, request: Request, response: Response,
-                       db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
+                       db: AsyncSession = Depends(get_db, scope="function")) -> dict[str, Any]:
     await rate_limit(f"ssomfa:{client_ip(request)}", 20, 300)
     out = await identity.sso_complete(db, body.pending, body.code, ip=client_ip(request),
                                       user_agent=request.headers.get("user-agent"))
     _set_cookie(response, out["raw"])
-    return {"ok": True, "csrf_token": out["session"].csrf_token}
+    return {"ok": True, "csrf_token": csrf_token(out["raw"])}

@@ -1,0 +1,52 @@
+# CareerPilot AI — OpenTelemetry Collector (contrib distribution 0.167.0), default pipeline.
+#
+# Traces from the API arrive over OTLP/HTTP. Nothing is sent outside the installation: spans are turned into
+# request/duration metrics for Prometheus and summarised in the collector's log (one line per batch, no span
+# content). To forward traces to a tracing backend, use collector-upstream.yaml (CP_OTEL_CONFIG).
+#
+# Component names follow the 0.167.0 documentation: `span_metrics` (the old `spanmetrics` is a deprecated alias)
+# and no `batch` processor (deprecated; exporters batch through their sending queue).
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 384
+    spike_limit_mib: 96
+
+connectors:
+  span_metrics:
+    histogram:
+      explicit:
+        buckets: [10ms, 25ms, 50ms, 100ms, 250ms, 500ms, 1s, 2s, 4s, 8s, 15s]
+    metrics_flush_interval: 30s
+    metrics_expiration: 30m
+    aggregation_cardinality_limit: 2000
+
+exporters:
+  debug:
+    verbosity: basic
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    metric_expiration: 30m
+
+service:
+  extensions: [health_check]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter]
+      exporters: [span_metrics, debug]
+    metrics/spans:
+      receivers: [span_metrics]
+      exporters: [prometheus]

@@ -1,8 +1,17 @@
 # syntax=docker/dockerfile:1.7
-# CareerPilot AI — one image for the API, the worker and the sandbox service.
-#   target "runtime": production image (non-root, no build tools, no dev dependencies)
-#   target "dev":     development / test runner; the repository is bind-mounted at /workspace
-ARG PYTHON_IMAGE=python:3.12-slim-bookworm
+# CareerPilot AI — Python images, all built from one multi-stage file.
+#
+#   target "api"      production API            (non-root, no build tools, no dev dependencies, no sandbox code)
+#   target "worker"   production worker         (same code, different command)
+#   target "sandbox"  sandbox ATS / mail sink / provider simulators — DEVELOPMENT AND TESTS ONLY, never deploy it
+#   target "dev"      development / test runner; the repository is bind-mounted at /workspace
+#
+#   docker build -f infrastructure/docker/Dockerfile.python --target api    -t careerpilot-api:local .
+#   docker build -f infrastructure/docker/Dockerfile.python --target worker -t careerpilot-worker:local .
+#
+# The base image is pinned by tag and digest (multi-arch index: linux/amd64 and linux/arm64). To move to a newer
+# patch release, change both together:  docker buildx imagetools inspect python:3.12.<n>-slim-bookworm
+ARG PYTHON_IMAGE=python:3.12.16-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
 
 FROM ${PYTHON_IMAGE} AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -13,6 +22,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
     UV_PYTHON_DOWNLOADS=never \
     PATH=/opt/venv/bin:$PATH
+# tini: PID 1 that forwards SIGTERM, so `docker stop` reaches uvicorn / the worker and they shut down gracefully.
+# tesseract: the API runs OCR on uploaded images through the local binary (no network involved).
 RUN apt-get update \
  && apt-get install -y --no-install-recommends tini tesseract-ocr tesseract-ocr-eng \
  && rm -rf /var/lib/apt/lists/*
@@ -45,6 +56,8 @@ WORKDIR /workspace
 ENTRYPOINT ["tini", "--"]
 CMD ["sleep", "infinity"]
 
+# ---------------------------------------------------------------------------------------------- production code
+# Shared by the api and worker targets. The sandbox package is deliberately not copied here.
 FROM base AS runtime
 RUN groupadd --gid 10001 careerpilot \
  && useradd --uid 10001 --gid 10001 --home-dir /app --shell /usr/sbin/nologin careerpilot \
@@ -59,12 +72,46 @@ COPY --chown=10001:10001 packages/agents/cp_agents ./cp_agents
 COPY --chown=10001:10001 packages/connectors/cp_connectors ./cp_connectors
 COPY --chown=10001:10001 services/api/cp_api ./cp_api
 COPY --chown=10001:10001 services/worker/cp_worker ./cp_worker
-COPY --chown=10001:10001 services/sandbox/cp_sandbox ./cp_sandbox
 COPY --chown=10001:10001 database ./database
 COPY --chown=10001:10001 alembic.ini ./alembic.ini
-ENV PYTHONPATH=/app CP_DATA_DIR=/data CP_ENV=production
+ARG CP_VERSION=0.1.0
+ARG CP_REVISION=unknown
+LABEL org.opencontainers.image.title="CareerPilot AI" \
+      org.opencontainers.image.version="${CP_VERSION}" \
+      org.opencontainers.image.revision="${CP_REVISION}" \
+      org.opencontainers.image.licenses="proprietary"
+# HOME points at the tmpfs so libraries that want a cache directory work with a read-only root filesystem
+ENV PYTHONPATH=/app CP_DATA_DIR=/data CP_ENV=production HOME=/tmp
 USER 10001:10001
 VOLUME ["/data"]
-EXPOSE 4101
+STOPSIGNAL SIGTERM
 ENTRYPOINT ["tini", "--"]
-CMD ["uvicorn", "cp_api.main:app", "--host", "0.0.0.0", "--port", "4101", "--timeout-graceful-shutdown", "25"]
+
+FROM runtime AS api
+EXPOSE 4101
+HEALTHCHECK --interval=15s --timeout=5s --start-period=40s --retries=6 \
+  CMD ["python", "-c", "import sys,urllib.request as u; sys.exit(0 if u.urlopen('http://127.0.0.1:4101/healthz', timeout=4).status == 200 else 1)"]
+# --proxy-headers: the client address comes from the reverse proxy (trusted peers are set with FORWARDED_ALLOW_IPS;
+# uvicorn's default trusts 127.0.0.1 only). Graceful shutdown: in-flight requests get 25 s after SIGTERM.
+# --timeout-keep-alive 75: an idle connection is closed by the proxy in front (30 s in the edge Caddyfile, 60 s for
+# most ingress controllers), never by this server first. With uvicorn's default of 5 s the proxy now and then sent
+# a request down a connection the server was closing at that instant, and the client got a 502.
+CMD ["uvicorn", "cp_api.main:app", "--host", "0.0.0.0", "--port", "4101", "--proxy-headers", "--timeout-graceful-shutdown", "25", "--timeout-keep-alive", "75"]
+
+FROM runtime AS worker
+# The worker has no HTTP port. It reports in through Redis ("cp:worker:heartbeat", 180 s expiry); the health check
+# reads that key. Temporal mode is the default; `--standalone` runs the same loop without Temporal.
+HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=4 \
+  CMD ["python", "-c", "import os,sys,redis; sys.exit(0 if redis.Redis.from_url(os.environ['CP_REDIS_URL'], socket_timeout=5).get('cp:worker:heartbeat') else 1)"]
+CMD ["python", "-m", "cp_worker"]
+
+# ---------------------------------------------------------------------------------------------- dev / test only
+FROM runtime AS sandbox
+LABEL org.opencontainers.image.title="CareerPilot AI sandbox (development and tests only)" \
+      com.careerpilot.environment="non-production"
+COPY --chown=10001:10001 services/sandbox/cp_sandbox ./cp_sandbox
+ENV CP_ENV=development
+EXPOSE 4102
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=6 \
+  CMD ["python", "-c", "import sys,urllib.request as u; sys.exit(0 if u.urlopen('http://127.0.0.1:4102/healthz', timeout=4).status == 200 else 1)"]
+CMD ["uvicorn", "cp_sandbox.app:app", "--host", "0.0.0.0", "--port", "4102"]

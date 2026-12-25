@@ -1,0 +1,4167 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\Jobs-Tool\\tests\\e2e\\node_modules\\@playwright\\test\\cli.js",
+      "test"
+    ],
+    "configFile": "D:\\Jobs-Tool\\tests\\e2e\\playwright.config.ts",
+    "rootDir": "D:/Jobs-Tool/tests/e2e/specs",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": "D:\\Jobs-Tool\\tests\\e2e\\global-setup.ts",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/Jobs-Tool/tests/evidence/e2e/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "D:/Jobs-Tool/tests/e2e/specs",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 300000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\Jobs-Tool\\tests\\evidence\\e2e\\artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "D:\\Jobs-Tool\\tests\\e2e\\specs",
+        "snapshotDir": "D:\\Jobs-Tool\\tests\\e2e\\specs",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 300000,
+        "use": {
+          "channel": "msedge",
+          "baseURL": "http://127.0.0.1:4100",
+          "storageState": "D:\\Jobs-Tool\\tests\\e2e\\.state\\auth.json",
+          "viewport": {
+            "width": 1366,
+            "height": 900
+          },
+          "actionTimeout": 60000,
+          "navigationTimeout": 120000,
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "acceptDownloads": true
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "D:\\Jobs-Tool\\tests\\evidence\\e2e\\playwright.raw.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "bundle.spec.ts",
+      "file": "bundle.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "AT-29 the built web bundle under .next/static contains no secret",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "local"
+                },
+                {
+                  "type": "note:files_scanned",
+                  "description": "64"
+                },
+                {
+                  "type": "note:bytes_scanned",
+                  "description": "2783813"
+                },
+                {
+                  "type": "note:secret_values_compared",
+                  "description": "[\"API token created for this run\",\"CSRF token of the signed-in session\",\"cookie cp_session\",\"master key of the e2e stack\",\"seeded account password\",\"seeded provider credential\"]"
+                },
+                {
+                  "type": "note:setting_names_checked",
+                  "description": "18"
+                },
+                {
+                  "type": "note:credential_shapes_checked",
+                  "description": "[\"Anthropic API key\",\"OpenAI-style API key\",\"AWS access key id\",\"Google API key\",\"GitHub token\",\"Slack token\",\"private key block\",\"database URL with a password\",\"bearer token literal\"]"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 388,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:07:47.202Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "local"
+                    },
+                    {
+                      "type": "note:files_scanned",
+                      "description": "64"
+                    },
+                    {
+                      "type": "note:bytes_scanned",
+                      "description": "2783813"
+                    },
+                    {
+                      "type": "note:secret_values_compared",
+                      "description": "[\"API token created for this run\",\"CSRF token of the signed-in session\",\"cookie cp_session\",\"master key of the e2e stack\",\"seeded account password\",\"seeded provider credential\"]"
+                    },
+                    {
+                      "type": "note:setting_names_checked",
+                      "description": "18"
+                    },
+                    {
+                      "type": "note:credential_shapes_checked",
+                      "description": "[\"Anthropic API key\",\"OpenAI-style API key\",\"AWS access key id\",\"Google API key\",\"GitHub token\",\"Slack token\",\"private key block\",\"database URL with a password\",\"bearer token literal\"]"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a62f301596b1eaa52829-ed9fe1e553924ce73cea",
+          "file": "bundle.spec.ts",
+          "line": 84,
+          "column": 1
+        },
+        {
+          "title": "AT-29 the built frontend of the desktop companion (apps/desktop/dist) contains no secret",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "local"
+                },
+                {
+                  "type": "note:files_scanned",
+                  "description": "9"
+                },
+                {
+                  "type": "note:bytes_scanned",
+                  "description": "701643"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 237,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:07:47.851Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "local"
+                    },
+                    {
+                      "type": "note:files_scanned",
+                      "description": "9"
+                    },
+                    {
+                      "type": "note:bytes_scanned",
+                      "description": "701643"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a62f301596b1eaa52829-c55cb5487deb9798b73c",
+          "file": "bundle.spec.ts",
+          "line": 117,
+          "column": 1
+        },
+        {
+          "title": "AT-29 scripts and styles the browser actually loads, and the page source, contain no secret",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:assets_scanned",
+                  "description": "21"
+                },
+                {
+                  "type": "note:bytes_scanned",
+                  "description": "1002159"
+                },
+                {
+                  "type": "note:documents_scanned",
+                  "description": "[\"/\",\"/settings?tab=security\",\"/settings?tab=secrets\",\"/providers\",\"/interviews/session/{id}\"]"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3612,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:07:48.091Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:assets_scanned",
+                      "description": "21"
+                    },
+                    {
+                      "type": "note:bytes_scanned",
+                      "description": "1002159"
+                    },
+                    {
+                      "type": "note:documents_scanned",
+                      "description": "[\"/\",\"/settings?tab=security\",\"/settings?tab=secrets\",\"/providers\",\"/interviews/session/{id}\"]"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a62f301596b1eaa52829-0a51a12e90d011eeec5a",
+          "file": "bundle.spec.ts",
+          "line": 137,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "controls.spec.ts",
+      "file": "controls.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "AT-26 the data export downloads a ZIP archive",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:file",
+                  "description": "{\"careerpilot-export.zip\":805115}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1384,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:07:51.724Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:file",
+                      "description": "{\"careerpilot-export.zip\":805115}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b018fb422dd9cd1fd1e5-95d6902ae140dfb4a429",
+          "file": "controls.spec.ts",
+          "line": 18,
+          "column": 1
+        },
+        {
+          "title": "AT-26 every report downloads as CSV with the right type and real content",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:files",
+                  "description": "{\"careerpilot_applications_20261225.csv\":633,\"careerpilot_jobs_20261225.csv\":1176,\"careerpilot_funnel_20261225.csv\":1000,\"careerpilot_sources_20261225.csv\":383,\"careerpilot_skills_20261225.csv\":1119,\"careerpilot_salary_20261225.csv\":867,\"careerpilot_costs_20261225.csv\":88,\"careerpilot_time_saved_20261225.csv\":461}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2201,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:07:53.111Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:files",
+                      "description": "{\"careerpilot_applications_20261225.csv\":633,\"careerpilot_jobs_20261225.csv\":1176,\"careerpilot_funnel_20261225.csv\":1000,\"careerpilot_sources_20261225.csv\":383,\"careerpilot_skills_20261225.csv\":1119,\"careerpilot_salary_20261225.csv\":867,\"careerpilot_costs_20261225.csv\":88,\"careerpilot_time_saved_20261225.csv\":461}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b018fb422dd9cd1fd1e5-bc5fd272e22765028317",
+          "file": "controls.spec.ts",
+          "line": 43,
+          "column": 3
+        },
+        {
+          "title": "AT-26 every report downloads as XLSX with the right type and real content",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:files",
+                  "description": "{\"careerpilot_applications_20261225.xlsx\":6254,\"careerpilot_jobs_20261225.xlsx\":6515,\"careerpilot_funnel_20261225.xlsx\":6587,\"careerpilot_sources_20261225.xlsx\":6224,\"careerpilot_skills_20261225.xlsx\":6779,\"careerpilot_salary_20261225.xlsx\":6372,\"careerpilot_costs_20261225.xlsx\":5792,\"careerpilot_time_saved_20261225.xlsx\":6113}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3168,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:07:55.314Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:files",
+                      "description": "{\"careerpilot_applications_20261225.xlsx\":6254,\"careerpilot_jobs_20261225.xlsx\":6515,\"careerpilot_funnel_20261225.xlsx\":6587,\"careerpilot_sources_20261225.xlsx\":6224,\"careerpilot_skills_20261225.xlsx\":6779,\"careerpilot_salary_20261225.xlsx\":6372,\"careerpilot_costs_20261225.xlsx\":5792,\"careerpilot_time_saved_20261225.xlsx\":6113}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b018fb422dd9cd1fd1e5-e1336d6a914dbb1d1a43",
+          "file": "controls.spec.ts",
+          "line": 43,
+          "column": 3
+        },
+        {
+          "title": "AT-26 every report downloads as PDF with the right type and real content",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:files",
+                  "description": "{\"careerpilot_applications_20261225.pdf\":67796,\"careerpilot_jobs_20261225.pdf\":67953,\"careerpilot_funnel_20261225.pdf\":68008,\"careerpilot_sources_20261225.pdf\":67706,\"careerpilot_skills_20261225.pdf\":67941,\"careerpilot_salary_20261225.pdf\":67909,\"careerpilot_costs_20261225.pdf\":67498,\"careerpilot_time_saved_20261225.pdf\":67797}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3296,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:07:58.485Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:files",
+                      "description": "{\"careerpilot_applications_20261225.pdf\":67796,\"careerpilot_jobs_20261225.pdf\":67953,\"careerpilot_funnel_20261225.pdf\":68008,\"careerpilot_sources_20261225.pdf\":67706,\"careerpilot_skills_20261225.pdf\":67941,\"careerpilot_salary_20261225.pdf\":67909,\"careerpilot_costs_20261225.pdf\":67498,\"careerpilot_time_saved_20261225.pdf\":67797}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b018fb422dd9cd1fd1e5-bfebfd4aa9f00fae3548",
+          "file": "controls.spec.ts",
+          "line": 43,
+          "column": 3
+        },
+        {
+          "title": "AT-26 the applications export holds the actual records and respects the period filter",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:applications_in_export",
+                  "description": "3"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1431,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:01.786Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:applications_in_export",
+                      "description": "3"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b018fb422dd9cd1fd1e5-f1347c8bf6460ba101fc",
+          "file": "controls.spec.ts",
+          "line": 69,
+          "column": 1
+        },
+        {
+          "title": "AT-26 costs and applications pages export CSV from their own buttons",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:files",
+                  "description": "{\"careerpilot_costs_20261225.csv\":88,\"careerpilot_applications_20261225.csv\":633}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2946,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:03.219Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:files",
+                      "description": "{\"careerpilot_costs_20261225.csv\":88,\"careerpilot_applications_20261225.csv\":633}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b018fb422dd9cd1fd1e5-2aa90abe8608804db298",
+          "file": "controls.spec.ts",
+          "line": 96,
+          "column": 1
+        },
+        {
+          "title": "AT-26 the pinned resume of an application downloads as PDF and Word",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:files",
+                  "description": "{\"AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CloudOperationsHead_20261225_v01.pdf\":107350,\"AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CloudOperationsHead_20261225_v01.docx\":38091}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1331,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:06.167Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:files",
+                      "description": "{\"AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CloudOperationsHead_20261225_v01.pdf\":107350,\"AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CloudOperationsHead_20261225_v01.docx\":38091}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b018fb422dd9cd1fd1e5-32cee27a38339614f26b",
+          "file": "controls.spec.ts",
+          "line": 115,
+          "column": 1
+        },
+        {
+          "title": "AT-26 a calendar event can be added, exported as a calendar file and cancelled",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:file",
+                  "description": "{\"interview-716c2772-0bb2-4902-9709-233908882f3d.ics\":306}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1512,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:07.502Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:file",
+                      "description": "{\"interview-716c2772-0bb2-4902-9709-233908882f3d.ics\":306}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b018fb422dd9cd1fd1e5-fc524373a2f10dd39180",
+          "file": "controls.spec.ts",
+          "line": 137,
+          "column": 1
+        },
+        {
+          "title": "AT-26 job filters and search narrow the list",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:postings",
+                  "description": "8"
+                },
+                {
+                  "type": "note:per_band",
+                  "description": "{\"highest\":5,\"high\":0,\"review\":1,\"low\":0,\"archive\":2}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3800,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:09.016Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:postings",
+                      "description": "8"
+                    },
+                    {
+                      "type": "note:per_band",
+                      "description": "{\"highest\":5,\"high\":0,\"review\":1,\"low\":0,\"archive\":2}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b018fb422dd9cd1fd1e5-c6c6649061945f5ddff7",
+          "file": "controls.spec.ts",
+          "line": 168,
+          "column": 1
+        },
+        {
+          "title": "AT-26 audit: filter by action, open an entry, check the chain",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:login_entries_shown",
+                  "description": "1"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2038,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:12.819Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:login_entries_shown",
+                      "description": "1"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b018fb422dd9cd1fd1e5-15c6a9b7d57c73a5a41e",
+          "file": "controls.spec.ts",
+          "line": 199,
+          "column": 1
+        },
+        {
+          "title": "AT-26 settings: a secret is stored without ever being shown, then removed",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1153,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:14.859Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b018fb422dd9cd1fd1e5-2aa724882a26972be549",
+          "file": "controls.spec.ts",
+          "line": 230,
+          "column": 1
+        },
+        {
+          "title": "AT-26 settings: an access token is shown once, listed, and revoked",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1865,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:16.015Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b018fb422dd9cd1fd1e5-d41e54a9a7393153b576",
+          "file": "controls.spec.ts",
+          "line": 253,
+          "column": 1
+        },
+        {
+          "title": "AT-26 providers: connection test, routing preview, comparison, and a speech engine added and removed",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1995,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:17.882Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b018fb422dd9cd1fd1e5-7e6f2adb8a6710f2d868",
+          "file": "controls.spec.ts",
+          "line": 287,
+          "column": 1
+        },
+        {
+          "title": "AT-26 integrations: the capability matrix filters, and a feed can be added, paused and removed",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:sources_in_matrix",
+                  "description": "24"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1472,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:19.879Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:sources_in_matrix",
+                      "description": "24"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b018fb422dd9cd1fd1e5-1bd46d31388a255ae9bf",
+          "file": "controls.spec.ts",
+          "line": 341,
+          "column": 1
+        },
+        {
+          "title": "AT-26 reports: the time-saved assumptions can be changed and are used",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:task",
+                  "description": "jd_analysis"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1857,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:21.354Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:task",
+                      "description": "jd_analysis"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b018fb422dd9cd1fd1e5-7d9561438223f719d2c4",
+          "file": "controls.spec.ts",
+          "line": 381,
+          "column": 1
+        },
+        {
+          "title": "AT-26 workflows: a run opens with its steps, and the due checks can be started",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:runs_listed",
+                  "description": "0"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 976,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:23.213Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:runs_listed",
+                      "description": "0"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b018fb422dd9cd1fd1e5-4f7e87bb870f4d0dc40d",
+          "file": "controls.spec.ts",
+          "line": 414,
+          "column": 1
+        },
+        {
+          "title": "AT-26 the emergency stop halts automation and can be released",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1361,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:24.191Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b018fb422dd9cd1fd1e5-8d90a7ba29fb7e53b0f9",
+          "file": "controls.spec.ts",
+          "line": 438,
+          "column": 1
+        },
+        {
+          "title": "AT-26 the theme control switches between light and dark and is remembered",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2260,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:25.555Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b018fb422dd9cd1fd1e5-4c0b1766f2446c9e09bc",
+          "file": "controls.spec.ts",
+          "line": 460,
+          "column": 1
+        },
+        {
+          "title": "AT-26 settings: account, members and retention controls show the stored values",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1156,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:27.818Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b018fb422dd9cd1fd1e5-c8034037361f0ba3692a",
+          "file": "controls.spec.ts",
+          "line": 481,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "pages.spec.ts",
+      "file": "pages.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "AT-25 page opens without console errors or failed requests: dashboard",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/dashboard.jpg"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 981,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:29.003Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/dashboard.jpg"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-d73874efd8dd64fbd1e1",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: assistant",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/assistant.jpg"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/assistant"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 893,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:29.986Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/assistant.jpg"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/assistant"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-7b2c07721b4ad5606e3e",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: profile and evidence",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/profile_and_evidence.jpg"
+                },
+                {
+                  "type": "note:tabs",
+                  "description": "[\"Facts69\",\"Documents2\",\"Contradictions2\",\"Case library\",\"Preferences\"]"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/profile"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3729,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:30.882Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/profile_and_evidence.jpg"
+                    },
+                    {
+                      "type": "note:tabs",
+                      "description": "[\"Facts69\",\"Documents2\",\"Contradictions2\",\"Case library\",\"Preferences\"]"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/profile"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-cbc4f5c2591bf8f47583",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: discovery and saved jobs",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/discovery_and_saved_jobs.jpg"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/jobs"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 905,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:34.614Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/discovery_and_saved_jobs.jpg"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/jobs"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-f5d15c9ddd63d79d011c",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: job detail",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/job_detail.jpg"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/jobs/{id}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 979,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:35.521Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/job_detail.jpg"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/jobs/{id}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-54c035f14a06b501d7d3",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: resume and ATS studio",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/resume_and_ats_studio.jpg"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/studio"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 948,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:36.502Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/resume_and_ats_studio.jpg"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/studio"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-728d51cf51f9c5694932",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: letters",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/letters.jpg"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/letters"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 930,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:37.453Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/letters.jpg"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/letters"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-e218dc9f54366f6c0b8f",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: applications",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/applications.jpg"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/applications"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 888,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:38.385Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/applications.jpg"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/applications"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-b2076ed0a40847349537",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: application detail",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/application_detail.jpg"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/applications/{id}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 958,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:39.275Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/application_detail.jpg"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/applications/{id}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-0d8eeded57fe8b6e4ab9",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: approvals",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/approvals.jpg"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/approvals"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 840,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:40.236Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/approvals.jpg"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/approvals"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-20fb1e8ec4cd8cb7ee53",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: CRM and inbox",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/crm_and_inbox.jpg"
+                },
+                {
+                  "type": "note:tabs",
+                  "description": "[\"Conversations\",\"Write a draft\",\"Recruiting contacts\",\"Employers\",\"Follow-ups and do not contact\",\"Mailboxes\"]"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/inbox"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3727,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:41.078Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/crm_and_inbox.jpg"
+                    },
+                    {
+                      "type": "note:tabs",
+                      "description": "[\"Conversations\",\"Write a draft\",\"Recruiting contacts\",\"Employers\",\"Follow-ups and do not contact\",\"Mailboxes\"]"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/inbox"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-a54ff7bc1dab66bb4566",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: interview calendar and coach",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/interview_calendar_and_coach.jpg"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/interviews"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 862,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:44.807Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/interview_calendar_and_coach.jpg"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/interviews"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-bc51664a87db2d77e43e",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: interview workspace",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/interview_workspace.jpg"
+                },
+                {
+                  "type": "note:tabs",
+                  "description": "[\"Overview\",\"Question library220\",\"Practice\",\"Sessions\",\"Feedback\",\"Notes and presentation\"]"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/interviews/{id}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4060,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:45.672Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/interview_workspace.jpg"
+                    },
+                    {
+                      "type": "note:tabs",
+                      "description": "[\"Overview\",\"Question library220\",\"Practice\",\"Sessions\",\"Feedback\",\"Notes and presentation\"]"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/interviews/{id}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-fc8e7767efd0a82f8895",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: typed interview session",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/typed_interview_session.jpg"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/interviews/session/{id}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 914,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:49.733Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/typed_interview_session.jpg"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/interviews/session/{id}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-683c03cd6e6deb8b0844",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: mock interview session",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/mock_interview_session.jpg"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/interviews/session/{id}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 856,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:50.650Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/mock_interview_session.jpg"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/interviews/session/{id}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-f5b3728423d8b471861b",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: salary and skills",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/salary_and_skills.jpg"
+                },
+                {
+                  "type": "note:tabs",
+                  "description": "[\"Salary\",\"Skills\"]"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/salary"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1887,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:51.508Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/salary_and_skills.jpg"
+                    },
+                    {
+                      "type": "note:tabs",
+                      "description": "[\"Salary\",\"Skills\"]"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/salary"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-a9a583e6d15990fedd79",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: skills link",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/skills_link.jpg"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/skills"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1048,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:53.398Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/skills_link.jpg"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/skills"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-80318b88ce1aac015c25",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: agents",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/agents.jpg"
+                },
+                {
+                  "type": "note:tabs",
+                  "description": "[\"Capabilities30\",\"Run history\"]"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/agents"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1926,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:54.448Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/agents.jpg"
+                    },
+                    {
+                      "type": "note:tabs",
+                      "description": "[\"Capabilities30\",\"Run history\"]"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/agents"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-00b45e5280a21ffdf6f0",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: workflows",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/workflows.jpg"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/workflows"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 902,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:56.376Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/workflows.jpg"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/workflows"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-8eb9bd961e89d2f2a4bd",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: policies",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/policies.jpg"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/policies"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 949,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:57.281Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/policies.jpg"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/policies"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-1a1dd6c6c9e2e86e54b7",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: policy detail",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/policy_detail.jpg"
+                },
+                {
+                  "type": "note:tabs",
+                  "description": "[\"Flow and editor\",\"Simulation and runs\",\"Versions1\",\"History\",\"Details\"]"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/policies/{id}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3543,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:08:58.232Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/policy_detail.jpg"
+                    },
+                    {
+                      "type": "note:tabs",
+                      "description": "[\"Flow and editor\",\"Simulation and runs\",\"Versions1\",\"History\",\"Details\"]"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/policies/{id}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-a58266de5c8a05c58dbb",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: providers",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/providers.jpg"
+                },
+                {
+                  "type": "note:tabs",
+                  "description": "[\"Model providers\",\"Speech engines\",\"Compare\"]"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/providers"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2357,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:09:01.777Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/providers.jpg"
+                    },
+                    {
+                      "type": "note:tabs",
+                      "description": "[\"Model providers\",\"Speech engines\",\"Compare\"]"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/providers"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-4c71c7423791cabb4546",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: costs",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/costs.jpg"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/costs"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 989,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:09:04.137Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/costs.jpg"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/costs"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-be8bf3053711d4eca985",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: integrations",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/integrations.jpg"
+                },
+                {
+                  "type": "note:tabs",
+                  "description": "[\"Job sources\",\"Mailboxes\",\"Meeting platforms\",\"Single sign-on\"]"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/integrations"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2824,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:09:05.128Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/integrations.jpg"
+                    },
+                    {
+                      "type": "note:tabs",
+                      "description": "[\"Job sources\",\"Mailboxes\",\"Meeting platforms\",\"Single sign-on\"]"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/integrations"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-bc9d9586861f16c19396",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: reports",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/reports.jpg"
+                },
+                {
+                  "type": "note:tabs",
+                  "description": "[\"Funnel\",\"Trends\",\"Resume performance\",\"Time saved\",\"Downloads\"]"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/reports"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3346,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:09:07.955Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/reports.jpg"
+                    },
+                    {
+                      "type": "note:tabs",
+                      "description": "[\"Funnel\",\"Trends\",\"Resume performance\",\"Time saved\",\"Downloads\"]"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/reports"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-11cd40f21c2ba8a35f7f",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: audit",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/audit.jpg"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/audit"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 951,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:09:11.303Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/audit.jpg"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/audit"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-009992f42d8c5d66e521",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: settings",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/settings.jpg"
+                },
+                {
+                  "type": "note:tabs",
+                  "description": "[\"Account\",\"Security\",\"Members\",\"Secrets\",\"Privacy and data\"]"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/settings"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3223,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:09:12.257Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/settings.jpg"
+                    },
+                    {
+                      "type": "note:tabs",
+                      "description": "[\"Account\",\"Security\",\"Members\",\"Secrets\",\"Privacy and data\"]"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/settings"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-fd14eb2c3c93300d3f6d",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: notifications",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/notifications.jpg"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/notifications"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 902,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:09:15.482Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/notifications.jpg"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/notifications"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-ae6b3ebcd641ec4dd6fc",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 page opens without console errors or failed requests: presentation view",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages/presentation_view.jpg"
+                },
+                {
+                  "type": "note:path",
+                  "description": "/present/{id}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 829,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:09:16.386Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages/presentation_view.jpg"
+                    },
+                    {
+                      "type": "note:path",
+                      "description": "/present/{id}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-92714eaabdf60ed2b7a0",
+          "file": "pages.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "AT-25 every navigation link leads to a working page",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:visited",
+                  "description": "[\"/\",\"/assistant\",\"/profile\",\"/jobs\",\"/studio\",\"/letters\",\"/applications\",\"/approvals\",\"/inbox\",\"/interviews\",\"/salary\",\"/agents\",\"/workflows\",\"/policies\",\"/providers\",\"/costs\",\"/integrations\",\"/reports\",\"/audit\",\"/settings\"]"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11787,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:09:17.218Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:visited",
+                      "description": "[\"/\",\"/assistant\",\"/profile\",\"/jobs\",\"/studio\",\"/letters\",\"/applications\",\"/approvals\",\"/inbox\",\"/interviews\",\"/salary\",\"/agents\",\"/workflows\",\"/policies\",\"/providers\",\"/costs\",\"/integrations\",\"/reports\",\"/audit\",\"/settings\"]"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-24852869cf8026308f48",
+          "file": "pages.spec.ts",
+          "line": 69,
+          "column": 1
+        },
+        {
+          "title": "AT-25 sign-in and registration pages open for a signed-out visitor",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot_login",
+                  "description": "tests/evidence/e2e/pages/login.jpg"
+                },
+                {
+                  "type": "note:screenshot_register",
+                  "description": "tests/evidence/e2e/pages/register.jpg"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 715,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:09:29.007Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot_login",
+                      "description": "tests/evidence/e2e/pages/login.jpg"
+                    },
+                    {
+                      "type": "note:screenshot_register",
+                      "description": "tests/evidence/e2e/pages/register.jpg"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-9f9ec217960bb435376c",
+          "file": "pages.spec.ts",
+          "line": 92,
+          "column": 1
+        },
+        {
+          "title": "AT-25 dark theme renders every major page without errors",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 1500000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:pages",
+                  "description": "29"
+                },
+                {
+                  "type": "note:screenshots",
+                  "description": "[\"tests/evidence/e2e/pages-dark/dashboard.jpg\",\"tests/evidence/e2e/pages-dark/interview_workspace.jpg\",\"tests/evidence/e2e/pages-dark/providers.jpg\",\"tests/evidence/e2e/pages-dark/reports.jpg\",\"tests/evidence/e2e/pages-dark/settings.jpg\",\"tests/evidence/e2e/pages-dark/presentation_view.jpg\"]"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 19318,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:09:29.724Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:pages",
+                      "description": "29"
+                    },
+                    {
+                      "type": "note:screenshots",
+                      "description": "[\"tests/evidence/e2e/pages-dark/dashboard.jpg\",\"tests/evidence/e2e/pages-dark/interview_workspace.jpg\",\"tests/evidence/e2e/pages-dark/providers.jpg\",\"tests/evidence/e2e/pages-dark/reports.jpg\",\"tests/evidence/e2e/pages-dark/settings.jpg\",\"tests/evidence/e2e/pages-dark/presentation_view.jpg\"]"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-900ad441d7c4bcdc3297",
+          "file": "pages.spec.ts",
+          "line": 116,
+          "column": 1
+        },
+        {
+          "title": "AT-25 narrow screens: navigation opens from the menu button and pages do not overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/pages-narrow/costs.jpg"
+                },
+                {
+                  "type": "note:overflow_px",
+                  "description": "{\"/reports\":0,\"/\":0,\"/jobs\":0,\"/applications\":0,\"/settings\":0,\"/audit\":0,\"/workflows\":0,\"/costs\":0}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6120,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:09:49.047Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/pages-narrow/costs.jpg"
+                    },
+                    {
+                      "type": "note:overflow_px",
+                      "description": "{\"/reports\":0,\"/\":0,\"/jobs\":0,\"/applications\":0,\"/settings\":0,\"/audit\":0,\"/workflows\":0,\"/costs\":0}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-bfa6d5a85f6159fc07a2",
+          "file": "pages.spec.ts",
+          "line": 147,
+          "column": 1
+        },
+        {
+          "title": "AT-25 keyboard: the navigation and a page's controls are reachable without a mouse",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:tab_stops_to_reports",
+                  "description": "20"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1719,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:09:55.171Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:tab_stops_to_reports",
+                      "description": "20"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9bb6bb2ed574bebb3c58-9c79678512f8302e55ba",
+          "file": "pages.spec.ts",
+          "line": 172,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "panel.spec.ts",
+      "file": "panel.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "AT-53 desktop panel (browser build): connects with an access token only and always shows the capture state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/panel/connected.jpg"
+                },
+                {
+                  "type": "note:auth",
+                  "description": "desktop access token as a bearer header; no cookie in the browser context"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2037,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:10:04.361Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/panel/connected.jpg"
+                    },
+                    {
+                      "type": "note:auth",
+                      "description": "desktop access token as a bearer header; no cookie in the browser context"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c365b39ce12eb9f42248-bf3b030175b5d9ba69cc",
+          "file": "panel.spec.ts",
+          "line": 92,
+          "column": 1
+        },
+        {
+          "title": "AT-53 desktop panel: answer (Ctrl+Enter), regenerate (button and R), simplify (S) and expand (E), with provider and latency",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:words_in_short_answer",
+                  "description": "{\"answer\":169,\"regenerate\":169,\"simplify\":74,\"expand\":169}"
+                },
+                {
+                  "type": "note:provider",
+                  "description": "Re-worded by sandbox-private"
+                },
+                {
+                  "type": "note:latency",
+                  "description": "First words 433 ms (target 2 s), Short answer 439 ms (target 4 s), Full answer 456 ms (target 8 s)"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/panel/answer.jpg"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3610,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:10:06.996Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:words_in_short_answer",
+                      "description": "{\"answer\":169,\"regenerate\":169,\"simplify\":74,\"expand\":169}"
+                    },
+                    {
+                      "type": "note:provider",
+                      "description": "Re-worded by sandbox-private"
+                    },
+                    {
+                      "type": "note:latency",
+                      "description": "First words 433 ms (target 2 s), Short answer 439 ms (target 4 s), Full answer 456 ms (target 8 s)"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/panel/answer.jpg"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c365b39ce12eb9f42248-ba66ef0ae675bd9c641a",
+          "file": "panel.spec.ts",
+          "line": 143,
+          "column": 1
+        },
+        {
+          "title": "AT-53 desktop panel: the answer language chosen in the panel is sent with the question",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:hindi_source_line",
+                  "description": "Hypothetical approach, not something you have done. No verified case matches. This is a hypothetical illustration and must not be presented as your own experience. Only the framing is translated; technical content stays in English."
+                },
+                {
+                  "type": "note:languages",
+                  "description": "[\"en\",\"hi\",\"mr\",\"hinglish\"]"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1246,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:10:10.610Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:hindi_source_line",
+                      "description": "Hypothetical approach, not something you have done. No verified case matches. This is a hypothetical illustration and must not be presented as your own experience. Only the framing is translated; technical content stays in English."
+                    },
+                    {
+                      "type": "note:languages",
+                      "description": "[\"en\",\"hi\",\"mr\",\"hinglish\"]"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c365b39ce12eb9f42248-71b2e7bebddf8050a45e",
+          "file": "panel.spec.ts",
+          "line": 195,
+          "column": 1
+        },
+        {
+          "title": "AT-53 desktop panel: text size by keys and buttons, kept after a reload",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/panel/font_20.jpg"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 759,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:10:11.860Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/panel/font_20.jpg"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c365b39ce12eb9f42248-c3828fa934283a0494e6",
+          "file": "panel.spec.ts",
+          "line": 223,
+          "column": 1
+        },
+        {
+          "title": "AT-53 desktop panel: light and dark theme by key (T) and by button",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot_dark",
+                  "description": "tests/evidence/e2e/panel/dark.jpg"
+                },
+                {
+                  "type": "note:backgrounds",
+                  "description": "{\"light\":\"rgb(238, 242, 236)\",\"dark\":\"rgb(14, 26, 43)\"}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 488,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:10:12.622Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot_dark",
+                      "description": "tests/evidence/e2e/panel/dark.jpg"
+                    },
+                    {
+                      "type": "note:backgrounds",
+                      "description": "{\"light\":\"rgb(238, 242, 236)\",\"dark\":\"rgb(14, 26, 43)\"}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c365b39ce12eb9f42248-d4df86ad9e890626f126",
+          "file": "panel.spec.ts",
+          "line": 266,
+          "column": 1
+        },
+        {
+          "title": "AT-53 desktop panel: pause and resume by key (P) and by button; a paused session takes no question",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot_paused",
+                  "description": "tests/evidence/e2e/panel/paused.jpg"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2555,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:10:13.112Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot_paused",
+                      "description": "tests/evidence/e2e/panel/paused.jpg"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c365b39ce12eb9f42248-06f7c75db283c6d8e8b5",
+          "file": "panel.spec.ts",
+          "line": 293,
+          "column": 1
+        },
+        {
+          "title": "AT-53 desktop panel: clear by key (C) and by button removes the question, the answer and earlier turns",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/panel/cleared.jpg"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1204,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:10:15.670Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/panel/cleared.jpg"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c365b39ce12eb9f42248-d0fe93c2c8ef180cbe23",
+          "file": "panel.spec.ts",
+          "line": 333,
+          "column": 1
+        },
+        {
+          "title": "AT-53 desktop panel: shortcut list (?), single keys switched off, host actions, focus (/) and stop (Shift+S)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:screenshot_shortcuts",
+                  "description": "tests/evidence/e2e/panel/shortcuts.jpg"
+                },
+                {
+                  "type": "note:screenshot_ended",
+                  "description": "tests/evidence/e2e/panel/ended.jpg"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1475,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:10:16.878Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:screenshot_shortcuts",
+                      "description": "tests/evidence/e2e/panel/shortcuts.jpg"
+                    },
+                    {
+                      "type": "note:screenshot_ended",
+                      "description": "tests/evidence/e2e/panel/ended.jpg"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c365b39ce12eb9f42248-9bed07a593bda5ea01a8",
+          "file": "panel.spec.ts",
+          "line": 363,
+          "column": 1
+        },
+        {
+          "title": "AT-53 native Tauri shell: packaged window, system-wide shortcuts and credential store",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "local"
+                },
+                {
+                  "type": "note:what_is_not_covered",
+                  "description": "compiling apps/desktop/src-tauri, the system-wide Ctrl+Alt shortcuts, the HTTP plugin and the credential store; the panel itself is covered by the browser-build tests in this file"
+                },
+                {
+                  "type": "skip",
+                  "description": "Rust/MSVC toolchain not installed on this host",
+                  "location": {
+                    "file": "D:\\Jobs-Tool\\tests\\e2e\\specs\\panel.spec.ts",
+                    "line": 429,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:10:18.355Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "local"
+                    },
+                    {
+                      "type": "note:what_is_not_covered",
+                      "description": "compiling apps/desktop/src-tauri, the system-wide Ctrl+Alt shortcuts, the HTTP plugin and the credential store; the panel itself is covered by the browser-build tests in this file"
+                    },
+                    {
+                      "type": "skip",
+                      "description": "Rust/MSVC toolchain not installed on this host",
+                      "location": {
+                        "file": "D:\\Jobs-Tool\\tests\\e2e\\specs\\panel.spec.ts",
+                        "line": 429,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "c365b39ce12eb9f42248-54b503229e5ca74c758c",
+          "file": "panel.spec.ts",
+          "line": 426,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "presentation.spec.ts",
+      "file": "presentation.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "AT-52 the private note exists in the private workspace (control)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1158,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:09:56.902Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "57a964c83dbf6a737e02-5d1315ff35c5b8933e9b",
+          "file": "presentation.spec.ts",
+          "line": 28,
+          "column": 1
+        },
+        {
+          "title": "AT-52 presentation view excludes private notes on screen, in the page source and in every API answer",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:api_answers_checked",
+                  "description": "1"
+                },
+                {
+                  "type": "note:projection_keys",
+                  "description": "[\"application_id\",\"documents\",\"interviews\",\"job\",\"screen_share_warning\",\"view\",\"workspace_id\"]"
+                },
+                {
+                  "type": "note:screenshot",
+                  "description": "tests/evidence/e2e/presentation/presentation_view.jpg"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2001,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:09:58.063Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:api_answers_checked",
+                      "description": "1"
+                    },
+                    {
+                      "type": "note:projection_keys",
+                      "description": "[\"application_id\",\"documents\",\"interviews\",\"job\",\"screen_share_warning\",\"view\",\"workspace_id\"]"
+                    },
+                    {
+                      "type": "note:screenshot",
+                      "description": "tests/evidence/e2e/presentation/presentation_view.jpg"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "57a964c83dbf6a737e02-f2a56ae39c12a9b9c4b7",
+          "file": "presentation.spec.ts",
+          "line": 50,
+          "column": 1
+        },
+        {
+          "title": "AT-52 presentation view with a session shows the panel and still no private notes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                },
+                {
+                  "type": "note:api_answers_checked",
+                  "description": "3"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1908,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:10:00.066Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    },
+                    {
+                      "type": "note:api_answers_checked",
+                      "description": "3"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "57a964c83dbf6a737e02-f39ded235683fcddffeb",
+          "file": "presentation.spec.ts",
+          "line": 88,
+          "column": 1
+        },
+        {
+          "title": "AT-52 the in-page preview of the presentation view leaves the notes out while they are on the same page",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "sandbox"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1392,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T01:10:01.976Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "sandbox"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "57a964c83dbf6a737e02-e8099ccda5cbb3378efc",
+          "file": "presentation.spec.ts",
+          "line": 107,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-25T01:07:05.833Z",
+    "duration": 193132.519,
+    "expected": 68,
+    "skipped": 1,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

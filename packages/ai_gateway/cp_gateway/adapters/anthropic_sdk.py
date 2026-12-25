@@ -22,7 +22,6 @@ import time
 from collections.abc import AsyncIterator
 from typing import Any, ClassVar
 
-import anthropic
 import httpx
 import httpx2
 
@@ -47,6 +46,25 @@ FALLBACK_MODELS = ("claude-fable-5-2", "claude-fable-5-1", "claude-opus-5-5", "c
 STOP = {"end_turn": "stop", "stop_sequence": "stop", "max_tokens": "length", "tool_use": "tool_calls",
         "refusal": "refusal", "pause_turn": "stop", "model_context_window_exceeded": "length"}
 ROUTE_EFFORT = {"cost": "low", "latency": "low", "quality": "high", "privacy": "medium"}
+
+
+class _LazySdk:
+    """The ``anthropic`` package, imported on first use.
+
+    Importing the SDK takes several seconds (far longer on a busy disk). Every process that loads the provider
+    catalogue would pay for it, including the ones that never call Claude, so it is loaded when first needed."""
+
+    _module: Any = None
+
+    def __getattr__(self, name: str) -> Any:
+        if _LazySdk._module is None:
+            import anthropic as real
+
+            _LazySdk._module = real
+        return getattr(_LazySdk._module, name)
+
+
+anthropic = _LazySdk()
 
 
 class Httpx2Guard(httpx2.AsyncBaseTransport):

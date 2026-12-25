@@ -7,7 +7,14 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from cp_agents.jd_analysis import ParsedJD, diff_jd, parse_jd
-from cp_connectors.dedupe import canonical_url, dedupe_key, fingerprint_hex, is_duplicate
+from cp_connectors.dedupe import (
+    canonical_url,
+    dedupe_key,
+    fingerprint_hex,
+    is_duplicate,
+    is_stub,
+    original_url,
+)
 from cp_connectors.importers import RawJob
 from cp_contracts import AppStatus, Topic
 from cp_contracts.taxonomy import (
@@ -17,6 +24,7 @@ from cp_contracts.taxonomy import (
     normalize_title,
     title_matches_role,
 )
+from cp_policies import scoring
 from cp_policies.automation import JobView
 from cp_policies.scoring import JobFacts, score_job
 from pydantic import BaseModel, Field
@@ -78,9 +86,13 @@ async def _find_existing(ctx: Ctx, raw: RawJob, sid: str, cu: str | None, dkey: 
     cands = (await ctx.db.execute(scoped(ctx, m.Job).where(or_(*cond), m.Job.status.in_(["active", "expired"]))
                                   .order_by(m.Job.first_seen_at).limit(200).with_for_update())).scalars().all()
     for cand in cands:
+        same_key = cand.dedupe_key == dkey
+        if not same_key and any(s.get("source_key") == raw.source_key for s in [{"source_key": cand.source_key}, *(cand.seen_sources or [])]):
+            # The same board lists this as a separate posting. Shared boilerplate does not make two of an
+            # employer's openings one job; only employer, title and city agreeing marks a re-post.
+            continue
         _, cand_text = await _current_text(ctx, cand)
-        dup, detail = is_duplicate(text_a=text, fp_a=fp, text_b=cand_text, fp_b=cand.fingerprint,
-                                   same_key=cand.dedupe_key == dkey)
+        dup, detail = is_duplicate(text_a=text, fp_a=fp, text_b=cand_text, fp_b=cand.fingerprint, same_key=same_key)
         if dup:
             return cand, "similar_text", detail
     return None, "new", {}
@@ -144,7 +156,8 @@ async def import_jobs(ctx: Ctx, items: list[RawJob], *, score: bool = True, now:
             dkey = dedupe_key(employer_name, raw.title or parsed.title, raw.location or parsed.location_text)
             fp = fingerprint_hex(text)
             job, how, detail = await _find_existing(ctx, raw, sid, cu, dkey, fp, text, normalize_employer(employer_name))
-            seen = {"source_key": raw.source_key, "source_job_id": sid, "url": cu, "seen_at": now.isoformat()}
+            seen = {"source_key": raw.source_key, "source_job_id": sid, "url": cu, "original_url": original_url(raw.url),
+                    "seen_at": now.isoformat()}
             if job is None:
                 employer = await ensure_employer(ctx, employer_name)
                 job = m.Job(tenant_id=ctx.tenant_id, user_id=ctx.user_id, employer_id=employer.id if employer else None,
@@ -194,8 +207,24 @@ async def import_jobs(ctx: Ctx, items: list[RawJob], *, score: bool = True, now:
                 job.seen_sources = [*job.seen_sources, seen]
             if not job.canonical_url and cu:
                 job.canonical_url = cu
+            enriched = False
+            if prev is not None and is_stub(prev_text) and not is_stub(text):
+                # we only held the headline from an alert; this is the description itself. The job keeps its
+                # identity and history, takes the fuller text as a new revision, and from now on follows the
+                # source that carries the description (so later edits and the apply link come from there).
+                _apply_parsed(job, parsed, raw)
+                job.fingerprint, job.dedupe_key = fp, dkey
+                job.source_key, job.source_job_id, job.canonical_url = raw.source_key, sid, cu or job.canonical_url
+                rev = await _write_revision(ctx, job, parsed, text, prev)
+                await emit(ctx, Topic.JD_CHANGED, {"job_id": str(job.id), "old_revision_id": str(prev.id),
+                                                   "new_revision_id": str(rev.id)},
+                           dedupe_key=f"jd.changed:{job.id}:{rev.id}")
+                if score:
+                    await score_job_for(ctx, job)
+                enriched = True
             out["duplicates"] += 1
-            out["items"].append({"index": idx, "outcome": "duplicate", "job_id": str(job.id), "matched_by": how, **detail})
+            out["items"].append({"index": idx, "outcome": "duplicate", "job_id": str(job.id), "matched_by": how,
+                                 "enriched": enriched, **detail})
         await ctx.db.flush()
         run.output = {k: v for k, v in out.items() if k != "items"}
         run.decision = "imported through permitted sources; duplicates merged into the first-seen posting"
@@ -389,6 +418,13 @@ async def list_jobs(ctx: Ctx, f: JobFilter, now: datetime | None = None) -> dict
     return {"total": len(out), "items": [job_card(j, mt, rv, ap, now) for j, mt, rv, ap in page]}
 
 
+def original_link(job: m.Job) -> str | None:
+    """The posting's link as its source gave it, for the candidate to open and apply by hand."""
+    seen = [s for s in (job.seen_sources or []) if s.get("original_url")]
+    own = [s for s in seen if s.get("source_key") == job.source_key and s.get("source_job_id") == job.source_job_id]
+    return (own or seen)[0]["original_url"] if (own or seen) else job.canonical_url
+
+
 def job_card(job: m.Job, match: m.Match | None, rev: m.JDRevision | None, app: m.Application | None,
              now: datetime | None = None) -> dict[str, Any]:
     now = now or utcnow()
@@ -397,7 +433,8 @@ def job_card(job: m.Job, match: m.Match | None, rev: m.JDRevision | None, app: m
         "id": str(job.id), "title": job.title, "employer": job.employer_name, "employer_id": str(job.employer_id) if job.employer_id else None,
         "location": job.location, "locations": job.locations, "work_mode": job.work_mode, "seniority": job.seniority,
         "employment_type": job.employment_type, "industry": job.industry, "source": job.source_key,
-        "url": job.canonical_url, "status": job.status, "saved": job.saved,
+        "source_job_id": job.source_job_id, "url": job.canonical_url, "original_url": original_link(job),
+        "status": job.status, "saved": job.saved,
         "salary": {"min": float(job.salary_min) if job.salary_min is not None else None,
                    "max": float(job.salary_max) if job.salary_max is not None else None,
                    "currency": job.salary_currency, "period": job.salary_period},
@@ -437,7 +474,9 @@ async def job_detail(ctx: Ctx, job_id: uuid.UUID) -> dict[str, Any]:
             "label": "Internal relevance score (not a hiring probability)", "score": match.score, "band": match.band,
             "eligibility": match.eligibility, "earned_points": match.earned_points, "known_weight": match.known_weight,
             "unknown_weight": match.unknown_weight, "weights": match.weights, "components": match.components,
-            "gates": match.gates, "engine_version": match.engine_version, "scored_at": match.created_at.isoformat()},
+            "score_of_known": scoring.score_of_known(match.earned_points, match.known_weight),
+            "gates": match.gates, "review_reasons": scoring.review_reasons(match.gates or [], match.unknown_weight),
+            "engine_version": match.engine_version, "scored_at": match.created_at.isoformat()},
     })
     return card
 
@@ -452,19 +491,25 @@ async def set_status(ctx: Ctx, job_id: uuid.UUID, status: str) -> m.Job:
     if status not in ("active", "archived"):
         raise Unprocessable("status must be active or archived")
     job = await owned(ctx, m.Job, job_id, lock=True, what="job")
+    before = job.status
     job.status = status
     await audit(ctx, "job.status", "job", job.id, {"status": status})
+    if status == "archived" and before != "archived":
+        # an archived job is no longer eligible: approvals and follow-ups scheduled for it are cancelled
+        await emit(ctx, Topic.ELIGIBILITY_CHANGED, {"job_id": str(job.id), "from": before, "to": "archived"},
+                   dedupe_key=f"archived:{job.id}:{utcnow().isoformat()}")
     return job
 
 
-async def job_views(ctx: Ctx, *, limit: int = 2000) -> list[JobView]:
-    """Typed view of the candidate's jobs for policy evaluation and simulation."""
-    rows = (await ctx.db.execute(
-        select(m.Job, m.Match, m.Application)
-        .outerjoin(m.Match, (m.Match.job_id == m.Job.id) & m.Match.is_current.is_(True) & (m.Match.user_id == ctx.user_id))
-        .outerjoin(m.Application, (m.Application.job_id == m.Job.id) & (m.Application.user_id == ctx.user_id))
-        .where(m.Job.tenant_id == ctx.tenant_id, m.Job.user_id == ctx.user_id, m.Job.status == "active")
-        .order_by(m.Job.first_seen_at.desc()).limit(limit))).all()
+async def job_views(ctx: Ctx, *, limit: int = 2000, job_id: uuid.UUID | None = None) -> list[JobView]:
+    """Typed view of the candidate's active jobs (or of one of them) for policy evaluation and simulation."""
+    stmt = (select(m.Job, m.Match, m.Application)
+            .outerjoin(m.Match, (m.Match.job_id == m.Job.id) & m.Match.is_current.is_(True) & (m.Match.user_id == ctx.user_id))
+            .outerjoin(m.Application, (m.Application.job_id == m.Job.id) & (m.Application.user_id == ctx.user_id))
+            .where(m.Job.tenant_id == ctx.tenant_id, m.Job.user_id == ctx.user_id, m.Job.status == "active"))
+    if job_id is not None:
+        stmt = stmt.where(m.Job.id == job_id)
+    rows = (await ctx.db.execute(stmt.order_by(m.Job.first_seen_at.desc()).limit(limit))).all()
     out = []
     for job, match, app in rows:
         cities = list(job.locations or [])

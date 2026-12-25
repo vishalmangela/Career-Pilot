@@ -1,0 +1,29 @@
+# Scales the API on CPU. Needs metrics-server. With the default ReadWriteOnce document store every replica runs
+# on the same node (see storage.yaml), so this adds processes, not nodes; switch to ReadWriteMany to spread out.
+# The API keeps no state in the process (sessions are in PostgreSQL, live events go through Redis), but running
+# more than one replica has not been load-tested from this repository.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: careerpilot-api
+  namespace: careerpilot
+  labels:
+    app.kubernetes.io/name: careerpilot
+    app.kubernetes.io/component: api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: careerpilot-api
+  minReplicas: 1
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300

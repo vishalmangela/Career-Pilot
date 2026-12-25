@@ -1,0 +1,24 @@
+CareerPilot AI {{ .Chart.AppVersion }} was installed as release "{{ .Release.Name }}" in namespace "{{ .Release.Namespace }}".
+
+1. Wait for the migration job and the pods:
+
+     kubectl -n {{ .Release.Namespace }} wait --for=condition=complete job/{{ include "careerpilot.fullname" . }}-migrate-{{ .Release.Revision }} --timeout=10m
+     kubectl -n {{ .Release.Namespace }} rollout status deploy/{{ include "careerpilot.fullname" . }}-api
+
+2. Check health (through the cluster, without the Ingress):
+
+     kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "careerpilot.fullname" . }}-api 4101:4101
+     curl http://127.0.0.1:4101/readyz
+
+3. Create the first owner account. Registration is closed; the one-time bootstrap token in the Secret
+   "{{ .Values.secrets.existingSecret }}" (key bootstrap-token) authorises exactly one first account.
+   See "Login bootstrap" in README.md.
+
+4. Open {{ .Values.publicUrl }}
+
+External actions are "{{ .Values.externalActions }}". With "disabled" nothing leaves the installation: no e-mail,
+no application submission, no job feed and no hosted model call. No provider, job feed, mail or speech
+integration has been verified against a live service from the repository this chart comes from.
+
+Keep a copy of the master key outside the cluster. It is not part of any backup, and a restored installation
+cannot read its documents without it.

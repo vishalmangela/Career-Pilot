@@ -1,0 +1,54 @@
+# Database migrations (alembic upgrade head). One Job per release revision, created together with the other
+# resources: the API and worker pods of that revision wait in an init container until the schema is at head, so
+# `helm upgrade --wait` works and no hook ordering is involved.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "careerpilot.fullname" . }}-migrate-{{ .Release.Revision }}
+  labels:
+    {{- include "careerpilot.labels" . | nindent 4 }}
+    app.kubernetes.io/component: migrate
+spec:
+  backoffLimit: 10
+  activeDeadlineSeconds: 1200
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        {{- include "careerpilot.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: migrate
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      {{- with .Values.image.pullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: {{ include "careerpilot.image" (list . "api") | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["python", "-m", "alembic", "upgrade", "head"]
+          env:
+            {{- include "careerpilot.appEnv" . | nindent 12 }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "careerpilot.fullname" . }}-config
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          securityContext:
+            {{- include "careerpilot.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

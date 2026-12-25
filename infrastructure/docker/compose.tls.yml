@@ -1,0 +1,21 @@
+# CareerPilot AI — overlay for a public host where the edge terminates TLS itself.
+#
+#   docker compose --env-file .env -f infrastructure/docker/compose.prod.yml -f infrastructure/docker/compose.tls.yml up -d
+#
+# In the env file:
+#   CP_SITE_ADDRESS=careerpilot.example.com      the DNS name that points at this host
+#   CP_PUBLIC_URL=https://careerpilot.example.com
+#   CP_HTTP_BIND=0.0.0.0:80                      certificate issuance and the HTTP -> HTTPS redirect need port 80
+#   CP_COOKIE_SECURE=true
+# Caddy requests the certificate from a public certificate authority on first start; that needs outbound
+# internet access and inbound 80/443. It has not been exercised from this repository (no public host was available).
+services:
+  edge:
+    environment:
+      CP_SITE_ADDRESS: ${CP_SITE_ADDRESS:?set CP_SITE_ADDRESS to the public host name}
+    ports:
+      - "${CP_HTTPS_BIND:-0.0.0.0:443}:443/tcp"
+      - "${CP_HTTPS_BIND:-0.0.0.0:443}:443/udp"
+  api:
+    environment:
+      CP_COOKIE_SECURE: "true"

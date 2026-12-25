@@ -1,0 +1,1043 @@
+# CareerPilot AI - the single tracked backlog.
+#
+# Every requirement of CareerPilot-Claude-Code-Master-Prompt.md and every numbered acceptance test is listed
+# here once. REQUIREMENTS.md, TASKS.md, TEST_RESULTS.md, BLOCKERS.md and CHANGELOG.md are generated from this
+# file and from tests/evidence/ by `python scripts/gen_docs.py`.
+#
+# `status` here is the declared state of the work: PENDING, IN_PROGRESS, IMPLEMENTED or BLOCKED.
+# TESTED, VERIFIED and FAILED are never written here: the generator derives them from recorded test runs.
+# `tests` are acceptance test numbers; `nodes` are other automated tests (pytest node ids).
+# `evidence` is the strongest label the work can honestly carry today: mock, sandbox, local or live.
+
+version: 1
+
+sections:
+  "1": "1. Execution loop and session recovery"
+  "2": "2. Architecture and shared contracts"
+  "3": "3. Universal model gateway and agents"
+  "4": "4. Candidate memory and job search"
+  "5": "5. Resume studio and applications"
+  "6": "6. Recruiter CRM, email and automation"
+  "7": "7. Interview memory, preparation and answers"
+  "8": "8. Product interface and operations"
+  "9": "9. Mandatory acceptance suite"
+  "10": "10. Completion and launch"
+
+modules:
+  core: {name: "API core", path: "services/api/cp_api/{core,deps,db,models,config}.py"}
+  identity: {name: "Identity and access", path: "services/api/cp_api/domain/identity.py"}
+  profile: {name: "Profile and evidence", path: "services/api/cp_api/domain/profile.py"}
+  documents: {name: "Document engine", path: "packages/document_engine"}
+  discovery: {name: "Job discovery", path: "services/api/cp_api/domain/{jobs,sources}.py, packages/connectors"}
+  scoring: {name: "Scoring and policies", path: "packages/policies"}
+  studio: {name: "Resume studio", path: "services/api/cp_api/domain/studio.py"}
+  applications: {name: "Applications", path: "services/api/cp_api/domain/applications.py"}
+  mail: {name: "Recruiter CRM and mail", path: "services/api/cp_api/domain/mail.py"}
+  automation: {name: "Automation and worker", path: "services/api/cp_api/domain/automation.py, services/worker"}
+  gateway: {name: "Model gateway", path: "packages/ai_gateway"}
+  agents: {name: "Agents", path: "packages/agents, services/api/cp_api/domain/{runs,assistant}.py"}
+  interview: {name: "Interview coach", path: "services/api/cp_api/domain/interview.py"}
+  speech: {name: "Speech", path: "services/api/cp_api/domain/speech.py, packages/ai_gateway/cp_gateway/speech.py"}
+  analytics: {name: "Analytics and reports", path: "services/api/cp_api/domain/analytics.py"}
+  web: {name: "Web application", path: "apps/web"}
+  desktop: {name: "Windows companion", path: "apps/desktop"}
+  ops: {name: "Deployment and operations", path: "infrastructure, scripts, .github"}
+  sandbox: {name: "Sandbox services", path: "services/sandbox"}
+  quality: {name: "Test suites", path: "tests"}
+
+# =====================================================================================================
+requirements:
+  # ---------------------------------------------------------------------------------------- section 1
+  - id: R-1.1
+    section: 1
+    title: "CLAUDE.md resume instructions pointing to the specification and PROGRESS.md"
+    module: quality
+    code: [CLAUDE.md, PROGRESS.md]
+    status: IMPLEMENTED
+    notes: "Read at every session start; no automated test applies."
+  - id: R-1.2
+    section: 1
+    title: "Status documents generated from a single tracked backlog; every requirement and test mapped to code, owner, dependencies, evidence and status"
+    module: quality
+    code: [backlog/backlog.yaml, scripts/gen_docs.py]
+    status: IMPLEMENTED
+    notes: "`python scripts/gen_docs.py --check` fails when a generated document is stale."
+  - id: R-1.3
+    section: 1
+    title: "One complete path proven first: onboarding, verified facts, JD import, scoring, tailored PDF/DOCX, approved sandbox delivery, tracking, workspace, mock follow-up, feedback"
+    module: applications
+    code: [tests/acceptance/test_first_path.py, tests/acceptance/test_end_to_end.py]
+    depends: [R-2.9]
+    tests: [55]
+    nodes: ["tests/acceptance/test_first_path.py::test_first_complete_path"]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-1.4
+    section: 1
+    title: "No fake metrics, placeholder buttons, hardcoded success responses or production mocks"
+    module: analytics
+    code: [services/api/cp_api/domain/analytics.py, services/api/cp_api/config.py]
+    nodes: ["tests/acceptance/test_analytics.py::test_analytics_use_actual_records_and_show_their_denominators"]
+    tests: [26]
+    status: IMPLEMENTED
+    evidence: sandbox
+    notes: "The sandbox is a separate service selected by CP_EXTERNAL_ACTIONS=sandbox; production code has no mock branch."
+
+  # ---------------------------------------------------------------------------------------- section 2
+  - id: R-2.1
+    section: 2
+    title: "Compatible stable releases, pinned dependencies and committed lockfiles"
+    module: ops
+    code: [pyproject.toml, uv.lock, apps/web/package-lock.json]
+    status: IMPLEMENTED
+  - id: R-2.2
+    section: 2
+    title: "apps/web: Next.js, TypeScript, Tailwind, shadcn/ui, TanStack Query, React Hook Form, Zod, Recharts, React Flow"
+    module: web
+    code: [apps/web]
+    depends: [R-2.5]
+    tests: [25, 26]
+    status: IMPLEMENTED
+    evidence: sandbox
+    notes: "Browser tests run the production build of the web application in Microsoft Edge against the API and the sandbox services."
+  - id: R-2.3
+    section: 2
+    title: "apps/desktop: Tauri Windows 11 companion sharing web components and the typed API client"
+    module: desktop
+    code: [apps/desktop]
+    depends: [R-2.2]
+    tests: [53]
+    status: BLOCKED
+    notes: "The companion's panel (shared web components, typed client) is written and tested in a browser. The native Tauri shell and its Rust sources have never been compiled: Rust and MSVC are not on this host (B-01)."
+  - id: R-2.4
+    section: 2
+    title: "Modular FastAPI backend and durable Temporal worker; Temporal owns retries and scheduling"
+    module: automation
+    code: [services/api/cp_api, services/worker/cp_worker]
+    tests: [27]
+    nodes:
+      - "tests/acceptance/test_worker.py::test_activities_deliver_events_once_and_report_counts_only"
+      - "tests/acceptance/test_worker.py::test_temporal_dispatcher_survives_a_worker_restart_without_duplicate_delivery"
+      - "tests/acceptance/test_worker.py::test_temporal_schedules_are_created_once_and_run_maintenance"
+    status: IMPLEMENTED
+    evidence: local
+    notes: "LangGraph is not used: no agent here has branching state that needs it (DECISIONS.md)."
+  - id: R-2.5
+    section: 2
+    title: "Shared contracts, OpenAPI-generated client, authenticated SSE streaming"
+    module: core
+    code: [packages/contracts, scripts/export_openapi.py, services/api/cp_api/routers/realtime.py]
+    tests: [43, 54]
+    nodes: ["tests/acceptance/test_analytics.py::test_event_stream_is_authenticated_scoped_and_carries_ids_only"]
+    status: IMPLEMENTED
+    evidence: local
+  - id: R-2.6
+    section: 2
+    title: "PostgreSQL with pgvector, Redis for ephemeral cache, private document storage"
+    module: core
+    code: [services/api/cp_api/models.py, services/api/cp_api/core.py, infrastructure/docker/compose.dev.yml]
+    tests: [24, 30]
+    status: IMPLEMENTED
+    evidence: local
+    notes: "Documents are stored on a private filesystem volume. An S3-compatible backend is not implemented (the specification allows either)."
+  - id: R-2.7
+    section: 2
+    title: "python-docx, PyMuPDF, sandboxed LibreOffice conversion and OCR"
+    module: documents
+    code: [packages/document_engine/cp_docs/extract.py, packages/document_engine/cp_docs/render.py, infrastructure/docker]
+    tests: [1, 6]
+    status: IMPLEMENTED
+    evidence: local
+    notes: "LibreOffice (converter container) and Tesseract (API image) are exercised in the installed stack: the docker-gated part of test 06 and the image-OCR test in tests/acceptance/test_operations.py. They are not installed on the development host (B-03)."
+  - id: R-2.8
+    section: 2
+    title: "Tenant-scoped migrations for every listed entity with foreign keys, scoped uniqueness, indexes, retention and deletion"
+    module: core
+    code: [database/migrations, services/api/cp_api/models.py]
+    tests: [21, 30]
+    status: IMPLEMENTED
+    evidence: local
+  - id: R-2.9
+    section: 2
+    title: "application_id links job, correspondence, resume and interview; JD, resume, questionnaire and cover-letter revisions are pinned on submission"
+    module: applications
+    code: [services/api/cp_api/domain/applications.py]
+    tests: [11, 13, 55]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-2.10
+    section: 2
+    title: "A changed JD creates a diff and updates affected preparation without rewriting submitted history"
+    module: discovery
+    code: [services/api/cp_api/domain/jobs.py, services/api/cp_api/domain/interview.py]
+    depends: [R-2.9]
+    tests: [50]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-2.11
+    section: 2
+    title: "Transactional outbox, idempotent consumers, correlation IDs and replay-safe handlers"
+    module: automation
+    code: [services/api/cp_api/domain/runtime.py, services/worker/cp_worker/activities.py]
+    tests: [14, 27]
+    status: IMPLEMENTED
+    evidence: local
+  - id: R-2.12
+    section: 2
+    title: "Reconcile uncertain external results before retrying; cancel scheduled actions when eligibility changes"
+    module: applications
+    code: [services/api/cp_api/domain/applications.py, services/api/cp_api/domain/mail.py]
+    tests: [15, 16, 20]
+    status: IMPLEMENTED
+    evidence: sandbox
+
+  # ---------------------------------------------------------------------------------------- section 3
+  - id: R-3.1
+    section: 3
+    title: "Adapters for OpenAI, Anthropic, Gemini, Azure OpenAI, Bedrock, Vertex AI, DeepSeek, Mistral, Groq, OpenRouter, Cohere, Ollama, LM Studio, vLLM, Hugging Face, enterprise endpoints, OpenAI-compatible APIs and REST mappings"
+    module: gateway
+    code: [packages/ai_gateway/cp_gateway/adapters]
+    tests: [7]
+    nodes: ["tests/contract/test_gateway_contract.py::test_adapter_contract"]
+    status: IMPLEMENTED
+    evidence: sandbox
+    notes: "Every adapter is exercised against a wire simulator only. None is live verified: no provider credentials were supplied (B-02). Claude on Bedrock/Vertex through Anthropic's platform clients is not implemented; Bedrock and Vertex use their own adapters."
+  - id: R-3.2
+    section: 3
+    title: "Adapter SDK, example adapter and contract suite for additional models"
+    module: gateway
+    code: [packages/ai_gateway/cp_gateway/contract.py, packages/ai_gateway/cp_gateway/adapters/example.py, docs/adapters.md]
+    nodes: ["tests/contract/test_gateway_contract.py::test_adapter_contract"]
+    status: IMPLEMENTED
+    evidence: mock
+  - id: R-3.3
+    section: 3
+    title: "Generate, stream, structured output, embeddings, tool calls, model discovery, cost estimates, health checks; capability negotiation with clear unsupported-operation errors"
+    module: gateway
+    code: [packages/ai_gateway/cp_gateway]
+    tests: [7]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-3.4
+    section: 3
+    title: "Provider settings (endpoint, credential reference, auth, region, model, deployment, API version, limits, prices, budgets, privacy, priority) and connection tests"
+    module: gateway
+    code: [services/api/cp_api/domain/gateway.py, services/api/cp_api/routers/gateway.py]
+    tests: [7]
+    nodes: ["tests/acceptance/test_gateway.py::test_provider_settings_are_tenant_scoped_and_role_checked"]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-3.5
+    section: 3
+    title: "Routing: classification by cost, resume writing by quality, interview answers by latency, sensitive tasks by privacy"
+    module: gateway
+    code: [packages/ai_gateway/cp_gateway/router.py]
+    tests: [8]
+    nodes: ["tests/unit/test_gateway_router.py::test_route_ordering"]
+    status: IMPLEMENTED
+    evidence: mock
+  - id: R-3.6
+    section: 3
+    title: "Offline local models, local embeddings and local speech recognition"
+    module: gateway
+    code: [services/api/cp_api/domain/retrieval.py, packages/ai_gateway/cp_gateway/speech.py]
+    tests: [9, 45]
+    nodes: ["tests/contract/test_speech_adapters.py::test_in_process_whisper_reports_honestly_when_it_is_not_installed"]
+    status: IMPLEMENTED
+    evidence: sandbox
+    notes: "Local model servers (Ollama, LM Studio, vLLM) are reached through their adapters against the simulator. The local embedder runs in-process. faster-whisper is supported but not installed here and its model was not downloaded (B-04)."
+  - id: R-3.7
+    section: 3
+    title: "Local-only mode enforced at network boundaries; never fail over beyond approved data destinations"
+    module: gateway
+    code: [packages/ai_gateway/cp_gateway/egress.py, packages/ai_gateway/cp_gateway/router.py]
+    tests: [8, 9, 45]
+    nodes:
+      - "tests/contract/test_speech_adapters.py::test_local_only_mode_blocks_a_hosted_engine_at_the_network_boundary"
+      - "tests/security/test_review_fixes.py::test_local_provider_is_limited_to_listed_model_servers"
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-3.8
+    section: 3
+    title: "Redaction, prompt versions, model comparison, usage reporting, quota reservations, timeouts, backoff, circuit breakers and cancellation"
+    module: gateway
+    code: [packages/ai_gateway/cp_gateway]
+    tests: [7, 8, 44, 51]
+    nodes:
+      - "tests/unit/test_gateway_router.py::test_retry_then_success_and_no_retry_on_auth"
+      - "tests/unit/test_gateway_router.py::test_budget_reservation_settles_or_is_released"
+      - "tests/unit/test_gateway_router.py::test_cancellation_releases_the_reservation"
+      - "tests/unit/test_gateway_router.py::test_timeout_and_deadline"
+      - "tests/unit/test_gateway_router.py::test_breaker_opens_and_recovers"
+      - "tests/unit/test_gateway_router.py::test_outbound_redaction_only_for_non_local_destinations"
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-3.9
+    section: 3
+    title: "30 responsibilities registered as independently configurable capabilities (ID, typed I/O, permitted tools, provider selection, budget, timeout, retries, enable switch, redacted run history)"
+    module: agents
+    code: [packages/agents/cp_agents/registry.py, services/api/cp_api/domain/runs.py]
+    nodes: ["tests/acceptance/test_assistant.py::test_assistant_answers_from_records_and_never_acts"]
+    tests: [7]
+    status: IMPLEMENTED
+    evidence: sandbox
+    notes: "Engines are deterministic first; a model may re-word a result only when enabled per capability, and its output is re-checked against the facts."
+  - id: R-3.10
+    section: 3
+    title: "Deterministic authorization, scoring and state changes; no chains of 30 model calls; agents cannot grant permissions or approve their own external actions"
+    module: agents
+    code: [services/api/cp_api/domain/assistant.py, services/api/cp_api/domain/guard.py]
+    tests: [12, 22]
+    nodes:
+      - "tests/acceptance/test_assistant.py::test_planner_is_bounded_and_driven_only_by_the_question"
+      - "tests/security/test_review_fixes.py::test_api_token_cannot_make_human_decisions"
+    status: IMPLEMENTED
+    evidence: sandbox
+
+  # ---------------------------------------------------------------------------------------- section 4
+  - id: R-4.1
+    section: 4
+    title: "Optional editable onboarding draft that requires verification before publication; target roles and locations"
+    module: profile
+    code: [services/api/cp_api/domain/profile.py, services/api/cp_api/routers/profile.py]
+    tests: [25]
+    status: IMPLEMENTED
+    evidence: local
+    notes: "The draft creates unverified facts only. Automated tests use a synthetic candidate, never the draft."
+  - id: R-4.2
+    section: 4
+    title: "Candidate-editable topics; import of resumes, letters, certificates and other evidence from PDF, DOCX, TXT, CSV and approved images"
+    module: profile
+    code: [packages/document_engine/cp_docs/extract.py, packages/document_engine/cp_docs/parse.py]
+    tests: [1]
+    status: IMPLEMENTED
+    evidence: local
+    nodes: ["tests/acceptance/test_operations.py::test_installed_stack_reads_text_from_an_image_and_a_scanned_page"]
+    notes: "Image and scanned-page text is read by Tesseract in the installed stack (tested there with synthetic images). On a host without Tesseract the image is stored with a warning and no text (D-41)."
+  - id: R-4.3
+    section: 4
+    title: "Facts carry ID, source, page, excerpt, confidence, date, confidentiality and approval; statuses unverified, verified, conflicting, expired, rejected"
+    module: profile
+    code: [services/api/cp_api/domain/profile.py]
+    tests: [1, 2]
+    status: IMPLEMENTED
+    evidence: local
+  - id: R-4.4
+    section: 4
+    title: "Flag conflicting dates, overlaps, expired credentials and inconsistent metrics"
+    module: profile
+    code: [services/api/cp_api/domain/profile.py]
+    tests: [2]
+    status: IMPLEMENTED
+    evidence: local
+  - id: R-4.5
+    section: 4
+    title: "Only verified, disclosure-approved facts appear as personal claims; achievements, examples and compensation are never invented"
+    module: documents
+    code: [packages/document_engine/cp_docs/claims.py, packages/agents/cp_agents/safety.py]
+    tests: [5, 40]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-4.6
+    section: 4
+    title: "Capability matrix for the listed job boards, employer sites and ATS platforms, with discovery and submission recorded separately"
+    module: discovery
+    code: [packages/connectors/cp_connectors/sources.py]
+    tests: [13]
+    nodes: ["tests/acceptance/test_discovery.py::test_capability_matrix_separates_discovery_and_submission"]
+    status: IMPLEMENTED
+    evidence: sandbox
+    notes: "No source is live verified. Boards without an authorised API are manual-package only."
+  - id: R-4.7
+    section: 4
+    title: "Authorised APIs, permitted feeds, alert e-mails, pasted JDs, links, CSV/XLSX; prepared package and manual confirmation where direct access is unavailable; no bots, scraping or bypasses"
+    module: discovery
+    code: [packages/connectors/cp_connectors/importers.py, packages/connectors/cp_connectors/sources.py]
+    tests: [10, 13]
+    nodes:
+      - "tests/contract/test_job_feeds.py::test_greenhouse_reads_the_documented_endpoint_once"
+      - "tests/contract/test_job_feeds.py::test_lever_pages_with_skip_and_limit_and_selects_the_region"
+      - "tests/contract/test_job_feeds.py::test_smartrecruiters_lists_with_limit_offset_then_reads_each_posting"
+      - "tests/contract/test_job_feeds.py::test_adapters_fail_closed"
+    status: IMPLEMENTED
+    evidence: mock
+    notes: "Public feed adapters (Greenhouse, Lever, SmartRecruiters) follow the published endpoints and are contract-tested against recorded shapes; CP_JOB_FEEDS keeps them off by default."
+  - id: R-4.8
+    section: 4
+    title: "Incremental sync, pagination, expiry, source IDs, canonical URLs and similarity deduplication"
+    module: discovery
+    code: [packages/connectors/cp_connectors/dedupe.py, services/api/cp_api/domain/sources.py]
+    tests: [10]
+    nodes: ["tests/acceptance/test_discovery.py::test_feed_sync_is_incremental_paged_and_expires_removed_postings"]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-4.9
+    section: 4
+    title: "Filters: role synonyms, employer, industry, geography, work mode, seniority, experience, salary, notice, contract, age, skills, certifications, leadership, exclusions, prior applications"
+    module: discovery
+    code: [services/api/cp_api/domain/jobs.py]
+    tests: [10, 26]
+    status: IMPLEMENTED
+    evidence: local
+  - id: R-4.10
+    section: 4
+    title: "Configurable weights out of 100, evidence, gaps, unknowns, hard eligibility gates, earned points and unknown weight, bands, labelled as internal relevance"
+    module: scoring
+    code: [packages/policies/cp_policies/scoring.py]
+    tests: [3]
+    status: IMPLEMENTED
+    evidence: local
+
+  # ---------------------------------------------------------------------------------------- section 5
+  - id: R-5.1
+    section: 5
+    title: "Fourteen master variants in one-page, two-page and executive lengths"
+    module: studio
+    code: [packages/document_engine/cp_docs/resume.py]
+    tests: [4]
+    status: IMPLEMENTED
+    evidence: local
+  - id: R-5.2
+    section: 5
+    title: "Claims linked to evidence, accurate terminology, personalised cover letter, editable diffs, versions, rollback and downloads"
+    module: studio
+    code: [services/api/cp_api/domain/studio.py]
+    tests: [4, 5, 11]
+    status: IMPLEMENTED
+    evidence: local
+  - id: R-5.3
+    section: 5
+    title: "ATS-safe layout; no hidden keywords or stuffing; coverage, unsupported claims, grammar, readability, repetition, chronology, parsing; re-extract DOCX and PDF; block broken exports"
+    module: documents
+    code: [packages/document_engine/cp_docs/ats.py, packages/document_engine/cp_docs/render.py]
+    tests: [6]
+    status: IMPLEMENTED
+    evidence: local
+    notes: "PDF pages are rendered and inspected everywhere. The DOCX is rendered by LibreOffice and compared with the PDF in the installed stack (docker-gated part of test 06); on the development host the DOCX check is structural."
+  - id: R-5.4
+    section: 5
+    title: "Sanitised Candidate_Employer_Role_YYYYMMDD_vNN filenames; never promise ATS selection"
+    module: studio
+    code: [services/api/cp_api/domain/studio.py]
+    tests: [4, 11]
+    status: IMPLEMENTED
+    evidence: local
+  - id: R-5.5
+    section: 5
+    title: "Manual, approval-first (default) and explicitly enabled policy-based submission"
+    module: applications
+    code: [services/api/cp_api/domain/applications.py, packages/connectors/cp_connectors/submission.py]
+    tests: [12, 13, 19]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-5.6
+    section: 5
+    title: "Reusable answers stored encrypted; review of unknown answers, sensitive declarations, work authorisation, compensation, legal commitments and assessments"
+    module: applications
+    code: [services/api/cp_api/domain/applications.py]
+    tests: [13, 30]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-5.7
+    section: 5
+    title: "Approval bound to exact recipient, action, files, content hash, policy revision and expiry; invalidated by edits; rechecked before dispatch"
+    module: scoring
+    code: [packages/policies/cp_policies/approvals.py, services/api/cp_api/domain/applications.py]
+    tests: [12]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-5.8
+    section: 5
+    title: "Application state machine from discovered to closed; submitted needs a receipt or explicit confirmation"
+    module: applications
+    code: [packages/contracts/cp_contracts, services/api/cp_api/domain/applications.py]
+    tests: [13]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-5.9
+    section: 5
+    title: "Unique applications, concurrency locks and uncertain-result reconciliation"
+    module: applications
+    code: [services/api/cp_api/domain/applications.py]
+    tests: [14, 15]
+    status: IMPLEMENTED
+    evidence: sandbox
+
+  # ---------------------------------------------------------------------------------------- section 6
+  - id: R-6.1
+    section: 6
+    title: "Outlook / Microsoft 365 through Graph, Gmail through OAuth, authorised SMTP/IMAP"
+    module: mail
+    code: [packages/connectors/cp_connectors/mail.py, services/api/cp_api/domain/mail.py]
+    tests: [16]
+    status: IMPLEMENTED
+    evidence: sandbox
+    notes: "Only the sandbox mailbox has been exercised. Graph and Gmail need an app registration and consent (B-02); SMTP/IMAP needs an account. None is live verified."
+  - id: R-6.2
+    section: 6
+    title: "Inbox, drafts, sent history, threading, attachments, calendar invitations, reminders, bounces, opt-outs and suppression lists"
+    module: mail
+    code: [services/api/cp_api/domain/mail.py]
+    tests: [16]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-6.3
+    section: 6
+    title: "Drafts for applications, introductions, referrals, confirmations, rescheduling, thank-you notes, follow-ups, salary, offer clarification, joining dates and declines"
+    module: mail
+    code: [packages/agents/cp_agents/email_writer.py]
+    tests: [12, 16]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-6.4
+    section: 6
+    title: "Authorised recruiting contacts only; recipient, employer, role and attachment validated before sending"
+    module: mail
+    code: [services/api/cp_api/domain/mail.py]
+    tests: [11, 12]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-6.5
+    section: 6
+    title: "Classify receipts, shortlists, interviews, assessments, document requests, rejections, offers and other replies; ambiguous matches go to review"
+    module: mail
+    code: [packages/agents/cp_agents/inbox.py]
+    tests: [16]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-6.6
+    section: 6
+    title: "Follow-ups stop on reply, rejection, closure, opt-out, permanent bounce or limit"
+    module: mail
+    code: [services/api/cp_api/domain/mail.py]
+    tests: [16]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-6.7
+    section: 6
+    title: "Plain-English and visual policy editors: typed schema, triggers, conditions, branches, actions, schedule, approvals, retries, budgets, simulation, dry run, versions, rollback, history, emergency stop"
+    module: automation
+    code: [packages/policies/cp_policies/automation.py, services/api/cp_api/domain/automation.py, apps/web]
+    tests: [19, 20, 25]
+    status: IMPLEMENTED
+    evidence: local
+  - id: R-6.8
+    section: 6
+    title: "Approval by default for every e-mail and submission; separate permissions; limits enforced server-side across concurrent workers"
+    module: automation
+    code: [services/api/cp_api/domain/guard.py, services/api/cp_api/domain/automation.py]
+    tests: [12, 14, 20]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-6.9
+    section: 6
+    title: "Defaults (four-hourly discovery, Asia/Kolkata, seven days, shortlist 80, prioritise 90, ten applications and e-mails a day, follow-ups after five and ten business days, at most two) and the disabled 8 AM preset"
+    module: automation
+    code: [packages/policies/cp_policies/automation.py]
+    tests: [19, 20]
+    status: IMPLEMENTED
+    evidence: local
+
+  # ---------------------------------------------------------------------------------------- section 7
+  - id: R-7.1
+    section: 7
+    title: "Workspace created or reopened on job selection or matched invitation; pinned submitted documents; drafts labelled; research, communications, rounds, projects, skill gaps"
+    module: interview
+    code: [services/api/cp_api/domain/interview.py]
+    depends: [R-2.9]
+    tests: [31]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-7.2
+    section: 7
+    title: "Retrieval scoped by tenant, user and application before ranking; session context separate from long-term memory; isolated caches; stale streams cancelled on switching; reindex on update, purge on deletion"
+    module: interview
+    code: [services/api/cp_api/domain/retrieval.py, services/api/cp_api/domain/interview.py]
+    tests: [33, 50, 30]
+    status: IMPLEMENTED
+    evidence: local
+  - id: R-7.3
+    section: 7
+    title: "Configurable, progressively built question library (50/50/30/25/20/20/15/10), deduplicated, with priority, rationale, answers, evidence, follow-ups, mistakes, keywords, references, uncertainty, practice status and topic coverage; marked as predictions"
+    module: interview
+    code: [packages/agents/cp_agents/question_bank.py]
+    tests: [32]
+    status: IMPLEMENTED
+    evidence: local
+  - id: R-7.4
+    section: 7
+    title: "Case library; closest verified example; hypothetical scenarios labelled and never first-person; general knowledge distinguished from experience; customer identities and internal details redacted"
+    module: interview
+    code: [packages/agents/cp_agents/answering.py, services/api/cp_api/domain/profile.py]
+    tests: [38, 39, 51]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-7.5
+    section: 7
+    title: "Typed or pasted questions, mock voice interviews and explicitly permitted live coaching; per-platform capability; manual entry fallback; consent; visible capture, pause and stop"
+    module: interview
+    code: [services/api/cp_api/domain/interview.py, services/api/cp_api/domain/speech.py]
+    tests: [17, 34, 47]
+    status: IMPLEMENTED
+    evidence: sandbox
+    notes: "No meeting-platform integration is claimed: Zoom, Teams, Meet and Webex are listed with what the user may paste or play in, and none is marked tested."
+  - id: R-7.6
+    section: 7
+    title: "No persistent audio or transcripts by default (including logs, caches and traces); encrypted opt-in history with expiry and deletion"
+    module: interview
+    code: [services/api/cp_api/domain/interview.py]
+    tests: [48, 30]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-7.7
+    section: 7
+    title: "Private preparation notes and a separate presentation view with preview and screen-sharing warnings; no covert assistance, hidden recording or capture bypass"
+    module: interview
+    code: [services/api/cp_api/domain/interview.py, apps/web]
+    tests: [52]
+    status: IMPLEMENTED
+    evidence: local
+  - id: R-7.8
+    section: 7
+    title: "Whisper, faster-whisper, Azure Speech, Google Speech, AWS Transcribe, Deepgram and custom speech adapters"
+    module: speech
+    code: [packages/ai_gateway/cp_gateway/speech.py]
+    tests: [34]
+    nodes:
+      - "tests/contract/test_speech_adapters.py::test_speech_adapter_contract"
+      - "tests/unit/test_speech.py::test_catalog_lists_every_required_engine_and_claims_nothing_live"
+      - "tests/unit/test_speech.py::test_event_stream_codec_round_trips_and_rejects_corruption"
+    status: IMPLEMENTED
+    evidence: sandbox
+    notes: "Adapters follow the published request formats and run against the sandbox simulator. No real engine recognised speech in any run (B-04). AWS Transcribe streaming needs HTTP/2 (`h2` is not installed) and its event signing is unverified."
+  - id: R-7.9
+    section: 7
+    title: "Microphone selection, noise control, voice activity detection, speaker differentiation where supported, interim text, vocabulary correction, adaptive question boundaries"
+    module: speech
+    code: [packages/ai_gateway/cp_gateway/speech.py, packages/agents/cp_agents/listening.py]
+    tests: [34, 35, 36]
+    nodes:
+      - "tests/unit/test_speech.py::test_voice_activity_separates_speech_from_silence_and_noise"
+      - "tests/unit/test_speech.py::test_the_pause_that_ends_an_utterance_adapts_to_what_was_said"
+      - "tests/unit/test_speech.py::test_wav_is_validated_and_normalised"
+    status: IMPLEMENTED
+    evidence: sandbox
+    notes: "Microphone selection is a client control (web and desktop)."
+  - id: R-7.10
+    section: 7
+    title: "English, Indian English, Hindi, Marathi and Hinglish with an independently selectable answer language"
+    module: speech
+    code: [packages/agents/cp_agents/listening.py, packages/ai_gateway/cp_gateway/speech.py]
+    tests: [35]
+    nodes: ["tests/unit/test_speech.py::test_language_codes_per_engine"]
+    status: IMPLEMENTED
+    evidence: sandbox
+    notes: "Recognition accuracy in these languages is not measured: that needs a real engine and recorded speech (B-04)."
+  - id: R-7.11
+    section: 7
+    title: "Detect implied, multi-part and unseen questions; resolve follow-ups against the discussion; keep architecture, constraints, choices, answers and open issues; detect contradictions; ask for clarification; never guess personal evidence"
+    module: interview
+    code: [packages/agents/cp_agents/listening.py, packages/agents/cp_agents/answering.py]
+    tests: [36, 37, 17]
+    status: IMPLEMENTED
+    evidence: local
+  - id: R-7.12
+    section: 7
+    title: "Stream three to five talking points, then the explanation, case and follow-ups; all answer formats; answers tailored to engineer, architect, delivery and VP/CIO personas"
+    module: interview
+    code: [packages/agents/cp_agents/answering.py]
+    tests: [41, 43]
+    status: IMPLEMENTED
+    evidence: local
+  - id: R-7.13
+    section: 7
+    title: "Warm models, precomputed embeddings, validated-answer cache with revision keys, superseded work cancelled; p50/p95/p99 on documented hardware against the five targets, with misses and fallbacks reported"
+    module: interview
+    code: [services/api/cp_api/domain/interview.py]
+    tests: [18, 42, 43, 54]
+    status: IMPLEMENTED
+    evidence: sandbox
+    notes: "Answer latency is measured for real on this machine. Transcription latency is the simulator's, labelled as such."
+  - id: R-7.14
+    section: 7
+    title: "Resizable desktop panel with question, answer, keywords, case, turns, follow-ups, language, font, theme, shortcuts, clear, pause, regenerate, simplify, expand, connectivity, provider and latency"
+    module: desktop
+    code: [apps/desktop, apps/web]
+    tests: [53]
+    status: IMPLEMENTED
+    evidence: sandbox
+    notes: "Every control and shortcut is tested in the shared panel in a browser. The same panel inside the native window is untested (B-01), so this stays below TESTED."
+  - id: R-7.15
+    section: 7
+    title: "Mock mode with seniority, timed rounds, probing follow-ups and scoring; evidence-based feedback; weak-area drills, spaced repetition, daily practice and readiness reports; verified facts never silently modified"
+    module: interview
+    code: [packages/agents/cp_agents/evaluation.py, services/api/cp_api/domain/interview.py]
+    tests: [17, 46, 49]
+    status: IMPLEMENTED
+    evidence: local
+
+  # ---------------------------------------------------------------------------------------- section 8
+  - id: R-8.1
+    section: 8
+    title: "Responsive, keyboard-accessible light and dark layouts; searchable tables, filters, loading, empty, failure and recovery states; the full navigation"
+    module: web
+    code: [apps/web/src]
+    tests: [25]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-8.2
+    section: 8
+    title: "Live agent activity, decisions with evidence, pending approvals, risks, upcoming interviews; Kanban and table tracking with timelines"
+    module: web
+    code: [apps/web/src]
+    tests: [25, 26]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-8.3
+    section: 8
+    title: "Funnel, trends, rates, resume performance, skill demand, provider costs, time saved with documented denominators and methods; sourced salary data; Excel, CSV and PDF exports from actual records"
+    module: analytics
+    code: [services/api/cp_api/domain/analytics.py]
+    tests: [26]
+    nodes:
+      - "tests/acceptance/test_analytics.py::test_analytics_use_actual_records_and_show_their_denominators"
+      - "tests/acceptance/test_analytics.py::test_reports_export_as_csv_excel_and_pdf_from_the_same_records"
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-8.4
+    section: 8
+    title: "Secure authentication, optional Microsoft/Google SSO, MFA, RBAC, session revocation and tenant checks"
+    module: identity
+    code: [services/api/cp_api/domain/identity.py, services/api/cp_api/routers/auth.py]
+    tests: [21]
+    nodes:
+      - "tests/security/test_review_fixes.py::test_totp_accepts_ascii_digits_only_and_reports_the_step"
+      - "tests/security/test_review_fixes.py::test_totp_code_is_accepted_once"
+    status: IMPLEMENTED
+    evidence: local
+    notes: "SSO follows the OpenID Connect code flow with PKCE; it has never been run against Microsoft or Google (needs an app registration, B-02)."
+  - id: R-8.5
+    section: 8
+    title: "TLS, encrypted storage and backups, key rotation, secret references, redaction, export and deletion"
+    module: core
+    code: [services/api/cp_api/core.py, scripts/backup.py, infrastructure/docker]
+    tests: [23, 29, 30]
+    nodes: ["tests/security/test_review_fixes.py::test_env_and_file_secret_references_are_bound_to_the_tenant"]
+    status: IMPLEMENTED
+    evidence: local
+    notes: "TLS terminates at the reverse proxy of the production compose file and the Helm ingress; neither has been run with a real certificate here."
+  - id: R-8.6
+    section: 8
+    title: "Upload validation, outbound destination validation, sandboxed conversion, file scanning, quotas, and CSRF, XSS and SSRF protection"
+    module: core
+    code: [services/api/cp_api/core.py, packages/ai_gateway/cp_gateway/egress.py]
+    tests: [21]
+    nodes:
+      - "tests/security/test_review_fixes.py::test_request_is_pinned_to_the_validated_address"
+      - "tests/security/test_review_fixes.py::test_provider_client_is_bound_to_its_configured_origin"
+      - "tests/security/test_review_fixes.py::test_rest_mapping_path_cannot_leave_the_endpoint"
+      - "tests/security/test_review_fixes.py::test_private_access_needs_every_origin_on_the_list"
+    status: IMPLEMENTED
+    evidence: local
+    notes: "File scanning is a built-in structural check (type, size, macros, embedded scripts). An antivirus engine is not bundled."
+  - id: R-8.7
+    section: 8
+    title: "Documents, messages and tool results are untrusted: nothing in them grants permissions, changes facts, discloses secrets or triggers actions; only typed, authorised tools; no shell, SQL or arbitrary network for agents"
+    module: agents
+    code: [packages/agents/cp_agents/safety.py, packages/ai_gateway/cp_gateway/prompts.py]
+    tests: [22]
+    nodes: ["tests/unit/test_gateway_router.py::test_prompt_values_cannot_escape_their_data_tag"]
+    status: IMPLEMENTED
+    evidence: sandbox
+  - id: R-8.8
+    section: 8
+    title: "Non-root multi-stage images, persistent volumes, readiness and health checks, graceful shutdown, resource limits and migrations"
+    module: ops
+    code: [infrastructure/docker]
+    tests: [24, 28]
+    status: IMPLEMENTED
+    evidence: local
+    notes: "Read back from the running containers: non-root users, read-only root file systems, dropped capabilities, memory and CPU limits, health checks. On stop every service ends by itself and the API and worker log a completed shutdown. Built and run for linux/arm64 only."
+  - id: R-8.9
+    section: 8
+    title: "Backups, restore and rollback"
+    module: ops
+    code: [scripts/backup.py, scripts/restore.py, scripts]
+    tests: [23]
+    status: IMPLEMENTED
+    evidence: local
+    notes: "Encrypted backup, verification and restore into an empty database are tested. The upgrade script and its rollback path have not been run."
+  - id: R-8.10
+    section: 8
+    title: "Alerts, structured logs, OpenTelemetry, Prometheus and Grafana"
+    module: ops
+    code: [infrastructure/monitoring, services/api/cp_api/telemetry.py]
+    tests: [29]
+    status: IMPLEMENTED
+    evidence: local
+    notes: "Test 28 checks the Prometheus scrape targets, the 13 alert rules and the provisioned Grafana dashboard in the installed stack. There is no Alertmanager and no trace store: alerts are evaluated but not delivered, traces end at the collector."
+  - id: R-8.11
+    section: 8
+    title: "Compose development and production files, Helm chart, GitHub Actions builds, dependency and image scans, Windows installer build and release instructions"
+    module: ops
+    code: [infrastructure/docker, infrastructure/helm, .github/workflows]
+    status: IMPLEMENTED
+    notes: "Written, with no linked test, so it cannot rise above IMPLEMENTED. The production Compose file is exercised by tests 23, 24 and 28. The Helm chart was never rendered or installed (Helm is not installed here, B-05); the workflows, the scans and the installer build have never run (this repository has no remote)."
+  - id: R-8.12
+    section: 8
+    title: "README, .env.example, Makefile, install/start/stop scripts for PowerShell and Bash, backup, restore and upgrade scripts"
+    module: ops
+    code: [README.md, .env.example, Makefile, scripts]
+    tests: [28]
+    status: IMPLEMENTED
+    evidence: local
+    notes: "install, start, backup and restore ran against the stack: the PowerShell scripts in the regression run, the Bash scripts once through Git Bash on Windows (tests/evidence/operations-bash.json), never on Linux. stop, upgrade and bootstrap-owner were not run by a test. The Makefile was never executed (make is not installed)."
+  - id: R-8.13
+    section: 8
+    title: "Documentation for Docker Desktop on Windows 11, Ubuntu, Azure VM, EC2, Compute Engine and Kubernetes"
+    module: ops
+    code: [DEPLOYMENT.md, docs/deployment]
+    status: IMPLEMENTED
+    notes: "Six guides are written. Only the Windows 11 guide was followed end to end (tests 23, 24, 28). Ubuntu, Azure VM, EC2, Compute Engine and Kubernetes are written from the same Compose and Helm files and were not run (B-05)."
+  - id: R-8.14
+    section: 8
+    title: "docker compose up -d --build tested on a clean supported host when available"
+    module: ops
+    code: [infrastructure/docker]
+    tests: [28]
+    status: IMPLEMENTED
+    evidence: local
+    notes: "Run on this Windows 11 machine as a clean Compose project (no containers, volumes or env file before the install script ran). The machine itself is the development machine, not a clean host."
+
+  # ---------------------------------------------------------------------------------------- section 9
+  - id: R-9.1
+    section: 9
+    title: "Pytest, Vitest, Playwright on the application, contract tests and load tests"
+    module: quality
+    code: [tests, apps/web, tests/e2e, tests/load]
+    nodes: ["tests/load/test_load.py::test_concurrent_candidates_get_correct_answers_and_only_their_own_data"]
+    tests: [25]
+    status: IMPLEMENTED
+    evidence: local
+  - id: R-9.2
+    section: 9
+    title: "Synthetic candidates and isolated sandboxes; real e-mail, applications, commitments, public deployments and paid calls disabled in automated tests"
+    module: quality
+    code: [tests/conftest.py, tests/fixtures, services/sandbox]
+    tests: [13]
+    status: IMPLEMENTED
+    evidence: sandbox
+    notes: "CP_EXTERNAL_ACTIONS is `sandbox` in every test process; the session refuses to start otherwise."
+  - id: R-9.3
+    section: 9
+    title: "Mock, sandbox and authorised live evidence labelled separately; each numbered test implemented with assertions"
+    module: quality
+    code: [tests/conftest.py, scripts/gen_docs.py]
+    status: IMPLEMENTED
+    notes: "No test in this repository carries the `live` label."
+
+  # ---------------------------------------------------------------------------------------- section 10
+  - id: R-10.1
+    section: 10
+    title: "Regression tests for newly discovered failures"
+    module: quality
+    code: [tests/security/test_review_fixes.py]
+    nodes:
+      - "tests/security/test_review_fixes.py::test_mail_secret_cannot_become_a_provider_credential"
+      - "tests/security/test_review_fixes.py::test_retention_run_only_touches_the_callers_account"
+      - "tests/security/test_review_fixes.py::test_bedrock_control_endpoint_is_validated_and_sandbox_bound"
+    status: IMPLEMENTED
+    evidence: local
+  - id: R-10.2
+    section: 10
+    title: "Report of exact commands, results, skipped cases, evidence paths, connector capabilities, credential dependencies, limitations, release risks and the next unblocked task"
+    module: quality
+    code: [PROGRESS.md, TEST_RESULTS.md]
+    status: IMPLEMENTED
+  - id: R-10.3
+    section: 10
+    title: "Start, login bootstrap, verification, backup and rollback instructions"
+    module: ops
+    code: [README.md, DEPLOYMENT.md, scripts]
+    tests: [28, 23]
+    status: IMPLEMENTED
+    evidence: local
+    notes: "Start, first-owner bootstrap, verification and backup/restore are exercised by tests 28 and 23. Rollback is documented and its script path was not run."
+  - id: R-10.4
+    section: 10
+    title: "Release stage stated as DEVELOPMENT_ONLY, FUNCTIONAL_LOCAL_BUILD, STAGING_READY, PRODUCTION_CANDIDATE or PRODUCTION_VERIFIED, with nothing untested converted into a pass"
+    module: quality
+    code: [PROGRESS.md]
+    status: IMPLEMENTED
+
+# =====================================================================================================
+# The 55 acceptance tests of specification section 9. The automated test for each number is found by its
+# @pytest.mark.acceptance(n) marker (or the `acceptance` list in the Vitest / Playwright evidence file).
+tests:
+  - {number: 1, module: profile, title: "Parse resume and trace extracted facts to source pages"}
+  - {number: 2, module: profile, title: "Flag conflicting employment dates"}
+  - {number: 3, module: scoring, title: "Reproduce JD scores including unknown and hard-gate cases"}
+  - {number: 4, module: studio, title: "Export five distinct role variants from one profile"}
+  - {number: 5, module: documents, title: "Reject unsupported personal claims"}
+  - {number: 6, module: documents, title: "Compare PDF and DOCX extraction and visual layout",
+     notes: "Two parts. On the host: PDF pages rendered and compared, DOCX compared by re-extraction. In the installed stack (needs CP_RUN_DOCKER_TESTS=1): the DOCX rendered by LibreOffice in the converter container and compared with the PDF."}
+  - {number: 7, module: gateway, title: "Exercise provider capabilities and configured connection checks"}
+  - {number: 8, module: gateway, title: "Fail over only to permitted providers"}
+  - {number: 9, module: gateway, title: "Prove local-only mode blocks cloud requests"}
+  - {number: 10, module: discovery, title: "Deduplicate imported alerts and cross-postings"}
+  - {number: 11, module: applications, title: "Attach the correct employer-specific resume"}
+  - {number: 12, module: applications, title: "Block unapproved sends and invalidate edited approvals"}
+  - {number: 13, module: applications, title: "Submit through an authorized sandbox connector"}
+  - {number: 14, module: applications, title: "Prevent duplicate submission under concurrent workers"}
+  - {number: 15, module: applications, title: "Reconcile timeout without resubmitting blindly"}
+  - {number: 16, module: mail, title: "Classify replies, update status and cancel follow-ups"}
+  - {number: 17, module: interview, title: "Complete mock interview and produce coaching feedback"}
+  - {number: 18, module: interview, title: "Measure transcription and streaming latency",
+     notes: "Transcription timing is the sandbox simulator's; answer streaming is measured for real."}
+  - {number: 19, module: automation, title: "Compile and simulate the 8 AM policy precisely"}
+  - {number: 20, module: automation, title: "Verify schedule, daily caps and emergency stop"}
+  - {number: 21, module: identity, title: "Deny cross-user and cross-tenant access"}
+  - {number: 22, module: agents, title: "Ignore malicious JD and email instructions"}
+  - {number: 23, module: ops, title: "Restore backup into a clean database and compare records",
+     notes: "Needs CP_RUN_DOCKER_TESTS=1. Installed stack as Compose project careerpilot-optest on this machine; 62 tables and the stored files compared row for row."}
+  - {number: 24, module: ops, title: "Restart containers without losing data",
+     notes: "Needs CP_RUN_DOCKER_TESTS=1. Restart in place, then removal and re-creation of every container; also checks that each service ends by itself on the stop signal."}
+  - {number: 25, module: web, title: "Exercise every major page in a real browser",
+     notes: "Playwright driving Microsoft Edge against the production build of the web application, the API and the sandbox."}
+  - {number: 26, module: web, title: "Verify controls, filters, downloads and exports",
+     notes: "Playwright in Microsoft Edge; downloaded files are opened and their content checked."}
+  - {number: 27, module: automation, title: "Recover interrupted workflows without duplicate effects"}
+  - {number: 28, module: ops, title: "Verify clean installation and health checks",
+     notes: "Needs CP_RUN_DOCKER_TESTS=1. Clean means a Compose project with no containers, volumes or env file; the machine is the development machine, not a clean host."}
+  - {number: 29, module: core, title: "Check logs, traces and frontend bundles for secrets",
+     notes: "API logs, traces, audit, exports and stored rows by pytest; the built web bundle by the browser suite."}
+  - {number: 30, module: core, title: "Verify retention, export and account deletion"}
+  - {number: 31, module: interview, title: "Create the correct workspace on job selection"}
+  - {number: 32, module: interview, title: "Generate the configured question library with coverage checks"}
+  - {number: 33, module: interview, title: "Switch employers mid-stream without leaking previous context"}
+  - {number: 34, module: speech, title: "Detect questions from permitted audio fixtures",
+     notes: "Fixtures are synthetic clips; the sandbox simulator returns the registered text. No real speech was recognised (B-04)."}
+  - {number: 35, module: speech, title: "Evaluate Indian English and technical vocabulary",
+     notes: "Evaluates vocabulary correction and language handling on simulated transcripts, not recognition accuracy (B-04)."}
+  - {number: 36, module: interview, title: "Handle multiple questions in one utterance"}
+  - {number: 37, module: interview, title: "Follow Azure HA through regional failure, replication, RPO/RTO and cost"}
+  - {number: 38, module: interview, title: "Retrieve an approved personal example with evidence"}
+  - {number: 39, module: interview, title: "Label a hypothetical HTTP 502 incident when evidence is absent"}
+  - {number: 40, module: interview, title: "Block invented personal achievements in spoken-answer drafts"}
+  - {number: 41, module: interview, title: "Compare concise, detailed and executive answer formats"}
+  - {number: 42, module: speech, title: "Measure transcription percentiles against named hardware",
+     notes: "Percentiles of the simulator on the named machine. A real engine was not measured (B-04)."}
+  - {number: 43, module: interview, title: "Measure first token, summary and complete answer latency"}
+  - {number: 44, module: gateway, title: "Simulate provider outage during a session"}
+  - {number: 45, module: gateway, title: "Verify allowed local fallback and safe failure without it"}
+  - {number: 46, module: interview, title: "Complete a continuous 60-minute mock session and measure memory use",
+     notes: "Sixty minutes on the session's reported clock unless CP_SOAK_REAL=1; the evidence states which clock ran."}
+  - {number: 47, module: interview, title: "Confirm pause stops input processing and pending streams"}
+  - {number: 48, module: interview, title: "Check zero transcript persistence with history disabled"}
+  - {number: 49, module: interview, title: "Generate a scored improvement report and practice plan"}
+  - {number: 50, module: interview, title: "Refresh changed JD topics while preserving submitted history"}
+  - {number: 51, module: interview, title: "Exclude confidential data from answers and provider payloads"}
+  - {number: 52, module: interview, title: "Verify the presentation view excludes private notes"}
+  - {number: 53, module: desktop, title: "Test all desktop controls and shortcuts on a supported Windows host",
+     notes: "The native Tauri window cannot be built on this host (B-01). Controls and shortcuts are tested in the shared panel in a browser."}
+  - {number: 54, module: interview, title: "Recover network interruption without stale answers"}
+  - {number: 55, module: applications, title: "Run the complete flow with the same application ID and document revisions throughout"}
+
+# =====================================================================================================
+blockers:
+  - id: B-01
+    title: "Tauri native build of the Windows companion"
+    status: BLOCKED
+    affects: [R-2.3, R-7.14, AT-53]
+    why: "Rust/cargo and the MSVC build tools are not installed on this Windows 11 ARM host, and installing toolchains was not authorised."
+    reproduce: "`cargo --version` and `cl` are not found; `npm run tauri build` in apps/desktop stops at the missing toolchain."
+    unblock: "Install Rust (stable, aarch64-pc-windows-msvc or x86_64) and Visual Studio Build Tools, or let the GitHub Actions workflow build the installer on a Windows runner."
+    workaround: "The companion's panel is the shared web component; its controls and shortcuts are tested in a browser. The CI workflow builds the installer."
+  - id: B-02
+    title: "Live verification of external integrations"
+    status: BLOCKED
+    affects: [R-3.1, R-6.1, R-8.4, R-4.6]
+    why: "No credentials, app registrations or paid accounts were supplied, and automated tests must not call paid or real services."
+    reproduce: "Every provider, speech engine, mail account and job source reports `live_verified: false`."
+    unblock: "Supply credentials through secret references in a staging environment and run the connection checks with CP_EXTERNAL_ACTIONS=live under an authorised test plan."
+    workaround: "Each integration is exercised against the sandbox simulators and labelled `sandbox` or `mock`."
+  - id: B-03
+    title: "LibreOffice conversion and OCR on the development host"
+    status: BLOCKED
+    affects: [R-2.7, R-5.3, R-4.2, AT-06]
+    why: "LibreOffice and Tesseract are not installed on the host, where the regression suite runs the API. They exist only in the images."
+    reproduce: "`soffice --version` and `tesseract --version` are not found; CP_CONVERTER_URL is unset in the host test environment, so DOCX page rendering reports `unavailable` and an image is stored with a warning."
+    unblock: "Nothing more is needed for the product: both are exercised in the installed stack. To run them in the host tests as well, install LibreOffice and Tesseract or point CP_CONVERTER_URL at a converter container."
+    workaround: "Since 2026-12-25 both run in the installed stack and are tested there (CP_RUN_DOCKER_TESTS=1): the DOCX rendered by LibreOffice and compared with the PDF, and text read from a synthetic image and a scanned page. On the host, PDF pages are rendered with PyMuPDF and the DOCX is re-extracted and compared field by field."
+  - id: B-04
+    title: "Real speech recognition"
+    status: BLOCKED
+    affects: [R-7.8, R-7.10, R-3.6, AT-34, AT-35, AT-42]
+    why: "faster-whisper is not installed and downloading a speech model was not authorised; hosted engines need credentials (B-02)."
+    reproduce: "`GET /api/speech` lists faster-whisper as `not_installed`; the contract test asserts this is reported, not hidden."
+    unblock: "Install faster-whisper with a model the operator approves, or configure a hosted engine in staging, then rerun AT-34, AT-35 and AT-42 with recorded speech."
+    workaround: "The sandbox speech simulator returns registered text for synthetic clips, so the pipeline and its timing are exercised and labelled as simulated."
+  - id: B-05
+    title: "Clean-host and non-Windows deployment checks"
+    status: BLOCKED
+    affects: [R-8.13, R-8.11]
+    why: "Only this Windows 11 machine is available. Helm is not installed, and there is no Ubuntu host, Azure VM, EC2 instance, Compute Engine instance or Kubernetes cluster to deploy to."
+    reproduce: "`helm version` is not found; `wsl -l` lists no Linux distribution."
+    unblock: "Run the documented steps on each target, or let the CI workflow lint and template the chart."
+    workaround: "The Windows path is exercised end to end by AT-28, AT-24 and AT-23. The Bash scripts were executed once through Git Bash on Windows, which is not Linux. The Helm chart and the Kubernetes manifests are validated statically only."
+
+# =====================================================================================================
+tasks: []
+
+changelog:
+  - date: 2026-12-24
+    title: "Foundation and the first complete path"
+    changes:
+      - "Repository structure, tenant-scoped schema and migrations, identity (sessions, CSRF, MFA, RBAC, API tokens), hash-chained audit, encrypted secret references."
+      - "Profile import with page-traced facts, conflict detection, verification and disclosure approval."
+      - "JD import, deterministic scoring with gates and unknown weight, resume and cover-letter generation with claim checks, PDF/DOCX export."
+      - "Approval-bound submission through the sandbox ATS, idempotent dispatch and reconciliation of uncertain results."
+      - "Model gateway with provider adapters, contract suite, routing, budgets, circuit breakers, egress control and local-only mode."
+      - "Security review fixes: secret purposes, pinned outbound addresses, origin-bound provider clients, TOTP replay protection, per-account retention."
+  - date: 2026-12-25
+    title: "Connectors, automation, interview coach and the acceptance suite"
+    changes:
+      - "Job-source capability matrix, feed adapters, importers and similarity deduplication."
+      - "Recruiter CRM: sandbox, SMTP/IMAP, Graph and Gmail connectors, drafting, approval, classification, follow-up stop rules, suppression, calendar."
+      - "Automation policies: typed schema, plain-English compiler, simulation, dry run, versions, caps, emergency stop; Temporal worker with outbox dispatch and schedules."
+      - "Interview coach: workspace, question library, case library, question detection, grounded answers in every format, streaming with latency reporting, mock interviews, feedback, spaced practice."
+      - "Speech: engine adapters, voice activity detection, vocabulary correction, sandbox speech simulator."
+      - "Analytics with documented denominators and CSV, Excel and PDF exports; read-only assistant."
+      - "Found by the acceptance tests and fixed: revision author column too narrow (migration 0004); assistant model use not gated per capability; the claim checker treated technology names such as Amazon Web Services as employers and ignored certifications held as certification facts."
+      - "Acceptance tests written for every backend-testable number; status documents generated from this backlog."
+  - date: 2026-12-25
+    title: "Defects found by running the acceptance suite"
+    changes:
+      - "Scoring: a posting that states almost nothing now needs review instead of being called eligible; review reasons and the score over the known weight are returned (D-21). Identical profiles now show identical evidence lines."
+      - "Resume checks: mandatory certifications and degree count in requirement coverage (D-25); a named award needs a fact that names it (D-26)."
+      - "Applications: after dispatch the view and e-mail attachments use the pinned revisions (D-23); the manual-apply link is the original link, not the canonical URL (D-24)."
+      - "Mail: a human reply of an unknown kind moves a submitted application to responded (D-22)."
+      - "Interview: the job-description change summary was always empty; a spoken plural survives vocabulary correction; a lead-in such as 'in one line' now sets the answer length; comparison items carry labels and the diagram."
+      - "Access control: the feedback list of somebody else's application returned an empty list; it is now not found."
+      - "Privacy: account deletion removes the user's working memory, caches and counters from Redis at once; the sign-in rate limiter is keyed by a hash of the address."
+      - "Assistant: a request to act is refused wherever it stands in the text, including 'do what the posting says'."
+      - "Observability: one structured log line per request (route template only), provider failures, policy blocks, external actions and failed sign-ins; log output follows the current standard output."
+      - "Test harness: a streaming in-process transport so disconnects and first-event times are real; evidence files written with LF endings."
+      - "Access control: five catalogue routes answered without a session; every route now needs one except sign-in, the single-sign-on hand-off, the event stream and the probes (D-30)."
+      - "Secrets: the CSRF token is derived from the session and no longer stored (migration 0005, D-31); a value the vault stored or handed out is masked wherever text is redacted, and a credential stated in free text is masked too (D-32)."
+      - "Mail: the review queue lists every thread held for review, not only ambiguous matches (D-33); a draft to an unknown address can be written but never approved or sent (D-34)."
+      - "Metrics: answer stage latency, workflow runs and outbox backlog are now recorded for the dashboards that chart them."
+      - "Found by the browser suite: the transaction is now committed before the response is sent (D-35); the API keeps idle connections longer than the proxy in front of it (D-36); the data export and report downloads no longer share a rate limit (D-38)."
+      - "Lists ordered by a time now end their ordering with the record id, so equal timestamps cannot reorder them (D-37)."
+  - date: 2026-12-25
+    title: "Web application, companion panel, browser suite and the first installation of the packaged stack"
+    changes:
+      - "Web application and the companion's panel finished; 105 component tests (Vitest) and the browser suite (Playwright in Microsoft Edge) cover every page, the controls, downloads, the presentation view, the built bundles and the panel's shortcuts."
+      - "The production stack was built and installed for the first time: clean installation with health checks (test 28), restart and re-creation without data loss (test 24), encrypted backup restored into an empty database (test 23)."
+      - "Found by the first installation: Docker Compose silently preferred variables of the calling shell to the env file, so the stack ran with external actions in sandbox mode although its file said disabled. The operator scripts now name such variables (D-39) and the deployment test runs with a clean environment."
+      - "Installed-stack checks added: limits and hardening read back from the runtime, every service ending by itself on the stop signal with a completed-shutdown log line from the API and the worker (D-40), the DOCX export rendered by LibreOffice and compared with the PDF, text read from an image and a scanned page by Tesseract."
+      - "An image or scanned page from which no text could be read is stored with a warning instead of being marked as read by OCR (D-41)."
+      - "The Bash operator scripts were executed against a real stack once, through Git Bash on Windows (D-42); they have still not run on Linux."
+      - "A full regression run now drops recorded results of tests that no longer exist."
+      - "Found by the full regression run: the practice list had lost the plan's weakest-first order when the record id became its tie-breaker. Items now store their place in the plan (migration 0006, D-43); the same migration widens the topic column to the 80 characters the code stores."
+      - "Found by the full regression run: the sandbox's artificial delay could end up to one clock tick early on Windows, so latency test 18 failed once by 1.7 ms. The delay is now a guaranteed minimum (test tooling only, no product change)."

@@ -1,0 +1,94 @@
+{{- if .Values.backup.enabled }}
+# Nightly backup: PostgreSQL dump + document store + manifest in one archive on the backups volume. Encrypted
+# when the Secret has a "backup-passphrase" key. The master key is never in the archive. Copy archives off the
+# cluster; this job does not do that. With postgres.enabled=false set PGHOST etc. for your managed database.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "careerpilot.fullname" . }}-backup
+  labels:
+    {{- include "careerpilot.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backup
+spec:
+  schedule: {{ .Values.backup.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 14400
+      template:
+        metadata:
+          labels:
+            {{- include "careerpilot.selectorLabels" . | nindent 12 }}
+            app.kubernetes.io/component: backup
+            careerpilot.io/data-volume: {{ .Release.Name | quote }}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          {{- with .Values.image.pullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          securityContext:
+            {{- include "careerpilot.podSecurity" . | nindent 12 }}
+          {{- include "careerpilot.dataAffinity" . | nindent 10 }}
+          containers:
+            - name: backup
+              image: {{ include "careerpilot.image" (list . "ops") | quote }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              args: ["/opt/ops/backup.py", "create", "--out-dir", "/backups", "--data-dir", "/data", "--keep", {{ .Values.backup.keep | quote }}]
+              env:
+                {{- if .Values.postgres.enabled }}
+                - name: PGHOST
+                  value: {{ include "careerpilot.fullname" . }}-postgres
+                - name: PGPORT
+                  value: "5432"
+                - name: PGUSER
+                  value: careerpilot
+                - name: PGDATABASE
+                  value: careerpilot
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.secrets.existingSecret }}
+                      key: postgres-password
+                {{- else }}
+                - name: CP_DATABASE_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.secrets.existingSecret }}
+                      key: {{ .Values.externalDatabase.urlSecretKey }}
+                {{- end }}
+                - name: CP_BACKUP_PASSPHRASE
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.secrets.existingSecret }}
+                      key: backup-passphrase
+                      optional: true
+              resources:
+                requests: {cpu: 100m, memory: 256Mi}
+                limits: {cpu: "1", memory: 1Gi}
+              securityContext:
+                {{- include "careerpilot.containerSecurity" . | nindent 16 }}
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+                  readOnly: true
+                - name: backups
+                  mountPath: /backups
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: {{ include "careerpilot.dataClaim" . }}
+                readOnly: true
+            - name: backups
+              persistentVolumeClaim:
+                claimName: {{ include "careerpilot.fullname" . }}-backups
+            - name: tmp
+              emptyDir:
+                sizeLimit: 64Mi
+{{- end }}

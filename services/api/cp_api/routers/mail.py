@@ -164,7 +164,7 @@ async def remove_suppression(suppression_id: uuid.UUID, ctx: Ctx = Depends(get_c
 # ----------------------------------------------------------------------------- inbox and messages
 
 
-@router.get("/mail/kinds")
+@router.get("/mail/kinds", dependencies=[Depends(get_ctx)])  # a catalogue, but only for people who are signed in
 async def kinds() -> list[str]:
     return list(mail.KINDS)
 
@@ -188,7 +188,8 @@ class ResolveIn(BaseModel):
 @router.post("/mail/threads/{thread_id}/resolve")
 async def resolve_thread(thread_id: uuid.UUID, body: ResolveIn, ctx: Ctx = Depends(get_ctx)) -> dict[str, Any]:
     t = await mail.resolve_thread(ctx, thread_id, body.application_id)
-    return {"id": str(t.id), "application_id": str(t.application_id) if t.application_id else None, "match_status": t.match_status}
+    return {"id": str(t.id), "application_id": str(t.application_id) if t.application_id else None, "match_status": t.match_status,
+            "status": t.status, "needs_review": False}
 
 
 @router.post("/mail/sync")

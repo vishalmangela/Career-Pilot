@@ -1,0 +1,206 @@
+{
+ "not_claimed": "This is not a verification on Linux. Git Bash is not a supported host for the Bash scripts; the test harness sets MSYS2_ARG_CONV_EXCL so that container paths reach docker unchanged, which Linux does not need.",
+ "run": {
+  "at": "2026-12-25T00:06:15+00:00",
+  "command": "pytest tests/acceptance/test_operations.py -q -p no:cacheprovider -k at28 or at24 or at23 -rs",
+  "counts": {
+   "passed": 3
+  },
+  "exit_status": 0,
+  "external_actions": "sandbox",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.13",
+  "results_of_removed_tests_dropped": 0,
+  "revision": "faec0d3+changes",
+  "run_id": "20261225T000011Z-3bf702",
+  "scope": "partial",
+  "venue": "host"
+ },
+ "tests": {
+  "tests/acceptance/test_operations.py::test_at23_restore_backup_into_clean_database": {
+   "acceptance": 23,
+   "at": "2026-12-25T00:06:06+00:00",
+   "duration_s": 96.475,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_operations.py::test_at23_restore_backup_into_clean_database",
+   "notes": {
+    "archive_bytes": 327729,
+    "backup_script": "scripts/backup.sh",
+    "encrypted": true,
+    "files_compared": 2,
+    "note": "clean database = every volume of the project removed and a new empty PostgreSQL initialised before the restore; the comparison is this test's own row checksums, independent of the manifest the tool verifies against",
+    "project": "careerpilot-optest",
+    "restore_script": "scripts/restore.sh",
+    "restore_seconds": 13.0,
+    "rows_compared": 100,
+    "script_host": "Git Bash on Windows (not a supported host for the Bash scripts)",
+    "tables_compared": 62,
+    "tool_report": {
+     "content_checksums_compared": true,
+     "files_compared": 2,
+     "rows_expected": 100,
+     "rows_restored": 100,
+     "tables_compared": 62
+    }
+   },
+   "outcome": "passed",
+   "run_id": "20261225T000011Z-3bf702"
+  },
+  "tests/acceptance/test_operations.py::test_at24_restart_without_losing_data": {
+   "acceptance": 24,
+   "at": "2026-12-25T00:04:29+00:00",
+   "duration_s": 129.083,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_operations.py::test_at24_restart_without_losing_data",
+   "notes": {
+    "documents": 2,
+    "exit_status_on_stop": {
+     "api": 143,
+     "converter": 0,
+     "edge": 0,
+     "web": 143,
+     "worker": 0
+    },
+    "facts": 67,
+    "files_compared": 2,
+    "note": "row-for-row comparison taken with the api and worker stopped, so no background writer could change a row between the two snapshots; Redis and Temporal history are not part of the comparison (Redis is not persisted by design)",
+    "project": "careerpilot-optest",
+    "recreate_seconds": 53.6,
+    "restart_in_place_seconds": 54.6,
+    "rows_compared": 98,
+    "session_survived": true,
+    "shutdown_completed": {
+     "api": true,
+     "worker": true
+    },
+    "stop_api_and_worker_seconds": 1.4,
+    "tables_compared": 62
+   },
+   "outcome": "passed",
+   "run_id": "20261225T000011Z-3bf702"
+  },
+  "tests/acceptance/test_operations.py::test_at28_clean_installation_and_health_checks": {
+   "acceptance": 28,
+   "at": "2026-12-25T00:02:06+00:00",
+   "duration_s": 35.054,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_operations.py::test_at28_clean_installation_and_health_checks",
+   "notes": {
+    "alert_rules": 13,
+    "compose": "5.8.1",
+    "container_uids": {
+     "api": "10001",
+     "converter": "10002",
+     "web": "1000",
+     "worker": "10001"
+    },
+    "docker": "29.10.2",
+    "external_actions": "disabled",
+    "hardened": [
+     "api",
+     "converter",
+     "web",
+     "worker"
+    ],
+    "health": {
+     "api": "healthy",
+     "converter": "healthy",
+     "edge": "healthy",
+     "grafana": "healthy",
+     "otel-collector": "no health check",
+     "postgres": "healthy",
+     "prometheus": "healthy",
+     "redis": "healthy",
+     "temporal": "healthy",
+     "temporal-postgres": "healthy",
+     "web": "healthy",
+     "worker": "healthy"
+    },
+    "install_and_build_seconds": 72.8,
+    "install_script": "scripts/install.sh",
+    "limits": {
+     "api": {
+      "cpus": 2.0,
+      "memory_mb": 1536
+     },
+     "converter": {
+      "cpus": 2.0,
+      "memory_mb": 1536
+     },
+     "edge": {
+      "cpus": 1.0,
+      "memory_mb": 256
+     },
+     "grafana": {
+      "cpus": 1.0,
+      "memory_mb": 512
+     },
+     "otel-collector": {
+      "cpus": 1.0,
+      "memory_mb": 512
+     },
+     "postgres": {
+      "cpus": 2.0,
+      "memory_mb": 1536
+     },
+     "prometheus": {
+      "cpus": 1.0,
+      "memory_mb": 768
+     },
+     "redis": {
+      "cpus": 1.0,
+      "memory_mb": 384
+     },
+     "temporal": {
+      "cpus": 2.0,
+      "memory_mb": 1024
+     },
+     "temporal-postgres": {
+      "cpus": 1.0,
+      "memory_mb": 768
+     },
+     "web": {
+      "cpus": 1.0,
+      "memory_mb": 512
+     },
+     "worker": {
+      "cpus": 2.0,
+      "memory_mb": 1536
+     }
+    },
+    "note": "clean = a project with no containers, volumes or env file before the install script ran; image layers may have come from the local build cache",
+    "project": "careerpilot-optest",
+    "ready_after_install_seconds": 0.3,
+    "schema_revision": "0005",
+    "scrape_targets": {
+     "careerpilot-api": "up",
+     "otel-collector": "up",
+     "prometheus": "up",
+     "temporal": "up"
+    },
+    "script_host": "Git Bash on Windows (not a supported host for the Bash scripts)",
+    "services": [
+     "api",
+     "converter",
+     "edge",
+     "grafana",
+     "migrate",
+     "otel-collector",
+     "postgres",
+     "prometheus",
+     "redis",
+     "temporal",
+     "temporal-namespace",
+     "temporal-postgres",
+     "temporal-schema",
+     "web",
+     "worker"
+    ],
+    "worker_engine": "temporal"
+   },
+   "outcome": "passed",
+   "run_id": "20261225T000011Z-3bf702"
+  }
+ },
+ "what": "Acceptance tests 23, 24 and 28 run once with the Bash operator scripts (install.sh, start.sh, backup.sh, restore.sh) instead of the PowerShell scripts, through Git Bash on the Windows 11 development machine (CP_OPTEST_SHELL=bash). Kept separately because the regression run records the same tests with the PowerShell scripts."
+}

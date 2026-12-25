@@ -27,7 +27,7 @@ from ..config import get_settings
 from ..core import Ctx, claim_event, notify, purge_expired, scoped, utcnow
 from ..db import session_scope
 from ..deps import redis_client
-from ..telemetry import log
+from ..telemetry import OUTBOX_PENDING, log
 
 MAX_ATTEMPTS = 8
 Handler = Callable[[Ctx, dict[str, Any]], Awaitable[Any]]
@@ -267,7 +267,8 @@ async def _users(db: Any, tenant_id: uuid.UUID | None = None) -> list[tuple[uuid
 
 
 async def run_maintenance(now: datetime | None = None, *, tenant_id: uuid.UUID | None = None,
-                          tasks: tuple[str, ...] = ("reconcile", "followups", "reminders", "expire", "policies", "inbox")) -> dict[str, Any]:
+                          tasks: tuple[str, ...] = ("reconcile", "followups", "reminders", "expire", "discovery", "policies",
+                                                    "inbox")) -> dict[str, Any]:
     """Periodic work for every user, each task in its own transaction so one failure does not block the rest.
 
     Every task is idempotent and re-checks eligibility, limits and suppression at the time it runs.
@@ -304,6 +305,10 @@ async def run_maintenance(now: datetime | None = None, *, tenant_id: uuid.UUID |
             await one("reconcile_mail", tid, uid, role, lambda c: mail.reconcile_due_mail(c))
         if "expire" in tasks:
             await one("expire_jobs", tid, uid, role, lambda c: jobs.expire_jobs(c, now))
+        if "discovery" in tasks:
+            from . import sources
+
+            await one("discovery", tid, uid, role, lambda c: sources.sync_due(c, now))
         if "followups" in tasks:
             await one("followups", tid, uid, role, lambda c: mail.process_due_followups(c, now=now))
         if "reminders" in tasks:
@@ -338,6 +343,8 @@ async def _loop(interval_s: float) -> None:
             r = await dispatch_batch(100)
             ticks += 1
             if ticks % max(1, int(60 / max(interval_s, 0.1))) == 0:
+                async with session_scope() as db:
+                    OUTBOX_PENDING.set((await outbox_stats(db))["pending"])  # the backlog, once a minute
                 await run_maintenance()
             if ticks % max(1, int(3600 / max(interval_s, 0.1))) == 0:
                 await run_maintenance(tasks=("retention",))

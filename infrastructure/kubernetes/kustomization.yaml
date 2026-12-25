@@ -1,0 +1,46 @@
+# kubectl apply -k infrastructure/kubernetes
+#
+# Before applying: create the Secret (secret.example.yaml explains how), edit the host name in configmap.yaml
+# and ingress.yaml, and point the images at your registry below. See docs/deployment/kubernetes.md.
+#
+# Not validated against a cluster from this repository: no `kubectl apply --dry-run`, no kustomize build
+# (neither tool nor a cluster was available where this was written). The YAML was parsed and cross-checked
+# (labels, selectors, ports, references) with a script only.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: careerpilot
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - storage.yaml
+  - postgres.yaml
+  - redis.yaml
+  - migrate-job.yaml
+  - api.yaml
+  - worker.yaml
+  - web.yaml
+  - converter.yaml
+  - ingress.yaml
+  - hpa.yaml
+  - networkpolicy.yaml
+  - backup-cronjob.yaml
+
+# The manifests name the images without a registry. Point them at the images your pipeline pushed
+# (.github/workflows/images.yml pushes these five names to GHCR), ideally by digest.
+images:
+  - name: careerpilot-api
+    newName: ghcr.io/YOUR-ORG/careerpilot-api
+    newTag: 0.1.0
+  - name: careerpilot-worker
+    newName: ghcr.io/YOUR-ORG/careerpilot-worker
+    newTag: 0.1.0
+  - name: careerpilot-web
+    newName: ghcr.io/YOUR-ORG/careerpilot-web
+    newTag: 0.1.0
+  - name: careerpilot-converter
+    newName: ghcr.io/YOUR-ORG/careerpilot-converter
+    newTag: 0.1.0
+  - name: careerpilot-ops
+    newName: ghcr.io/YOUR-ORG/careerpilot-ops
+    newTag: 0.1.0

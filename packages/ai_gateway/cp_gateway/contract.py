@@ -32,7 +32,15 @@ OPENAI_FAMILY = {"openai", "deepseek", "mistral", "groq", "openrouter", "lmstudi
                  "ollama_openai", "enterprise", "openai_compatible", "azure_openai"}
 DEFAULT_TEXT = "Hello from the simulator."
 INVENTED = " I also cut cloud spend by 45% and led a team of 500 engineers."
-_DRAFT = re.compile(r"<draft>(.*?)</draft>", re.S)
+
+
+def last_draft(text: str) -> str | None:
+    """The content of the last ``<draft>`` block. The instructions also *mention* the tag by name, so the
+    first occurrence of ``<draft>`` is not the draft: an echo that started there returned the prompt itself."""
+    end = text.rfind("</draft>")
+    start = text.rfind("<draft>", 0, end) if end >= 0 else -1
+    return text[start + len("<draft>"):end].strip() if start >= 0 else None
+
 _SCHEMA_HINT = "matches this JSON schema and nothing else:\n"
 
 
@@ -159,8 +167,7 @@ class WireSimulator:
             return "", [{"id": "call_sim_1", "name": t["name"], "arguments": instance_of(t.get("parameters") or {"type": "object"})}], "tool"
         if p.schema is not None:
             return json.dumps(instance_of(p.schema)), [], "stop"
-        m = _DRAFT.search(p.text())
-        text = m.group(1).strip() if m else DEFAULT_TEXT
+        text = last_draft(p.text()) or DEFAULT_TEXT
         if self.behaviour == "invent":
             text += INVENTED
         elif self.behaviour == "empty":

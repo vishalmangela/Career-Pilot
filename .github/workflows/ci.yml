@@ -1,0 +1,291 @@
+# CareerPilot AI - continuous integration.
+#
+# Nothing here sends real e-mail, submits a real application or calls a paid API: CP_EXTERNAL_ACTIONS is
+# "sandbox" for every test job and the test suite refuses to run in "live" mode.
+#
+# Actions are pinned to full commit SHAs (the comment gives the release tag each SHA belongs to).
+# This workflow has not run yet: the repository it was written in has no GitHub remote.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"
+  UV_FROZEN: "1"
+
+jobs:
+  python:
+    name: Python - lint and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    services:
+      # Same image and the same development-only credentials as compose.dev.yml, on the ports the test suite
+      # expects by default. These are not secrets: they exist only inside this job.
+      postgres:
+        image: pgvector/pgvector:1.0.0-pg16-trixie@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+        env:
+          POSTGRES_USER: careerpilot
+          POSTGRES_PASSWORD: careerpilot-dev-only
+          POSTGRES_DB: careerpilot
+        ports:
+          - 4132:5432
+        options: >-
+          --health-cmd "pg_isready -U careerpilot -d careerpilot"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+        ports:
+          - 4179:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      CP_EXTERNAL_ACTIONS: sandbox
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Install system tools the tests use
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
+      - name: Install dependencies (locked)
+        run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check .
+      - name: Tests
+        # Tests marked "temporal", "speech" and "docker" skip with a recorded reason when their dependency is
+        # not available; the Docker operations tests run in their own job below.
+        run: uv run pytest -q -p no:cacheprovider
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence-python
+          path: tests/evidence/
+          if-no-files-found: ignore
+
+  web:
+    name: Web - typecheck, unit tests, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - name: Unit tests (Vitest)
+        run: npm test
+      - name: Production build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  e2e:
+    name: Browser tests (Playwright)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    needs: [python, web]
+    services:
+      postgres:
+        image: pgvector/pgvector:1.0.0-pg16-trixie@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+        env:
+          POSTGRES_USER: careerpilot
+          POSTGRES_PASSWORD: careerpilot-dev-only
+          POSTGRES_DB: careerpilot
+        ports:
+          - 4132:5432
+        options: >-
+          --health-cmd "pg_isready -U careerpilot -d careerpilot"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+        ports:
+          - 4179:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      CP_EXTERNAL_ACTIONS: sandbox
+      CP_API_ORIGIN: http://127.0.0.1:4201
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Is there a browser suite yet?
+        id: suite
+        run: |
+          if ls tests/e2e/playwright.config.* >/dev/null 2>&1 && ls tests/e2e/specs/* >/dev/null 2>&1; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No Playwright configuration or specs under tests/e2e - browser tests were NOT run."
+          fi
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: steps.suite.outputs.present == 'true'
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.suite.outputs.present == 'true'
+        with:
+          node-version: "26"
+      - name: Install
+        if: steps.suite.outputs.present == 'true'
+        run: |
+          uv sync --frozen
+          npm ci --no-audit --no-fund --prefix apps/web
+          npm ci --no-audit --no-fund --prefix tests/e2e
+      - name: Start the API and the sandbox (sandbox mode only)
+        if: steps.suite.outputs.present == 'true'
+        run: |
+          nohup uv run python scripts/e2e_stack.py up --reset > e2e-stack.log 2>&1 &
+          for i in $(seq 1 120); do curl -fsS http://127.0.0.1:4201/readyz >/dev/null 2>&1 && break; sleep 2; done
+          curl -fsS http://127.0.0.1:4201/readyz
+      - name: Build and start the web app
+        if: steps.suite.outputs.present == 'true'
+        run: |
+          npm run build --prefix apps/web
+          nohup npm run start --prefix apps/web > web.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:4100/ && break; sleep 2; done
+      - name: Seed synthetic data
+        if: steps.suite.outputs.present == 'true'
+        run: uv run python tests/e2e/seed.py
+      - name: Playwright (installed Microsoft Edge, no browser download)
+        if: steps.suite.outputs.present == 'true'
+        run: npm run test:evidence --prefix tests/e2e
+      - name: Upload logs and report
+        if: always() && steps.suite.outputs.present == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-report
+          path: |
+            e2e-stack.log
+            web.log
+            tests/e2e/playwright-report/
+            tests/e2e/test-results/
+          if-no-files-found: ignore
+
+  packaging:
+    name: Packaging - compose, Helm, manifests, scripts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Compose files resolve
+        run: |
+          cat > /tmp/ci.env <<'ENV'
+          CP_POSTGRES_PASSWORD=ci-placeholder
+          CP_REDIS_PASSWORD=ci-placeholder
+          CP_MASTER_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          CP_TEMPORAL_DB_PASSWORD=ci-placeholder
+          CP_GRAFANA_ADMIN_PASSWORD=ci-placeholder
+          CP_SITE_ADDRESS=careerpilot.example.com
+          ENV
+          docker compose --env-file /tmp/ci.env -f infrastructure/docker/compose.prod.yml config --quiet
+          docker compose --env-file /tmp/ci.env -f infrastructure/docker/compose.prod.yml -f infrastructure/docker/compose.tls.yml config --quiet
+          docker compose -f infrastructure/docker/compose.dev.yml config --quiet
+          if docker compose --env-file /tmp/ci.env -f infrastructure/docker/compose.prod.yml config --services | grep -qx sandbox; then
+            echo "the sandbox must never be part of the production stack" >&2; exit 1
+          fi
+      - name: Helm chart lints and renders
+        run: |
+          helm lint infrastructure/helm/careerpilot
+          helm template careerpilot infrastructure/helm/careerpilot --namespace careerpilot > /tmp/rendered.yaml
+          helm template careerpilot infrastructure/helm/careerpilot --namespace careerpilot \
+            --set postgres.enabled=false --set redis.enabled=false --set temporal.enabled=true \
+            --set persistence.accessMode=ReadWriteMany --set metrics.serviceMonitor.enabled=true > /tmp/rendered-external.yaml
+      - name: Kubernetes manifests build
+        run: kubectl kustomize infrastructure/kubernetes > /tmp/kustomized.yaml
+      - name: Monitoring configuration is valid
+        run: |
+          docker run --rm --entrypoint promtool -v "$PWD/infrastructure/monitoring/prometheus:/cfg:ro" \
+            prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c \
+            check rules /cfg/alerts.yml
+          for cfg in collector.yaml collector-upstream.yaml; do
+            docker run --rm -e CP_OTEL_UPSTREAM_ENDPOINT=https://otlp.example.com:4318 -e CP_OTEL_UPSTREAM_AUTHORIZATION=placeholder \
+              -v "$PWD/infrastructure/monitoring/otel/$cfg:/etc/otelcol/config.yaml:ro" \
+              otel/opentelemetry-collector-contrib:0.167.0@sha256:f563e1c93442c64c14b6922c9ec92ef611b74af509987e17014e685d64f2b8d0 \
+              validate --config=/etc/otelcol/config.yaml
+          done
+          docker run --rm -e CP_SITE_ADDRESS=:80 -v "$PWD/infrastructure/docker/edge/Caddyfile:/etc/caddy/Caddyfile:ro" \
+            caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 \
+            caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - name: Shell scripts
+        run: |
+          shellcheck --severity=warning scripts/*.sh infrastructure/docker/temporal/*.sh
+          for f in scripts/*.sh; do bash -n "$f"; done
+      - name: PowerShell scripts parse
+        shell: pwsh
+        run: |
+          $failed = $false
+          Get-ChildItem scripts/*.ps1 | ForEach-Object {
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$errors)
+            if ($errors.Count) { $failed = $true; $errors | ForEach-Object { Write-Host "$($_.Extent.File):$($_.Extent.StartLineNumber) $($_.Message)" } }
+          }
+          if ($failed) { exit 1 }
+      - name: Makefile targets resolve
+        run: make --dry-run help
+
+  operations:
+    name: Clean install, restart and backup/restore (AT-28, AT-24, AT-23)
+    # A fresh runner is the "clean supported host": the production stack is built and started from nothing.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    needs: [python, web, packaging]
+    services:
+      postgres:
+        image: pgvector/pgvector:1.0.0-pg16-trixie@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+        env:
+          POSTGRES_USER: careerpilot
+          POSTGRES_PASSWORD: careerpilot-dev-only
+          POSTGRES_DB: careerpilot
+        ports:
+          - 4132:5432
+        options: >-
+          --health-cmd "pg_isready -U careerpilot -d careerpilot"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+        ports:
+          - 4179:6379
+    env:
+      CP_EXTERNAL_ACTIONS: sandbox
+      CP_RUN_DOCKER_TESTS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Operations acceptance tests
+        run: uv run pytest tests/acceptance/test_operations.py -q -p no:cacheprovider
+      - name: Stack logs on failure
+        if: failure()
+        run: docker compose -p careerpilot-optest logs --no-color --tail 200 || true
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence-operations
+          path: tests/evidence/
+          if-no-files-found: ignore

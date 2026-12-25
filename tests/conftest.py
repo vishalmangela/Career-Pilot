@@ -59,7 +59,7 @@ DATA_DIR = ROOT / ".cache" / "test-data"
 
 os.environ.update({
     "CP_ENV": "test", "CP_DATABASE_URL": TEST_DB_URL, "CP_REDIS_URL": _redis, "CP_SANDBOX_URL": SANDBOX_URL,
-    "CP_DATA_DIR": str(DATA_DIR), "CP_INLINE_RUNTIME": "false", "CP_TEMPORAL_ENABLED": "false", "CP_LOG_LEVEL": "WARNING",
+    "CP_DATA_DIR": str(DATA_DIR), "CP_INLINE_RUNTIME": "false", "CP_TEMPORAL_ENABLED": "false", "CP_LOG_LEVEL": "INFO",
     "CP_MASTER_KEY": os.environ.get("CP_TEST_MASTER_KEY") or base64.b64encode(hashlib.sha256(b"careerpilot-test-only").digest()).decode(),
     "CP_PUBLIC_URL": "http://testserver", "CP_COOKIE_SECURE": "false", "CP_OTEL_ENDPOINT": "",
 })
@@ -68,6 +68,7 @@ for _p in (ROOT, *(ROOT / "packages").glob("*"), *(ROOT / "services").glob("*"))
         sys.path.append(str(_p))
 
 RUN_ID = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + "-" + secrets.token_hex(3)
+FAILURES = ROOT / ".cache" / "tmp" / "failures.log"
 _results: dict[str, dict[str, Any]] = {}
 
 
@@ -96,26 +97,83 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo[Any]) -> 
         notes = getattr(item, "_evidence_notes", None)
         if notes:
             rec["notes"] = notes
+        if rep.outcome == "failed":
+            # written at once: a session that dies before its summary must not lose what failed and why
+            with contextlib.suppress(OSError), FAILURES.open("a", encoding="utf-8") as fh:
+                fh.write(f"\n===== {RUN_ID} {item.nodeid} ({rep.when})\n{rep.longreprtext}\n")
+        if rep.when == "call" or rep.outcome != "passed":
+            with contextlib.suppress(OSError, ValueError):
+                _store_results()
+
+
+def _git_revision() -> str:
+    """The commit the run started from, with ``+changes`` when the working tree differed from it."""
+    import subprocess
+
+    try:
+        head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=20).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, capture_output=True, text=True,
+                               timeout=30).stdout.strip()
+        return (head or "unknown") + ("+changes" if dirty else "")
+    except Exception:  # noqa: BLE001 - evidence is still written without it
+        return "unknown"
+
+
+def _read_results(path: Path) -> dict[str, Any]:
+    """The recorded evidence. A file that cannot be read is set aside, never silently replaced by an empty one."""
+    if not path.exists():
+        return {"tests": {}, "runs": []}
+    for _ in range(5):
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            time.sleep(0.2)  # another writer may be replacing it this instant
+    aside = path.with_name(f"results.unreadable-{RUN_ID}.json")
+    with contextlib.suppress(OSError):
+        os.replace(path, aside)
+    return {"tests": {}, "runs": []}
+
+
+def _store_results() -> tuple[dict[str, Any], dict[str, int]]:
+    """Merge this session's results into results.json. Called after every test, so an aborted session keeps them."""
+    path = EVIDENCE / "results.json"
+    data = _read_results(path)
+    counts: dict[str, int] = {}
+    for rec in _results.values():
+        counts[rec["outcome"]] = counts.get(rec["outcome"], 0) + 1
+        rec.setdefault("at", datetime.now(UTC).isoformat(timespec="seconds"))
+        data["tests"][rec["nodeid"]] = {**rec, "run_id": RUN_ID}
+    tmp = path.with_name(f"results.{os.getpid()}.tmp")  # per process: two sessions never share a half-written file
+    tmp.write_text(json.dumps(data, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
+    os.replace(tmp, path)
+    return data, counts
 
 
 def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
     if not _results:
         return
     path = EVIDENCE / "results.json"
-    data: dict[str, Any] = {"tests": {}, "runs": []}
-    if path.exists():
-        with contextlib.suppress(Exception):
-            data = json.loads(path.read_text(encoding="utf-8"))
-    counts: dict[str, int] = {}
-    for rec in _results.values():
-        counts[rec["outcome"]] = counts.get(rec["outcome"], 0) + 1
-        data["tests"][rec["nodeid"]] = {**rec, "run_id": RUN_ID, "at": datetime.now(UTC).isoformat(timespec="seconds")}
+    data, counts = _store_results()
+    args = [str(a) for a in session.config.invocation_params.args]
+    paths = [a for a in args if a.startswith("tests")]
+    # "full": whole directories were collected and at least the acceptance suite was among them (the regression run)
+    scope = "full" if paths and all("::" not in a and not a.endswith(".py") for a in paths) and any(
+        a.rstrip("/") in ("tests", "tests/acceptance") for a in paths) else "partial"
+    pruned = 0
+    if scope == "full":
+        # the regression run is the reference: a result whose test no longer exists (renamed, deleted, a scratch
+        # file) would otherwise be counted for ever. Only a full collection can tell which those are.
+        current = {item.nodeid for item in session.items}
+        for stale in [k for k in data["tests"] if k not in current]:
+            del data["tests"][stale]
+            pruned += 1
     data.setdefault("runs", []).append({
-        "run_id": RUN_ID, "at": datetime.now(UTC).isoformat(timespec="seconds"), "command": "pytest " + " ".join(session.config.invocation_params.args),
+        "run_id": RUN_ID, "at": datetime.now(UTC).isoformat(timespec="seconds"), "command": "pytest " + " ".join(args),
+        "scope": scope, "revision": _git_revision(), "results_of_removed_tests_dropped": pruned,
         "exit_status": int(exitstatus), "counts": counts, "python": platform.python_version(), "platform": platform.platform(),
         "venue": "container" if Path("/.dockerenv").exists() else "host", "external_actions": os.environ["CP_EXTERNAL_ACTIONS"]})
     data["runs"] = data["runs"][-40:]
-    path.write_text(json.dumps(data, indent=1, sort_keys=True), encoding="utf-8")
+    path.write_text(json.dumps(data, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
 
 
 @pytest.fixture
@@ -150,7 +208,17 @@ async def _prepare_database() -> None:
     plain = TEST_DB_URL.replace("postgresql+asyncpg://", "postgresql://")
     name = re.search(r"/([^/?]+)(\?|$)", plain.split("@", 1)[1]).group(1)
     admin = re.sub(r"/[^/?]+(\?.*)?$", "/postgres", plain)
-    conn = await asyncpg.connect(admin, timeout=15)
+    # The shared Docker host has put PostgreSQL through crash recovery in the middle of a working session
+    # (2026-12-24: more than two minutes before it accepted connections again). Wait for it instead of failing.
+    deadline = time.time() + 300
+    while True:
+        try:
+            conn = await asyncpg.connect(admin, timeout=15)
+            break
+        except asyncpg.CannotConnectNowError:
+            if time.time() > deadline:
+                raise
+            await asyncio.sleep(5)
     try:
         if not await conn.fetchval("SELECT 1 FROM pg_database WHERE datname = $1", name):
             await conn.execute(f'CREATE DATABASE "{name}"')
@@ -180,11 +248,22 @@ async def _infrastructure() -> AsyncIterator[None]:
                     "`docker compose -p careerpilot-dev -f infrastructure/docker/compose.dev.yml up -d postgres redis`", returncode=3)
     import redis.asyncio as aioredis
 
-    r = aioredis.from_url(_redis, socket_timeout=3)
-    try:
-        await r.flushdb()
-    finally:
-        await r.aclose()
+    # the cache shares a Docker VM with other projects: one slow answer must not turn every test into an error
+    last: Exception | None = None
+    for attempt in range(8):
+        r = aioredis.from_url(_redis, socket_timeout=20, socket_connect_timeout=20)
+        try:
+            await r.flushdb()
+            last = None
+            break
+        except Exception as e:  # noqa: BLE001 - reported below if it never succeeds
+            last = e
+            await asyncio.sleep(5 + 5 * attempt)
+        finally:
+            with contextlib.suppress(Exception):
+                await r.aclose()
+    if last is not None:
+        pytest.exit(f"Redis is not answering for the test cache ({type(last).__name__}: {last}); nothing was run", returncode=3)
     yield
     from cp_api.db import dispose
     from cp_api.deps import close_redis
@@ -203,14 +282,14 @@ def sandbox_process() -> Iterator[str]:
         log = open(DATA_DIR / "sandbox.log", "w", encoding="utf-8")  # noqa: SIM115
         proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "cp_sandbox.app:app", "--host", "127.0.0.1", "--port", port,  # noqa: S603
                                  "--log-level", "warning"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
-        deadline = time.time() + 60
+        deadline = time.time() + 300  # imports alone have taken over a minute when this machine is busy
         while time.time() < deadline and not _sandbox_healthy(SANDBOX_URL):
             if proc.poll() is not None:
                 raise RuntimeError("the sandbox service exited during start; see .cache/test-data/sandbox.log")
             time.sleep(0.2)
         if not _sandbox_healthy(SANDBOX_URL):
             proc.kill()
-            raise RuntimeError("the sandbox service did not start within 60 s")
+            raise RuntimeError("the sandbox service did not start within 300 s; see .cache/test-data/sandbox.log")
     yield SANDBOX_URL
     if proc is not None:
         proc.terminate()
@@ -257,6 +336,29 @@ class Sandbox:
         r = await self.http.get("/_control/llm/requests", params={"slot": slot} if slot else None)
         return r.json()["requests"]
 
+    def stt_url(self, slot: str, kind: str = "sandbox") -> str:
+        tail = {"sandbox": "", "whisper": "/whisper/v1", "azure_speech": "/azure", "google_speech": "/google", "deepgram": "/deepgram",
+                "aws_transcribe": "/aws", "custom": "/custom"}
+        return f"{self.base}/stt/{slot}{tail[kind]}"
+
+    async def speech(self, audio: Any, transcript: str, speakers: list[str] | None = None) -> str:
+        """Tell the speech simulators what is said in ``audio``. Registered for the clip as sent (trimmed to speech) and whole."""
+        from cp_gateway import speech as sp
+
+        sent = sp.trim_to_speech(audio, sp.voice_activity(audio))
+        for clip in {sent.sha256: sent, audio.sha256: audio}.values():
+            r = await self.http.post("/_control/stt/fixtures", json={"audio_sha256": clip.sha256, "transcript": transcript, "speakers": speakers})
+            r.raise_for_status()
+        return sent.sha256
+
+    async def stt(self, slot: str, **control: Any) -> None:
+        await self.llm(f"stt-{slot}", **control)
+
+    async def stt_requests(self, slot: str | None = None) -> list[dict[str, Any]]:
+        r = await self.http.get("/_control/llm/requests", params={"slot": slot} if slot else None)
+        r.raise_for_status()
+        return r.json()["stt"]
+
     async def aclose(self) -> None:
         await self.http.aclose()
 
@@ -294,6 +396,7 @@ class Api:
 
         n = next(_ip)
         self.ip = ip or f"10.{(n >> 16) & 255}.{(n >> 8) & 255}.{n & 255}"
+        self.app = app
         self.http = httpx.AsyncClient(transport=httpx.ASGITransport(app=app, client=(self.ip, 50000)), base_url="http://testserver", timeout=120)
         self.csrf: str | None = None
         self.user: dict[str, Any] = {}
@@ -308,6 +411,22 @@ class Api:
     @property
     def user_id(self) -> uuid.UUID:
         return uuid.UUID(self.user["id"])
+
+    @contextlib.asynccontextmanager
+    async def stream(self, method: str, path: str, **kw: Any) -> Any:
+        """A response whose body arrives as the application sends it. Leaving the block disconnects the client,
+        which the application sees as a closed connection (see ``tests.helpers.StreamingASGITransport``)."""
+        import httpx
+
+        from tests.helpers import StreamingASGITransport
+
+        headers = dict(kw.pop("headers", {}) or {})
+        if self.csrf and method.upper() not in ("GET", "HEAD", "OPTIONS"):
+            headers.setdefault("x-csrf-token", self.csrf)
+        url = path if path.startswith("/api") else f"/api{path}"
+        async with httpx.AsyncClient(transport=StreamingASGITransport(self.app, client=(self.ip, 50000)), base_url="http://testserver",
+                                     timeout=120, cookies=self.http.cookies) as client, client.stream(method, url, headers=headers, **kw) as resp:
+            yield resp
 
     async def request(self, method: str, path: str, *, expect: int | tuple[int, ...] | None = None, **kw: Any) -> Any:
         headers = dict(kw.pop("headers", {}) or {})

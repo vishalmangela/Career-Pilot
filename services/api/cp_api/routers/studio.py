@@ -34,7 +34,7 @@ class LetterIn(BaseModel):
     letter_id: uuid.UUID | None = None
 
 
-@router.get("/variants")
+@router.get("/variants", dependencies=[Depends(get_ctx)])  # a catalogue, but only for people who are signed in
 async def variants() -> dict[str, Any]:
     return {"variants": studio.variants(), "lengths": ["one_page", "two_page", "executive"],
             "disclaimer": studio.ATS_DISCLAIMER}

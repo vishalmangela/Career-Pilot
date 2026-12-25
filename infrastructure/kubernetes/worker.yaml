@@ -1,0 +1,128 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: careerpilot-worker
+  namespace: careerpilot
+  labels:
+    app.kubernetes.io/name: careerpilot
+    app.kubernetes.io/component: worker
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: careerpilot
+      app.kubernetes.io/component: worker
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: careerpilot
+        app.kubernetes.io/component: worker
+        careerpilot.io/data-volume: "true"
+    spec:
+      automountServiceAccountToken: false
+      # the worker finishes running activities for up to 20 s after SIGTERM
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      affinity:
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  careerpilot.io/data-volume: "true"
+      initContainers:
+        - name: wait-for-migrations
+          image: careerpilot-worker:0.1.0
+          command: ["sh", "-c"]
+          args:
+            - until python -m alembic current 2>/dev/null | grep -q "(head)"; do echo "waiting for the migration job"; sleep 5; done
+          env: &app-env
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: careerpilot-secrets
+                  key: postgres-password
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: careerpilot-secrets
+                  key: redis-password
+            - name: CP_DATABASE_URL
+              value: postgresql+asyncpg://careerpilot:$(POSTGRES_PASSWORD)@careerpilot-postgres:5432/careerpilot
+            - name: CP_REDIS_URL
+              value: redis://:$(REDIS_PASSWORD)@careerpilot-redis:6379/0
+            - name: CP_MASTER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: careerpilot-secrets
+                  key: master-key
+          envFrom: &app-env-from
+            - configMapRef:
+                name: careerpilot-config
+            - secretRef:
+                name: careerpilot-app-secrets
+                optional: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 192Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext: &container-security
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      containers:
+        - name: worker
+          image: careerpilot-worker:0.1.0
+          # "--standalone" = no Temporal (matches CP_TEMPORAL_ENABLED=false in configmap.yaml). Remove it to run
+          # as a Temporal worker; the process then exits with status 2 if Temporal is unreachable for 30 s.
+          args: ["python", "-m", "cp_worker", "--standalone"]
+          env: *app-env
+          envFrom: *app-env-from
+          # The worker has no HTTP port. It writes "cp:worker:heartbeat" to Redis (180 s expiry) while it is alive.
+          livenessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - import os,sys,redis; sys.exit(0 if redis.Redis.from_url(os.environ['CP_REDIS_URL'], socket_timeout=5).get('cp:worker:heartbeat') else 1)
+            initialDelaySeconds: 180
+            periodSeconds: 60
+            timeoutSeconds: 15
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              cpu: "2"
+              memory: 1536Mi
+          securityContext: *container-security
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: careerpilot-data
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi

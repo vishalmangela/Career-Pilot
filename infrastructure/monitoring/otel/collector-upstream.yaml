@@ -1,0 +1,61 @@
+# CareerPilot AI — OpenTelemetry Collector, variant that also forwards traces to a tracing backend over OTLP/HTTP.
+#
+# Select it with CP_OTEL_CONFIG=collector-upstream.yaml and set, in the env file:
+#   CP_OTEL_UPSTREAM_ENDPOINT        base URL of the backend's OTLP/HTTP endpoint, e.g. https://otlp.example.com:4318
+#   CP_OTEL_UPSTREAM_AUTHORIZATION   value of the Authorization header the backend expects (may be empty)
+#
+# Spans leave the installation with this variant. The API redacts personal data from log lines, and span
+# attributes carry route templates and correlation ids rather than request bodies, but review what your backend
+# receives before enabling it. No tracing backend has been verified from this repository.
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 384
+    spike_limit_mib: 96
+
+connectors:
+  span_metrics:
+    histogram:
+      explicit:
+        buckets: [10ms, 25ms, 50ms, 100ms, 250ms, 500ms, 1s, 2s, 4s, 8s, 15s]
+    metrics_flush_interval: 30s
+    metrics_expiration: 30m
+    aggregation_cardinality_limit: 2000
+
+exporters:
+  debug:
+    verbosity: basic
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    metric_expiration: 30m
+  otlp_http/upstream:
+    endpoint: ${env:CP_OTEL_UPSTREAM_ENDPOINT}
+    headers:
+      Authorization: ${env:CP_OTEL_UPSTREAM_AUTHORIZATION}
+    sending_queue:
+      queue_size: 1000
+      batch:
+        flush_timeout: 2s
+
+service:
+  extensions: [health_check]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter]
+      exporters: [span_metrics, debug, otlp_http/upstream]
+    metrics/spans:
+      receivers: [span_metrics]
+      exporters: [prometheus]

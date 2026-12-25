@@ -1,400 +1,6 @@
 {
  "runs": [
   {
-   "at": "2026-12-24T14:18:29+00:00",
-   "command": "pytest tests/acceptance/test_first_path.py -x -q -p no:cacheprovider",
-   "counts": {
-    "error": 1
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T141759Z-5bbf22",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T14:19:06+00:00",
-   "command": "pytest tests/acceptance/test_first_path.py -x -q -p no:cacheprovider",
-   "counts": {
-    "failed": 1
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T141846Z-fe486b",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T14:19:45+00:00",
-   "command": "pytest tests/explore_tmp.py -x -q -s -p no:cacheprovider",
-   "counts": {
-    "failed": 1
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T141921Z-f28026",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T14:20:19+00:00",
-   "command": "pytest tests/explore_tmp.py -x -q -s -p no:cacheprovider",
-   "counts": {
-    "error": 1
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T142014Z-36ae29",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T14:20:47+00:00",
-   "command": "pytest tests/explore_tmp.py -x -q -s -p no:cacheprovider",
-   "counts": {
-    "passed": 1
-   },
-   "exit_status": 0,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T142027Z-e44c6a",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T14:21:37+00:00",
-   "command": "pytest tests/acceptance/test_first_path.py -x -q -p no:cacheprovider",
-   "counts": {
-    "failed": 1
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T142113Z-8e04cb",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T14:22:18+00:00",
-   "command": "pytest tests/acceptance/test_first_path.py -x -q -p no:cacheprovider",
-   "counts": {
-    "failed": 1
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T142156Z-508c44",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T14:22:48+00:00",
-   "command": "pytest tests/acceptance/test_first_path.py -x -q -p no:cacheprovider",
-   "counts": {
-    "failed": 1
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T142226Z-ba2285",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T14:24:46+00:00",
-   "command": "pytest tests/acceptance/test_first_path.py -x -q -p no:cacheprovider",
-   "counts": {
-    "passed": 1
-   },
-   "exit_status": 0,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T142259Z-4ca13b",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T14:27:13+00:00",
-   "command": "pytest tests/acceptance/test_first_path.py -x -q -p no:cacheprovider --durations=3",
-   "counts": {
-    "passed": 1
-   },
-   "exit_status": 0,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T142649Z-b16e5c",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T14:35:52+00:00",
-   "command": "pytest tests/acceptance/test_first_path.py -x -q -p no:cacheprovider",
-   "counts": {
-    "passed": 1
-   },
-   "exit_status": 0,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T143532Z-2e53f7",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T15:01:29+00:00",
-   "command": "pytest tests/acceptance/test_gateway.py -x -q -p no:cacheprovider",
-   "counts": {
-    "failed": 1
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T150105Z-a837d3",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T15:02:09+00:00",
-   "command": "pytest tests/acceptance/test_gateway.py -x -q -p no:cacheprovider",
-   "counts": {
-    "failed": 1
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T150148Z-ff222d",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T15:02:47+00:00",
-   "command": "pytest tests/acceptance/test_gateway.py -x -q -p no:cacheprovider",
-   "counts": {
-    "failed": 1
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T150224Z-d7cf98",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T15:03:27+00:00",
-   "command": "pytest tests/acceptance/test_gateway.py -x -q -p no:cacheprovider",
-   "counts": {
-    "failed": 1
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T150304Z-37f2a3",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T15:04:02+00:00",
-   "command": "pytest tests/acceptance/test_gateway.py -x -q -p no:cacheprovider",
-   "counts": {
-    "failed": 1
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T150338Z-80b002",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T15:04:40+00:00",
-   "command": "pytest tests/acceptance/test_gateway.py -x -q -p no:cacheprovider",
-   "counts": {
-    "error": 1,
-    "passed": 1
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T150413Z-62e6ba",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T15:05:18+00:00",
-   "command": "pytest tests/acceptance/test_gateway.py -x -q -p no:cacheprovider",
-   "counts": {
-    "failed": 1,
-    "passed": 1
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T150449Z-9e8d6a",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T15:05:57+00:00",
-   "command": "pytest tests/acceptance/test_gateway.py -x -q -p no:cacheprovider",
-   "counts": {
-    "passed": 4
-   },
-   "exit_status": 0,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T150526Z-a2f893",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T15:06:58+00:00",
-   "command": "pytest tests/contract tests/unit -x -q -p no:cacheprovider",
-   "counts": {
-    "failed": 1,
-    "passed": 25
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T150644Z-cb8794",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T15:07:24+00:00",
-   "command": "pytest tests/contract tests/unit -q -p no:cacheprovider",
-   "counts": {
-    "passed": 30
-   },
-   "exit_status": 0,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T150712Z-18c6b1",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T15:08:11+00:00",
-   "command": "pytest tests/acceptance -q -p no:cacheprovider",
-   "counts": {
-    "passed": 5
-   },
-   "exit_status": 0,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T150732Z-d7d2a4",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T15:16:51+00:00",
-   "command": "pytest tests/security -x -q -p no:cacheprovider",
-   "counts": {
-    "failed": 1
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T151618Z-8ac8c9",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T15:17:29+00:00",
-   "command": "pytest tests/security -q -p no:cacheprovider",
-   "counts": {
-    "failed": 3,
-    "passed": 8
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T151702Z-3febd3",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T15:18:21+00:00",
-   "command": "pytest tests/security -q -p no:cacheprovider",
-   "counts": {
-    "passed": 11
-   },
-   "exit_status": 0,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T151753Z-fa06b2",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T15:19:26+00:00",
-   "command": "pytest tests -q -p no:cacheprovider",
-   "counts": {
-    "passed": 46
-   },
-   "exit_status": 0,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T151830Z-8cafe9",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T15:20:35+00:00",
-   "command": "pytest tests -q -p no:cacheprovider",
-   "counts": {
-    "passed": 46
-   },
-   "exit_status": 0,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T151954Z-2489ea",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T15:21:01+00:00",
-   "command": "pytest tests -q -p no:cacheprovider",
-   "counts": {
-    "error": 46
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T152051Z-2321b3",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T15:21:14+00:00",
-   "command": "pytest tests/unit -q -p no:cacheprovider -x",
-   "counts": {
-    "error": 1
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T152110Z-d59e97",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T15:22:03+00:00",
-   "command": "pytest tests -q -p no:cacheprovider",
-   "counts": {
-    "passed": 46
-   },
-   "exit_status": 0,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T152125Z-f2a8bb",
-   "venue": "host"
-  },
-  {
    "at": "2026-12-24T15:25:17+00:00",
    "command": "pytest tests -q -p no:cacheprovider",
    "counts": {
@@ -433,33 +39,939 @@
    "python": "3.12.13",
    "run_id": "20261224T152648Z-6d2b47",
    "venue": "host"
+  },
+  {
+   "at": "2026-12-24T15:32:03+00:00",
+   "command": "pytest tests/security tests/unit tests/contract -q -p no:cacheprovider",
+   "counts": {
+    "passed": 44
+   },
+   "exit_status": 0,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T153129Z-91b102",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T15:35:09+00:00",
+   "command": "pytest tests/acceptance/test_automation.py -x -q -p no:cacheprovider",
+   "counts": {
+    "passed": 1
+   },
+   "exit_status": 0,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T153427Z-1e948b",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T15:37:51+00:00",
+   "command": "pytest tests/acceptance/test_automation.py -x -q -p no:cacheprovider -k test_20",
+   "counts": {
+    "failed": 1
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T153655Z-20162e",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T15:38:49+00:00",
+   "command": "pytest tests/acceptance/test_automation.py -x -q -p no:cacheprovider -k test_20",
+   "counts": {
+    "failed": 1
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T153804Z-6bc507",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T15:40:59+00:00",
+   "command": "pytest tests/acceptance/test_automation.py -x -q -p no:cacheprovider -k test_20",
+   "counts": {
+    "failed": 1
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T153917Z-718870",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T15:47:52+00:00",
+   "command": "pytest tests/acceptance/test_automation.py -x -q -p no:cacheprovider -k test_20 --durations=5",
+   "counts": {
+    "failed": 1
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T154403Z-562ad3",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T15:59:10+00:00",
+   "command": "pytest tests/acceptance/test_automation.py -q -p no:cacheprovider --durations=6",
+   "counts": {
+    "failed": 1,
+    "passed": 2
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T155309Z-4a707c",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T16:10:43+00:00",
+   "command": "pytest tests/contract/test_job_feeds.py tests/unit -q -p no:cacheprovider -x",
+   "counts": {
+    "failed": 1
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T160900Z-03ba01",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T16:17:35+00:00",
+   "command": "pytest tests/contract/test_job_feeds.py tests/acceptance/test_discovery.py tests/acceptance/test_automation.py -q -p no:cacheprovider --durations=8",
+   "counts": {
+    "failed": 2,
+    "passed": 9
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T161235Z-0fb980",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T16:42:03+00:00",
+   "command": "pytest tests/acceptance/test_worker.py tests/acceptance/test_analytics.py tests/acceptance/test_discovery.py -q -p no:cacheprovider --durations=8",
+   "counts": {
+    "failed": 3,
+    "passed": 6
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T163528Z-d2e82b",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T16:57:53+00:00",
+   "command": "pytest tests/acceptance/test_assistant.py tests/acceptance/test_analytics.py tests/acceptance/test_worker.py tests/acceptance/test_discovery.py -q -p no:cacheprovider --durations=8",
+   "counts": {
+    "failed": 3,
+    "passed": 8
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T164827Z-83aa3f",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T17:31:35+00:00",
+   "command": "pytest tests/unit tests/contract tests/security tests/acceptance -q -p no:cacheprovider --durations=10",
+   "counts": {
+    "failed": 5,
+    "passed": 63
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T170205Z-db6544",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T17:46:36+00:00",
+   "command": "pytest tests/unit/test_speech.py tests/contract/test_speech_adapters.py tests/acceptance/test_live_audio.py tests/acceptance/test_first_path.py tests/acceptance/test_assistant.py tests/acceptance/test_analytics.py::test_analytics_use_actual_records_and_show_their_denominators tests/acceptance/test_worker.py -q -p no:cacheprovider --durations=12",
+   "counts": {
+    "error": 16,
+    "passed": 11,
+    "skipped": 1
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T173736Z-2a145e",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T17:54:50+00:00",
+   "command": "pytest tests/unit/test_speech.py tests/contract/test_speech_adapters.py tests/acceptance/test_live_audio.py tests/acceptance/test_first_path.py tests/acceptance/test_assistant.py tests/acceptance/test_analytics.py::test_analytics_use_actual_records_and_show_their_denominators -q -p no:cacheprovider --durations=12 -rs",
+   "counts": {
+    "error": 1,
+    "failed": 6,
+    "passed": 17,
+    "skipped": 1
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T174853Z-422978",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T17:57:17+00:00",
+   "command": "pytest tests/acceptance/test_live_audio.py tests/acceptance/test_profile_documents.py tests/acceptance/test_assistant.py tests/acceptance/test_analytics.py::test_analytics_use_actual_records_and_show_their_denominators -q -p no:cacheprovider --durations=12 -rs",
+   "counts": {
+    "error": 15
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T175708Z-1680e4",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T18:05:11+00:00",
+   "command": "pytest tests/acceptance/test_live_audio.py tests/acceptance/test_profile_documents.py tests/acceptance/test_assistant.py tests/acceptance/test_analytics.py::test_analytics_use_actual_records_and_show_their_denominators -q -p no:cacheprovider --durations=12 -rs",
+   "counts": {
+    "failed": 8,
+    "passed": 7
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T175811Z-c7ccaa",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T18:28:16+00:00",
+   "command": "pytest tests/acceptance/test_profile_documents.py tests/acceptance/test_live_audio.py::test_44_provider_outage_during_a_session tests/acceptance/test_live_audio.py::test_45_allowed_local_fallback_and_safe_failure_without_it tests/acceptance/test_assistant.py tests/acceptance/test_applications.py -q -p no:cacheprovider --durations=12 -rs",
+   "counts": {
+    "failed": 11,
+    "passed": 5
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "run_id": "20261224T181524Z-33a908",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T19:32:27+00:00",
+   "command": "pytest tests/acceptance/test_live_audio.py tests/acceptance/test_profile_documents.py tests/acceptance/test_applications.py tests/acceptance/test_interview.py tests/acceptance/test_latency.py tests/acceptance/test_security_privacy.py tests/acceptance/test_end_to_end.py tests/load -k test_34_ or test_44_ or test_45_ or test_03_ or test_05_ or test_12_ or test_13_ or test_16_ or test_interview or test_latency or test_security_privacy or test_end_to_end or test_load -q -p no:cacheprovider --durations=25 -rs",
+   "counts": {
+    "error": 33
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "revision": "faec0d3+changes",
+   "run_id": "20261224T193022Z-873aed",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T20:17:42+00:00",
+   "command": "pytest tests/acceptance/test_live_audio.py tests/acceptance/test_profile_documents.py tests/acceptance/test_applications.py tests/acceptance/test_interview.py tests/acceptance/test_latency.py tests/acceptance/test_security_privacy.py tests/acceptance/test_end_to_end.py tests/load -k test_34_ or test_44_ or test_45_ or test_03_ or test_05_ or test_12_ or test_13_ or test_16_ or test_interview or test_latency or test_security_privacy or test_end_to_end or test_load -q -p no:cacheprovider --durations=25 -rs",
+   "counts": {
+    "failed": 23,
+    "passed": 10
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "revision": "faec0d3+changes",
+   "run_id": "20261224T195746Z-7970a2",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T21:08:02+00:00",
+   "command": "pytest tests/unit/test_claims.py tests/acceptance/test_live_audio.py tests/acceptance/test_profile_documents.py tests/acceptance/test_applications.py tests/acceptance/test_interview.py tests/acceptance/test_latency.py tests/acceptance/test_security_privacy.py tests/acceptance/test_end_to_end.py -k test_claims or test_44_ or test_45_ or test_03_ or test_05_ or test_12_ or test_13_ or test_16_ or test_32_ or test_40_ or test_41_ or test_17_ or test_49_ or test_50_ or test_51_ or test_52_ or test_54_ or test_18_ or test_46_ or test_security_privacy or test_end_to_end -q -p no:cacheprovider --durations=10 -rs",
+   "counts": {
+    "failed": 11,
+    "passed": 17
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "revision": "faec0d3+changes",
+   "run_id": "20261224T202726Z-3a4339",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T21:39:52+00:00",
+   "command": "pytest tests/unit/test_regressions.py tests/unit/test_claims.py tests/acceptance/test_profile_documents.py tests/acceptance/test_applications.py tests/acceptance/test_interview.py tests/acceptance/test_security_privacy.py tests/acceptance/test_end_to_end.py -k test_regressions or test_claims or test_03_ or test_13_ or test_16_ or test_41_ or test_50_ or test_51_ or test_security_privacy or test_end_to_end -q -p no:cacheprovider --durations=10 -rs",
+   "counts": {
+    "failed": 6,
+    "passed": 22
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "revision": "faec0d3+changes",
+   "run_id": "20261224T211334Z-f75e62",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T21:57:29+00:00",
+   "command": "pytest tests/unit/test_regressions.py tests/acceptance/test_profile_documents.py tests/acceptance/test_applications.py tests/acceptance/test_interview.py tests/acceptance/test_security_privacy.py tests/acceptance/test_assistant.py -k test_regressions or test_04_ or test_11_ or test_13_ or test_14_ or test_15_ or test_16_ or test_41_ or test_21_ or test_22_ or test_29_ or test_30_ or test_assistant -q -p no:cacheprovider --durations=10 -rs",
+   "counts": {
+    "failed": 4,
+    "passed": 43
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "revision": "faec0d3+changes",
+   "run_id": "20261224T214736Z-95a2cd",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T22:06:12+00:00",
+   "command": "pytest tests/unit/test_regressions.py tests/acceptance/test_applications.py tests/acceptance/test_security_privacy.py -k test_regressions or test_16_ or test_21_ or test_22_ or test_29_ -q -p no:cacheprovider --durations=6 -rs",
+   "counts": {
+    "failed": 3,
+    "passed": 36
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "revision": "faec0d3+changes",
+   "run_id": "20261224T220004Z-f32421",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T22:15:41+00:00",
+   "command": "pytest tests/unit/test_regressions.py tests/acceptance/test_security_privacy.py -k test_regressions or test_21_ or test_22_ or test_29_ or test_30_ -q -p no:cacheprovider --durations=6 -rs",
+   "counts": {
+    "failed": 2,
+    "passed": 46
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "revision": "faec0d3+changes",
+   "run_id": "20261224T221303Z-2de554",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T22:23:58+00:00",
+   "command": "pytest tests/unit/test_regressions.py tests/security/test_review_fixes.py tests/acceptance/test_security_privacy.py -k test_regressions or test_review_fixes or test_22_ or test_29_ -q -vv -p no:cacheprovider --durations=6 -rs",
+   "counts": {
+    "passed": 63
+   },
+   "exit_status": 0,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "revision": "faec0d3+changes",
+   "run_id": "20261224T222125Z-7e36c3",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T22:25:15+00:00",
+   "command": "pytest tests/unit/test_regressions.py -q -p no:cacheprovider -k facts_list or limits_never or commits_before or csrf or vault or stated or sign_in_routes -x",
+   "counts": {
+    "passed": 13
+   },
+   "exit_status": 0,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "revision": "faec0d3+changes",
+   "run_id": "20261224T222454Z-c03dbe",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T23:21:08+00:00",
+   "command": "pytest tests/acceptance/test_operations.py -q -p no:cacheprovider --durations=5 -rs",
+   "counts": {
+    "failed": 3
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "revision": "faec0d3+changes",
+   "run_id": "20261224T230044Z-cc875f",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T23:31:02+00:00",
+   "command": "pytest tests/acceptance/test_operations.py -q -p no:cacheprovider --durations=5 -rs",
+   "counts": {
+    "passed": 3
+   },
+   "exit_status": 0,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "results_of_removed_tests_dropped": 0,
+   "revision": "faec0d3+changes",
+   "run_id": "20261224T232143Z-569f40",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T23:35:49+00:00",
+   "command": "pytest tests/acceptance/test_operations.py -q -p no:cacheprovider -k at06 -rs",
+   "counts": {
+    "passed": 1
+   },
+   "exit_status": 0,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "results_of_removed_tests_dropped": 0,
+   "revision": "faec0d3+changes",
+   "run_id": "20261224T233241Z-a6e051",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T23:47:18+00:00",
+   "command": "pytest tests/acceptance/test_operations.py -q -p no:cacheprovider -k at06 or reads_text -rs",
+   "counts": {
+    "passed": 2
+   },
+   "exit_status": 0,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "results_of_removed_tests_dropped": 0,
+   "revision": "faec0d3+changes",
+   "run_id": "20261224T234342Z-cb51fd",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T23:53:39+00:00",
+   "command": "pytest tests/acceptance/test_operations.py -q -p no:cacheprovider -k at28 or at24 or at23 -rs",
+   "counts": {
+    "failed": 1,
+    "passed": 2
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "results_of_removed_tests_dropped": 0,
+   "revision": "faec0d3+changes",
+   "run_id": "20261224T234800Z-7c3026",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-24T23:58:09+00:00",
+   "command": "pytest tests/acceptance/test_operations.py -q -p no:cacheprovider -k at28 or at24 or at23 -rs",
+   "counts": {
+    "failed": 2,
+    "passed": 1
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "results_of_removed_tests_dropped": 0,
+   "revision": "faec0d3+changes",
+   "run_id": "20261224T235438Z-1daf3e",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-25T00:06:15+00:00",
+   "command": "pytest tests/acceptance/test_operations.py -q -p no:cacheprovider -k at28 or at24 or at23 -rs",
+   "counts": {
+    "passed": 3
+   },
+   "exit_status": 0,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "results_of_removed_tests_dropped": 0,
+   "revision": "faec0d3+changes",
+   "run_id": "20261225T000011Z-3bf702",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-25T00:22:52+00:00",
+   "command": "pytest tests/unit/test_regressions.py tests/acceptance/test_interview.py -k regressions or test_49 or test_17 -q -p no:cacheprovider -rs",
+   "counts": {
+    "passed": 54
+   },
+   "exit_status": 0,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "results_of_removed_tests_dropped": 0,
+   "revision": "faec0d3+changes",
+   "run_id": "20261225T002144Z-e9ca5f",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-25T00:40:49+00:00",
+   "command": "pytest tests/unit tests/contract tests/security tests/acceptance tests/load -q -p no:cacheprovider --durations=25 -rs",
+   "counts": {
+    "failed": 1,
+    "passed": 187,
+    "skipped": 1
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "results_of_removed_tests_dropped": 1,
+   "revision": "faec0d3+changes",
+   "run_id": "20261225T002301Z-744190",
+   "scope": "full",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-25T00:45:10+00:00",
+   "command": "pytest tests/unit/test_regressions.py tests/acceptance/test_latency.py -q -p no:cacheprovider -rs",
+   "counts": {
+    "passed": 57
+   },
+   "exit_status": 0,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "results_of_removed_tests_dropped": 0,
+   "revision": "faec0d3+changes",
+   "run_id": "20261225T004400Z-5c529f",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-25T01:04:24+00:00",
+   "command": "pytest tests/unit tests/contract tests/security tests/acceptance tests/load -q -p no:cacheprovider --durations=25 -rs",
+   "counts": {
+    "passed": 189,
+    "skipped": 1
+   },
+   "exit_status": 0,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "results_of_removed_tests_dropped": 0,
+   "revision": "faec0d3+changes",
+   "run_id": "20261225T004519Z-7f109c",
+   "scope": "full",
+   "venue": "host"
   }
  ],
  "tests": {
+  "tests/acceptance/test_analytics.py::test_analytics_use_actual_records_and_show_their_denominators": {
+   "acceptance": null,
+   "at": "2026-12-25T00:46:13+00:00",
+   "duration_s": 8.766,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_analytics.py::test_analytics_use_actual_records_and_show_their_denominators",
+   "notes": {
+    "_first_job": "2c00b9e9-3d21-4d73-a49a-406b568a1b4f",
+    "applications": 5,
+    "empty_account_rates": "null",
+    "jobs": 6,
+    "model_calls": 1,
+    "offer_rate": "1/4",
+    "response_rate": "3/4",
+    "skill_sample": 6,
+    "submitted": 4
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_analytics.py::test_event_stream_is_authenticated_scoped_and_carries_ids_only": {
+   "acceptance": null,
+   "at": "2026-12-25T00:46:40+00:00",
+   "duration_s": 18.391,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_analytics.py::test_event_stream_is_authenticated_scoped_and_carries_ids_only",
+   "notes": {
+    "closed_on_revocation": true,
+    "cross_tenant_leak": false,
+    "events_seen": [
+     "ready",
+     "job.imported",
+     "reconnect"
+    ],
+    "payload_keys": [
+     "at",
+     "id",
+     "job_id",
+     "topic"
+    ]
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_analytics.py::test_reports_export_as_csv_excel_and_pdf_from_the_same_records": {
+   "acceptance": null,
+   "at": "2026-12-25T00:46:21+00:00",
+   "duration_s": 8.015,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_analytics.py::test_reports_export_as_csv_excel_and_pdf_from_the_same_records",
+   "notes": {
+    "bytes": 598627,
+    "files": 24,
+    "formats": 3,
+    "reports": 8
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_applications.py::test_11_the_correct_employer_specific_resume_is_attached": {
+   "acceptance": 11,
+   "at": "2026-12-25T00:46:43+00:00",
+   "duration_s": 2.878,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_applications.py::test_11_the_correct_employer_specific_resume_is_attached",
+   "notes": {
+    "files_a": [
+     "AaravDeshmukh_HarbourlineTechnologies_VpCloud_20261225_v01.pdf",
+     "AaravDeshmukh_HarbourlineTechnologies_CoverletterVpCloud_20261225_v01.pdf"
+    ],
+    "files_b": [
+     "AaravDeshmukh_CorvaneDigital_CloudOperationsHead_20261225_v01.pdf",
+     "AaravDeshmukh_CorvaneDigital_CoverletterCloudOperationsHead_20261225_v01.pdf"
+    ]
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_applications.py::test_12_unapproved_sends_are_blocked_and_edits_invalidate_approvals": {
+   "acceptance": 12,
+   "at": "2026-12-25T00:46:48+00:00",
+   "duration_s": 5.032,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_applications.py::test_12_unapproved_sends_are_blocked_and_edits_invalidate_approvals",
+   "notes": {
+    "email_approvals": {
+     "expired": 1,
+     "invalidated_by_edit": 2,
+     "rejected": 1,
+     "used": 1
+    },
+    "sandbox_applications": 1,
+    "sandbox_mail": 1
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_applications.py::test_13_submission_through_the_authorised_sandbox_connector": {
+   "acceptance": 13,
+   "at": "2026-12-25T00:46:55+00:00",
+   "duration_s": 6.615,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_applications.py::test_13_submission_through_the_authorised_sandbox_connector",
+   "notes": {
+    "external_ref": "SBX-APP-000001",
+    "files": [
+     "AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CloudOperationsHead_20261225_v01.pdf",
+     "AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CoverletterCloudOperationsHead_20261225_v01.pdf"
+    ],
+    "live_verified": false,
+    "manual_board": "linkedin: manual confirmation only"
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_applications.py::test_14_no_duplicate_submission_under_concurrent_workers": {
+   "acceptance": 14,
+   "at": "2026-12-25T00:46:58+00:00",
+   "duration_s": 3.55,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_applications.py::test_14_no_duplicate_submission_under_concurrent_workers",
+   "notes": {
+    "applications_created": 1,
+    "concurrent_selects": 6,
+    "concurrent_submits": 8,
+    "destination_requests": 1,
+    "dispatched": 1
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_applications.py::test_15_a_timeout_is_reconciled_and_never_resubmitted_blindly": {
+   "acceptance": 15,
+   "at": "2026-12-25T00:47:09+00:00",
+   "duration_s": 10.146,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_applications.py::test_15_a_timeout_is_reconciled_and_never_resubmitted_blindly",
+   "notes": {
+    "connector_timeout_s": 1.5,
+    "lookup_unavailable": "held as uncertain; nothing re-sent",
+    "never_arrived": {
+     "requests": 2,
+     "same_idempotency_key": true,
+     "stored_once": true
+    },
+    "stored_but_timed_out": {
+     "requests": 1,
+     "result": "receipt recorded by lookup"
+    }
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_applications.py::test_16_replies_are_classified_update_status_and_cancel_followups": {
+   "acceptance": 16,
+   "at": "2026-12-25T00:47:45+00:00",
+   "duration_s": 36.045,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_applications.py::test_16_replies_are_classified_update_status_and_cancel_followups",
+   "notes": {
+    "ambiguous": "held for review",
+    "classified": {
+     "assessment": "screening",
+     "document_request": "responded",
+     "offer": "offer",
+     "other": "responded",
+     "receipt": "submitted",
+     "rejection": "rejected",
+     "shortlist": "screening"
+    },
+    "interview": "created from the invitation",
+    "mail": "sandbox mail sink",
+    "opt_out": "suppressed",
+    "permanent_bounce": "suppressed"
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_assistant.py::test_assistant_answers_from_records_and_never_acts": {
+   "acceptance": null,
+   "at": "2026-12-25T00:47:54+00:00",
+   "duration_s": 8.578,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_assistant.py::test_assistant_answers_from_records_and_never_acts",
+   "notes": {
+    "external_effects": 0,
+    "model_rewrites_accepted": 1,
+    "model_rewrites_discarded": 1,
+    "questions": 25,
+    "refused_actions": 6
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_assistant.py::test_planner_is_bounded_and_driven_only_by_the_question": {
+   "acceptance": null,
+   "at": "2026-12-25T00:47:54+00:00",
+   "duration_s": 0.0,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_assistant.py::test_planner_is_bounded_and_driven_only_by_the_question",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_automation.py::test_19_compile_and_simulate_the_8am_policy": {
+   "acceptance": 19,
+   "at": "2026-12-25T00:47:55+00:00",
+   "duration_s": 1.483,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_automation.py::test_19_compile_and_simulate_the_8am_policy",
+   "notes": {
+    "excluded": 4,
+    "matched": [
+     "0972e3b2-8feb-4b61-a178-6b9821b31682",
+     "454d7215-6b36-408b-9bd5-89f7db14bee0"
+    ],
+    "next_runs": [
+     "2026-12-25T02:30:00+00:00",
+     "2026-12-26T02:30:00+00:00",
+     "2026-12-27T02:30:00+00:00"
+    ],
+    "scores": {
+     "bengaluru": 90.0,
+     "mumbai": 95.0,
+     "other_title": 95.0,
+     "pune_old": 95.0,
+     "remote": 90.0,
+     "weak": 49.4
+    }
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_automation.py::test_20_schedule_daily_caps_and_emergency_stop": {
+   "acceptance": 20,
+   "at": "2026-12-25T00:48:06+00:00",
+   "duration_s": 10.224,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_automation.py::test_20_schedule_daily_caps_and_emergency_stop",
+   "notes": {
+    "emails_cap": 2,
+    "first_fire": "2026-12-25T02:30:00+00:00",
+    "next_fire": "2026-12-26T02:30:00+00:00",
+    "runs": 4,
+    "sent_after_first_run": 2,
+    "sent_before_stop_took_effect": 1,
+    "sent_total": 4
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_automation.py::test_27_recover_interrupted_run_without_duplicate_effects": {
+   "acceptance": 27,
+   "at": "2026-12-25T00:48:14+00:00",
+   "duration_s": 7.65,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_automation.py::test_27_recover_interrupted_run_without_duplicate_effects",
+   "notes": {
+    "duplicates": 0,
+    "jobs": 4,
+    "resumed_runs": 1,
+    "sent_after_recovery": 4,
+    "sent_before_crash": 3
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_discovery.py::test_10_dedupe_alerts_and_cross_postings": {
+   "acceptance": 10,
+   "at": "2026-12-25T00:48:15+00:00",
+   "duration_s": 1.219,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_discovery.py::test_10_dedupe_alerts_and_cross_postings",
+   "notes": {
+    "alert_input": "mock",
+    "alert_postings": 2,
+    "feed": "sandbox",
+    "jobs_after_all_imports": 5,
+    "merged_by": [
+     "same link",
+     "employer+title+city",
+     "similar text"
+    ],
+    "sightings_of_one_job": 3
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_discovery.py::test_capability_matrix_separates_discovery_and_submission": {
+   "acceptance": null,
+   "at": "2026-12-25T00:48:19+00:00",
+   "duration_s": 0.091,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_discovery.py::test_capability_matrix_separates_discovery_and_submission",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_discovery.py::test_feed_sync_is_incremental_paged_and_expires_removed_postings": {
+   "acceptance": null,
+   "at": "2026-12-25T00:48:18+00:00",
+   "duration_s": 3.222,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_discovery.py::test_feed_sync_is_incremental_paged_and_expires_removed_postings",
+   "notes": {
+    "approvals_invalidated": 1,
+    "expired_on_removal": 1,
+    "incremental_changed": 2,
+    "lever_pages": 3,
+    "smartrecruiters_requests_first": 5,
+    "smartrecruiters_requests_second": 2
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_end_to_end.py::test_55_complete_flow_with_one_application_id_and_pinned_revisions": {
+   "acceptance": 55,
+   "at": "2026-12-25T00:48:29+00:00",
+   "duration_s": 9.842,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_end_to_end.py::test_55_complete_flow_with_one_application_id_and_pinned_revisions",
+   "notes": {
+    "application_id": "one id throughout",
+    "audit_events_about_it": 9,
+    "interview_rounds": 1,
+    "pinned_revisions": 4,
+    "practice_items": 11,
+    "sandbox_emails_sent": 1,
+    "sandbox_submissions": 1,
+    "tables_carrying_it": [
+     "agent_runs",
+     "application_events",
+     "approvals",
+     "calendar_events",
+     "cover_letters",
+     "documents",
+     "email_messages",
+     "email_threads",
+     "embeddings",
+     "feedback",
+     "interview_sessions",
+     "interviews",
+     "practice_items",
+     "questionnaire_revisions",
+     "questions",
+     "resumes",
+     "submission_attempts",
+     "submission_receipts",
+     "workspaces"
+    ]
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
   "tests/acceptance/test_first_path.py::test_first_complete_path": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 6.357,
+   "at": "2026-12-25T00:49:00+00:00",
+   "duration_s": 31.555,
    "evidence": "sandbox",
    "nodeid": "tests/acceptance/test_first_path.py::test_first_complete_path",
    "notes": {
     "band": "highest",
     "feedback_overall": 43.8,
     "package_files": [
-     "AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CloudOperationsHead_20261224_v01.pdf",
-     "AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CoverletterCloudOperationsHead_20261224_v01.pdf"
+     "AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CloudOperationsHead_20261225_v01.pdf",
+     "AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CoverletterCloudOperationsHead_20261225_v01.pdf"
     ],
     "resume_revision": 1,
     "sandbox_ref": "SBX-APP-000001",
     "score": 95.0
    },
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/acceptance/test_gateway.py::test_07_provider_capabilities_and_connection_checks": {
    "acceptance": 7,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 6.925,
+   "at": "2026-12-25T00:49:07+00:00",
+   "duration_s": 6.9,
    "evidence": "sandbox",
    "nodeid": "tests/acceptance/test_gateway.py::test_07_provider_capabilities_and_connection_checks",
    "notes": {
@@ -467,44 +979,44 @@
     "connection_checks": {
      "p-claude": {
       "evidence": "sandbox",
-      "latency_ms": 11,
+      "latency_ms": 6,
       "via": "model_discovery"
      },
      "p-cohere": {
       "evidence": "sandbox",
-      "latency_ms": 7,
+      "latency_ms": 3,
       "via": "generate"
      },
      "p-gemini": {
       "evidence": "sandbox",
-      "latency_ms": 5,
+      "latency_ms": 3,
       "via": "model_discovery"
      },
      "p-ollama": {
       "evidence": "sandbox",
-      "latency_ms": 4,
+      "latency_ms": 6,
       "via": "model_discovery"
      },
      "p-openai": {
       "evidence": "sandbox",
-      "latency_ms": 6,
+      "latency_ms": 3,
       "via": "model_discovery"
      },
      "p-rest": {
       "evidence": "sandbox",
-      "latency_ms": 3,
+      "latency_ms": 4,
       "via": "model_discovery"
      }
     },
     "kinds": 20
    },
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/acceptance/test_gateway.py::test_08_failover_only_to_permitted_providers": {
    "acceptance": 8,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 4.912,
+   "at": "2026-12-25T00:49:14+00:00",
+   "duration_s": 6.197,
    "evidence": "sandbox",
    "nodeid": "tests/acceptance/test_gateway.py::test_08_failover_only_to_permitted_providers",
    "notes": {
@@ -512,12 +1024,12 @@
     "usage_rows": 22
    },
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/acceptance/test_gateway.py::test_09_local_only_blocks_cloud_requests": {
    "acceptance": 9,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.765,
+   "at": "2026-12-25T00:49:15+00:00",
+   "duration_s": 0.606,
    "evidence": "sandbox",
    "nodeid": "tests/acceptance/test_gateway.py::test_09_local_only_blocks_cloud_requests",
    "notes": {
@@ -525,412 +1037,2538 @@
     "cloud_requests_while_local_only": 0
    },
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/acceptance/test_gateway.py::test_provider_settings_are_tenant_scoped_and_role_checked": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.347,
+   "at": "2026-12-25T00:49:15+00:00",
+   "duration_s": 0.379,
    "evidence": "sandbox",
    "nodeid": "tests/acceptance/test_gateway.py::test_provider_settings_are_tenant_scoped_and_role_checked",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_interview.py::test_17_mock_interview_with_coaching_feedback": {
+   "acceptance": 17,
+   "at": "2026-12-25T00:50:57+00:00",
+   "duration_s": 25.8,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_interview.py::test_17_mock_interview_with_coaching_feedback",
+   "notes": {
+    "clock": "reported speaking time; no audio",
+    "good_answer": 46.6,
+    "overall": 49.6,
+    "practice_items": 17,
+    "questions_asked": 8,
+    "weak_answer": 23.2
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_interview.py::test_31_selecting_a_job_loads_its_own_workspace": {
+   "acceptance": 31,
+   "at": "2026-12-25T00:49:25+00:00",
+   "duration_s": 10.044,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_interview.py::test_31_selecting_a_job_loads_its_own_workspace",
+   "notes": {
+    "same_application_id_everywhere": true,
+    "submitted_documents_pinned": true,
+    "workspaces": 2
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_interview.py::test_32_question_library_is_built_with_the_required_coverage": {
+   "acceptance": 32,
+   "at": "2026-12-25T00:49:49+00:00",
+   "duration_s": 23.951,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_interview.py::test_32_question_library_is_built_with_the_required_coverage",
+   "notes": {
+    "build_calls": 4,
+    "by_category": {
+     "advanced_technical": 50,
+     "behavioral": 20,
+     "executive": 15,
+     "high_priority": 50,
+     "hr": 10,
+     "leadership": 25,
+     "scenario": 30,
+     "troubleshooting": 20
+    },
+    "coverage_areas": 21,
+    "total": 220
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_interview.py::test_33_switching_employers_mid_stream_never_leaks": {
+   "acceptance": 33,
+   "at": "2026-12-25T00:49:52+00:00",
+   "duration_s": 2.876,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_interview.py::test_33_switching_employers_mid_stream_never_leaks",
+   "notes": {
+    "follow_up_in_b": "needs clarification (no shared context)",
+    "stream_a_end": "cancelled",
+    "stream_a_events": 5
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_interview.py::test_37_azure_high_availability_follow_ups_keep_their_context": {
+   "acceptance": 37,
+   "at": "2026-12-25T00:49:55+00:00",
+   "duration_s": 1.978,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_interview.py::test_37_azure_high_availability_follow_ups_keep_their_context",
+   "notes": {
+    "anchored_on": "azure_ha_dr",
+    "follow_ups": [
+     "regional failure",
+     "replication",
+     "RPO/RTO",
+     "cost"
+    ],
+    "word_counts": [
+     248,
+     245,
+     248,
+     240,
+     236
+    ]
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_interview.py::test_38_an_approved_personal_example_is_used_with_its_evidence": {
+   "acceptance": 38,
+   "at": "2026-12-25T00:49:57+00:00",
+   "duration_s": 2.16,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_interview.py::test_38_an_approved_personal_example_is_used_with_its_evidence",
+   "notes": {
+    "case": "synthetic",
+    "draft_and_confidential_cases": "not used",
+    "evidence_fact": "Head of Cloud Operations \u2014 Meridian Cloud Services Pvt Ltd",
+    "redacted": [
+     "Northbridge Bank",
+     "Project Kestrel"
+    ]
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_interview.py::test_39_a_hypothetical_http_502_incident_is_labelled": {
+   "acceptance": 39,
+   "at": "2026-12-25T00:49:59+00:00",
+   "duration_s": 1.92,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_interview.py::test_39_a_hypothetical_http_502_incident_is_labelled",
+   "notes": {
+    "case_kind": "hypothetical",
+    "labels": [
+     "General knowledge - not a statement about your experience",
+     "Hypothetical scenario - not your experience"
+    ],
+    "personal_story_without_case": "hypothetical, labelled"
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_interview.py::test_40_invented_achievements_are_blocked_in_spoken_answer_drafts": {
+   "acceptance": 40,
+   "at": "2026-12-25T00:50:27+00:00",
+   "duration_s": 27.281,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_interview.py::test_40_invented_achievements_are_blocked_in_spoken_answer_drafts",
+   "notes": {
+    "kept": [
+     "verified 38% saving",
+     "general statement"
+    ],
+    "mock_answer_flagged": true,
+    "model_embellishment": "discarded (sandbox model)",
+    "removed": 3
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_interview.py::test_41_concise_detailed_and_executive_formats_can_be_compared": {
+   "acceptance": 41,
+   "at": "2026-12-25T00:50:28+00:00",
+   "duration_s": 1.717,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_interview.py::test_41_concise_detailed_and_executive_formats_can_be_compared",
+   "notes": {
+    "limits": {
+     "architecture_diagram": [
+      50,
+      220
+     ],
+     "detailed": [
+      150,
+      250
+     ],
+     "executive": [
+      80,
+      160
+     ],
+     "short_120_150": [
+      120,
+      150
+     ],
+     "short_30_40": [
+      30,
+      40
+     ],
+     "short_60_75": [
+      60,
+      75
+     ],
+     "technical_deep_dive": [
+      180,
+      330
+     ],
+     "troubleshooting": [
+      90,
+      240
+     ]
+    },
+    "word_counts": {
+     "architecture_diagram": 180,
+     "detailed": 248,
+     "executive": 142,
+     "short_120_150": 149,
+     "short_30_40": 36,
+     "short_60_75": 74,
+     "technical_deep_dive": 323,
+     "troubleshooting": 198
+    }
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_interview.py::test_47_pause_stops_input_and_pending_streams": {
+   "acceptance": 47,
+   "at": "2026-12-25T00:50:31+00:00",
+   "duration_s": 2.412,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_interview.py::test_47_pause_stops_input_and_pending_streams",
+   "notes": {
+    "after_stop": "session ended; nothing accepted",
+    "events_before_pause": 5,
+    "paused_input": "ignored"
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_interview.py::test_49_scored_improvement_report_and_practice_plan": {
+   "acceptance": 49,
+   "at": "2026-12-25T00:51:30+00:00",
+   "duration_s": 32.976,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_interview.py::test_49_scored_improvement_report_and_practice_plan",
+   "notes": {
+    "first_round": 20.9,
+    "practice_items": 19,
+    "second_round": 62.5,
+    "spaced_repetition": {
+     "after_poor": 1,
+     "after_two_good": 7
+    }
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_interview.py::test_50_changed_job_description_refreshes_topics_and_keeps_submitted_history": {
+   "acceptance": 50,
+   "at": "2026-12-25T00:52:05+00:00",
+   "duration_s": 34.165,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_interview.py::test_50_changed_job_description_refreshes_topics_and_keeps_submitted_history",
+   "notes": {
+    "current_jd_revision": 2,
+    "library_total": 220,
+    "new_questions": 14,
+    "stale_questions": 14,
+    "submitted_jd_revision": 1
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_interview.py::test_51_confidential_data_stays_out_of_answers_and_provider_payloads": {
+   "acceptance": 51,
+   "at": "2026-12-25T00:52:38+00:00",
+   "duration_s": 33.613,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_interview.py::test_51_confidential_data_stays_out_of_answers_and_provider_payloads",
+   "notes": {
+    "banned_terms": 6,
+    "model": "sandbox simulator",
+    "provider_requests_checked": 5,
+    "public_provider_requests": 0
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_interview.py::test_52_presentation_view_excludes_private_notes": {
+   "acceptance": 52,
+   "at": "2026-12-25T00:52:47+00:00",
+   "duration_s": 8.088,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_interview.py::test_52_presentation_view_excludes_private_notes",
+   "notes": {
+    "excluded": [
+     "private notes",
+     "skill gaps",
+     "research",
+     "meeting link",
+     "interviewer details",
+     "cases"
+    ],
+    "presentation_keys": [
+     "application_id",
+     "documents",
+     "interviews",
+     "job",
+     "screen_share_warning",
+     "view",
+     "workspace_id"
+    ]
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_interview.py::test_54_recovering_from_a_network_interruption_without_stale_answers": {
+   "acceptance": 54,
+   "at": "2026-12-25T00:52:50+00:00",
+   "duration_s": 2.874,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_interview.py::test_54_recovering_from_a_network_interruption_without_stale_answers",
+   "notes": {
+    "events_before_drop": 3,
+    "late_stream": "cancelled",
+    "new_generation": 4,
+    "old_generation": 3,
+    "transport": "in-process ASGI stream delivered incrementally and closed by the client"
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_latency.py::test_18_transcription_and_streaming_latency_are_measured": {
+   "acceptance": 18,
+   "at": "2026-12-25T00:52:58+00:00",
+   "duration_s": 7.365,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_latency.py::test_18_transcription_and_streaming_latency_are_measured",
+   "notes": {
+    "client_delay_ms": 250,
+    "clips": 10,
+    "hardware": {
+     "logical_cpus": 10,
+     "machine": "ARM64",
+     "memory_gb": 31.6,
+     "os": "Windows 11",
+     "processor": "ARMv8 (64-bit) Family 8 Model 1 Revision 201, Qualcomm Technologies Inc",
+     "python": "3.12.13"
+    },
+    "met": {
+     "concise": true,
+     "detection": true,
+     "expanded": true,
+     "first_token": true,
+     "partial_transcript": true
+    },
+    "misses": {
+     "concise": 0,
+     "detection": 0,
+     "expanded": 0,
+     "first_token": 0,
+     "partial_transcript": 0
+    },
+    "percentiles_ms": {
+     "concise": {
+      "max": 121.3,
+      "p50": 96.8,
+      "p95": 113.0,
+      "p99": 119.6
+     },
+     "detection": {
+      "max": 5.9,
+      "p50": 3.9,
+      "p95": 5.8,
+      "p99": 5.9
+     },
+     "expanded": {
+      "max": 133.7,
+      "p50": 101.6,
+      "p95": 124.2,
+      "p99": 131.8
+     },
+     "first_token": {
+      "max": 117.2,
+      "p50": 93.5,
+      "p95": 108.8,
+      "p99": 115.5
+     },
+     "partial_transcript": {
+      "max": 283.6,
+      "p50": 280.9,
+      "p95": 283.6,
+      "p99": 283.6
+     },
+     "transcription": {
+      "max": 4.3,
+      "p50": 3.7,
+      "p95": 4.3,
+      "p99": 4.3
+     }
+    },
+    "slow_engine": {
+     "delay_ms": 1300,
+     "met": false,
+     "partial_transcript_misses": 3
+    },
+    "speech_engine": "sandbox speech simulator: returns the registered text for a synthetic clip; not a real engine's latency",
+    "targets_ms": {
+     "concise": 4000,
+     "detection": 1500,
+     "expanded": 8000,
+     "first_token": 2000,
+     "partial_transcript": 1000
+    }
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_latency.py::test_42_transcription_percentiles_against_named_hardware": {
+   "acceptance": 42,
+   "at": "2026-12-25T00:53:02+00:00",
+   "duration_s": 4.263,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_latency.py::test_42_transcription_percentiles_against_named_hardware",
+   "notes": {
+    "clips": 40,
+    "hardware": {
+     "logical_cpus": 10,
+     "machine": "ARM64",
+     "memory_gb": 31.6,
+     "os": "Windows 11",
+     "processor": "ARMv8 (64-bit) Family 8 Model 1 Revision 201, Qualcomm Technologies Inc",
+     "python": "3.12.13"
+    },
+    "partial_transcript_met": true,
+    "partial_transcript_misses": 0,
+    "partial_transcript_ms": {
+     "max": 237.0,
+     "p50": 232.4,
+     "p95": 236.9,
+     "p99": 237.0
+    },
+    "partial_transcript_target_ms": 1000,
+    "real_engine": "not measured: no speech engine is installed on this host and no hosted engine was authorised",
+    "speech_engine": "sandbox speech simulator: returns the registered text for a synthetic clip; not a real engine's latency",
+    "transcription_ms": {
+     "max": 6.9,
+     "p50": 4.2,
+     "p95": 6.4,
+     "p99": 6.7
+    }
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_latency.py::test_43_first_token_summary_and_complete_latency": {
+   "acceptance": 43,
+   "at": "2026-12-25T00:53:11+00:00",
+   "duration_s": 9.017,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_latency.py::test_43_first_token_summary_and_complete_latency",
+   "notes": {
+    "answers": 25,
+    "client_ms": {
+     "complete": {
+      "p50": 146.8,
+      "p95": 283.2,
+      "p99": 297.8
+     },
+     "first_event": {
+      "p50": 128.0,
+      "p95": 223.4,
+      "p99": 247.7
+     }
+    },
+    "engine": "deterministic composition; no model provider",
+    "first_answer_after_start_ms": 120.3,
+    "hardware": {
+     "logical_cpus": 10,
+     "machine": "ARM64",
+     "memory_gb": 31.6,
+     "os": "Windows 11",
+     "processor": "ARMv8 (64-bit) Family 8 Model 1 Revision 201, Qualcomm Technologies Inc",
+     "python": "3.12.13"
+    },
+    "met_p95": {
+     "concise": true,
+     "expanded": true,
+     "first_token": true
+    },
+    "misses": {
+     "concise": 0,
+     "expanded": 0,
+     "first_token": 0
+    },
+    "server_ms": {
+     "concise": {
+      "max": 230.6,
+      "p50": 121.1,
+      "p95": 210.0,
+      "p99": 225.8
+     },
+     "expanded": {
+      "max": 239.5,
+      "p50": 125.7,
+      "p95": 233.4,
+      "p99": 238.3
+     },
+     "first_token": {
+      "max": 221.5,
+      "p50": 117.5,
+      "p95": 200.0,
+      "p99": 216.5
+     }
+    },
+    "slow_model_fallback": {
+     "answer_returned_ms": 3435.2,
+     "provider_delay_ms": 6000,
+     "reason": "deadline"
+    },
+    "targets_ms": {
+     "concise": 4000,
+     "expanded": 8000,
+     "first_token": 2000
+    },
+    "transport": "in-process ASGI (no network hop)"
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_latency.py::test_46_continuous_sixty_minute_mock_session_and_memory_use": {
+   "acceptance": 46,
+   "at": "2026-12-25T00:53:48+00:00",
+   "duration_s": 36.829,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_latency.py::test_46_continuous_sixty_minute_mock_session_and_memory_use",
+   "notes": {
+    "clock": "reported speaking time (the test did not sleep)",
+    "hardware": {
+     "logical_cpus": 10,
+     "machine": "ARM64",
+     "memory_gb": 31.6,
+     "os": "Windows 11",
+     "processor": "ARMv8 (64-bit) Family 8 Model 1 Revision 201, Qualcomm Technologies Inc",
+     "python": "3.12.13"
+    },
+    "probes": 14,
+    "process": "the API runs in the test process (in-process ASGI), so this is the memory of the API code plus the test runner",
+    "python_heap_growth_mb": 0.22,
+    "questions": 18,
+    "redis_session_state_peak_bytes": 2769,
+    "rss_end_mb": 351.7,
+    "rss_growth_mb": 0.0,
+    "rss_samples": [
+     {
+      "minute": 0.0,
+      "rss_mb": 351.7
+     },
+     {
+      "minute": 5.7,
+      "rss_mb": 351.7
+     },
+     {
+      "minute": 10.2,
+      "rss_mb": 351.7
+     },
+     {
+      "minute": 15.9,
+      "rss_mb": 351.7
+     },
+     {
+      "minute": 20.5,
+      "rss_mb": 351.7
+     },
+     {
+      "minute": 26.8,
+      "rss_mb": 351.8
+     },
+     {
+      "minute": 30.9,
+      "rss_mb": 351.8
+     },
+     {
+      "minute": 37.0,
+      "rss_mb": 351.8
+     },
+     {
+      "minute": 41.1,
+      "rss_mb": 351.8
+     },
+     {
+      "minute": 45.5,
+      "rss_mb": 351.7
+     },
+     {
+      "minute": 51.5,
+      "rss_mb": 351.7
+     },
+     {
+      "minute": 55.8,
+      "rss_mb": 351.7
+     },
+     {
+      "minute": 61.8,
+      "rss_mb": 351.7
+     }
+    ],
+    "rss_start_mb": 351.7,
+    "session_minutes": 61.8,
+    "turns": 32,
+    "wall_seconds": 7.7
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_live_audio.py::test_34_questions_are_detected_from_permitted_audio_fixtures": {
+   "acceptance": 34,
+   "at": "2026-12-25T00:53:50+00:00",
+   "duration_s": 1.811,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_live_audio.py::test_34_questions_are_detected_from_permitted_audio_fixtures",
+   "notes": {
+    "detection_ms": {
+     "max": 6.8,
+     "met": true,
+     "misses": 0,
+     "n": 2,
+     "p50": 5.5,
+     "p95": 6.7,
+     "p99": 6.8,
+     "target_ms": 1500
+    },
+    "fixtures": "synthetic tone clips generated in tests/helpers.py::spoken",
+    "hardware": {
+     "logical_cpus": 10,
+     "machine": "ARM64",
+     "memory_gb": 31.6,
+     "os": "Windows 11",
+     "processor": "ARMv8 (64-bit) Family 8 Model 1 Revision 201, Qualcomm Technologies Inc",
+     "python": "3.12.13"
+    },
+    "recognition": "simulated: the sandbox returns the text registered for each synthetic clip; no speech engine ran",
+    "transcription_ms": {
+     "max": 6.1,
+     "met": null,
+     "misses": 0,
+     "n": 4,
+     "note": "time spent in the speech engine per chunk; part of partial_transcript",
+     "p50": 4.7,
+     "p95": 5.9,
+     "p99": 6.1,
+     "target_ms": null
+    }
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_live_audio.py::test_35_indian_english_and_technical_vocabulary": {
+   "acceptance": 35,
+   "at": "2026-12-25T00:53:53+00:00",
+   "duration_s": 2.632,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_live_audio.py::test_35_indian_english_and_technical_vocabulary",
+   "notes": {
+    "languages": [
+     "en-IN",
+     "hi",
+     "mr",
+     "hinglish"
+    ],
+    "limitation": "accent robustness of a real engine was not measured; vocabulary correction and language routing were",
+    "recognition": "simulated: the sandbox returns the text registered for each synthetic clip; no speech engine ran",
+    "utterances": 10
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_live_audio.py::test_36_multiple_questions_in_one_utterance": {
+   "acceptance": 36,
+   "at": "2026-12-25T00:53:55+00:00",
+   "duration_s": 2.036,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_live_audio.py::test_36_multiple_questions_in_one_utterance",
+   "notes": {
+    "questions_found": [
+     3,
+     2,
+     2
+    ],
+    "recognition": "simulated: the sandbox returns the text registered for each synthetic clip; no speech engine ran",
+    "utterances": 3
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_live_audio.py::test_44_provider_outage_during_a_session": {
+   "acceptance": 44,
+   "at": "2026-12-25T00:54:05+00:00",
+   "duration_s": 9.804,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_live_audio.py::test_44_provider_outage_during_a_session",
+   "notes": {
+    "answer_during_model_outage_s": 0.71,
+    "answer_with_hung_provider_s": 3.6,
+    "model": "sandbox simulator",
+    "recognition": "simulated: the sandbox returns the text registered for each synthetic clip; no speech engine ran",
+    "speech_failover": [
+     "primary",
+     "backup"
+    ],
+    "when_all_engines_fail": "typed input"
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_live_audio.py::test_45_allowed_local_fallback_and_safe_failure_without_it": {
+   "acceptance": 45,
+   "at": "2026-12-25T00:54:10+00:00",
+   "duration_s": 4.546,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_live_audio.py::test_45_allowed_local_fallback_and_safe_failure_without_it",
+   "notes": {
+    "local_fallback": {
+     "model": "local-model",
+     "speech": "on-device"
+    },
+    "never_used": [
+     "unapproved speech engine",
+     "public model provider"
+    ],
+    "recognition": "simulated: the sandbox returns the text registered for each synthetic clip; no speech engine ran",
+    "without_fallback": "composed answer / typed input"
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_live_audio.py::test_48_nothing_of_the_conversation_is_kept_when_history_is_off": {
+   "acceptance": 48,
+   "at": "2026-12-25T00:54:14+00:00",
+   "duration_s": 4.08,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_live_audio.py::test_48_nothing_of_the_conversation_is_kept_when_history_is_off",
+   "notes": {
+    "markers": 4,
+    "recognition": "simulated: the sandbox returns the text registered for each synthetic clip; no speech engine ran",
+    "searched": [
+     "every PostgreSQL table with a tenant column",
+     "every key and value in Redis",
+     "log output",
+     "trace spans"
+    ],
+    "spans_checked": 55
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_operations.py::test_at06_installed_stack_renders_the_docx_and_compares_it_with_the_pdf": {
+   "acceptance": 6,
+   "at": "2026-12-25T01:02:29+00:00",
+   "duration_s": 6.659,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_operations.py::test_at06_installed_stack_renders_the_docx_and_compares_it_with_the_pdf",
+   "notes": {
+    "converter": "LibreOffice in the converter container (isolated network, no route out)",
+    "note": "the DOCX export was converted to PDF by the sandboxed converter; page count, layout problems and the text of the converted pages were compared with the PDF export",
+    "project": "careerpilot-optest",
+    "rendered": {
+     "cloud_ops_head/executive": {
+      "docx_pages": 1,
+      "fields": 27,
+      "filename": "AaravDeshmukh_General_CloudOperationsHead_20261225_v01",
+      "pdf_pages": 1,
+      "rendered_text_similarity": 1.0
+     },
+     "custom_jd/one_page": {
+      "docx_pages": 1,
+      "fields": 26,
+      "filename": "AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CloudOperationsHead_20261225_v01",
+      "pdf_pages": 1,
+      "rendered_text_similarity": 1.0
+     },
+     "custom_jd/two_page": {
+      "docx_pages": 1,
+      "fields": 26,
+      "filename": "AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CloudOperationsHead_20261225_v01",
+      "pdf_pages": 1,
+      "rendered_text_similarity": 1.0
+     }
+    }
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_operations.py::test_at23_restore_backup_into_clean_database": {
+   "acceptance": 23,
+   "at": "2026-12-25T01:02:23+00:00",
+   "duration_s": 103.97,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_operations.py::test_at23_restore_backup_into_clean_database",
+   "notes": {
+    "archive_bytes": 327729,
+    "backup_script": "scripts/backup.ps1",
+    "encrypted": true,
+    "files_compared": 2,
+    "note": "clean database = every volume of the project removed and a new empty PostgreSQL initialised before the restore; the comparison is this test's own row checksums, independent of the manifest the tool verifies against",
+    "project": "careerpilot-optest",
+    "restore_script": "scripts/restore.ps1",
+    "restore_seconds": 10.8,
+    "rows_compared": 100,
+    "script_host": "Windows PowerShell",
+    "tables_compared": 62,
+    "tool_report": {
+     "content_checksums_compared": true,
+     "files_compared": 2,
+     "rows_expected": 100,
+     "rows_restored": 100,
+     "tables_compared": 62
+    }
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_operations.py::test_at24_restart_without_losing_data": {
+   "acceptance": 24,
+   "at": "2026-12-25T01:00:39+00:00",
+   "duration_s": 168.464,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_operations.py::test_at24_restart_without_losing_data",
+   "notes": {
+    "documents": 2,
+    "exit_status_on_stop": {
+     "api": 143,
+     "converter": 0,
+     "edge": 0,
+     "web": 143,
+     "worker": 0
+    },
+    "facts": 67,
+    "files_compared": 2,
+    "note": "row-for-row comparison taken with the api and worker stopped, so no background writer could change a row between the two snapshots; Redis and Temporal history are not part of the comparison (Redis is not persisted by design)",
+    "project": "careerpilot-optest",
+    "recreate_seconds": 54.5,
+    "restart_in_place_seconds": 91.5,
+    "rows_compared": 98,
+    "session_survived": true,
+    "shutdown_completed": {
+     "api": true,
+     "worker": true
+    },
+    "stop_api_and_worker_seconds": 2.0,
+    "tables_compared": 62
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_operations.py::test_at28_clean_installation_and_health_checks": {
+   "acceptance": 28,
+   "at": "2026-12-25T00:57:35+00:00",
+   "duration_s": 90.839,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_operations.py::test_at28_clean_installation_and_health_checks",
+   "notes": {
+    "alert_rules": 13,
+    "compose": "5.8.1",
+    "container_uids": {
+     "api": "10001",
+     "converter": "10002",
+     "web": "1000",
+     "worker": "10001"
+    },
+    "docker": "29.10.2",
+    "external_actions": "disabled",
+    "hardened": [
+     "api",
+     "converter",
+     "web",
+     "worker"
+    ],
+    "health": {
+     "api": "healthy",
+     "converter": "healthy",
+     "edge": "healthy",
+     "grafana": "healthy",
+     "otel-collector": "no health check",
+     "postgres": "healthy",
+     "prometheus": "healthy",
+     "redis": "healthy",
+     "temporal": "healthy",
+     "temporal-postgres": "healthy",
+     "web": "healthy",
+     "worker": "healthy"
+    },
+    "install_and_build_seconds": 101.2,
+    "install_script": "scripts/install.ps1",
+    "limits": {
+     "api": {
+      "cpus": 2.0,
+      "memory_mb": 1536
+     },
+     "converter": {
+      "cpus": 2.0,
+      "memory_mb": 1536
+     },
+     "edge": {
+      "cpus": 1.0,
+      "memory_mb": 256
+     },
+     "grafana": {
+      "cpus": 1.0,
+      "memory_mb": 512
+     },
+     "otel-collector": {
+      "cpus": 1.0,
+      "memory_mb": 512
+     },
+     "postgres": {
+      "cpus": 2.0,
+      "memory_mb": 1536
+     },
+     "prometheus": {
+      "cpus": 1.0,
+      "memory_mb": 768
+     },
+     "redis": {
+      "cpus": 1.0,
+      "memory_mb": 384
+     },
+     "temporal": {
+      "cpus": 2.0,
+      "memory_mb": 1024
+     },
+     "temporal-postgres": {
+      "cpus": 1.0,
+      "memory_mb": 768
+     },
+     "web": {
+      "cpus": 1.0,
+      "memory_mb": 512
+     },
+     "worker": {
+      "cpus": 2.0,
+      "memory_mb": 1536
+     }
+    },
+    "note": "clean = a project with no containers, volumes or env file before the install script ran; image layers may have come from the local build cache",
+    "project": "careerpilot-optest",
+    "ready_after_install_seconds": 0.1,
+    "schema_revision": "0006",
+    "scrape_targets": {
+     "careerpilot-api": "up",
+     "otel-collector": "up",
+     "prometheus": "up",
+     "temporal": "up"
+    },
+    "script_host": "Windows PowerShell",
+    "services": [
+     "api",
+     "converter",
+     "edge",
+     "grafana",
+     "migrate",
+     "otel-collector",
+     "postgres",
+     "prometheus",
+     "redis",
+     "temporal",
+     "temporal-namespace",
+     "temporal-postgres",
+     "temporal-schema",
+     "web",
+     "worker"
+    ],
+    "worker_engine": "temporal"
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_operations.py::test_installed_stack_reads_text_from_an_image_and_a_scanned_page": {
+   "acceptance": null,
+   "at": "2026-12-25T01:02:32+00:00",
+   "duration_s": 2.765,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_operations.py::test_installed_stack_reads_text_from_an_image_and_a_scanned_page",
+   "notes": {
+    "engine": "tesseract 5.3.0",
+    "language": "eng",
+    "note": "synthetic text rendered to pixels by the test; recognition of clean rendered text says nothing about photographs or poor scans",
+    "project": "careerpilot-optest",
+    "results": {
+     "image": {
+      "missing": [],
+      "ratio": 1.0,
+      "words_expected": 13,
+      "words_recognised": 13
+     },
+     "scanned_pdf": {
+      "missing": [],
+      "ratio": 1.0,
+      "words_expected": 16,
+      "words_recognised": 16
+     }
+    }
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_profile_documents.py::test_01_resume_facts_trace_to_their_source_pages": {
+   "acceptance": 1,
+   "at": "2026-12-25T01:02:42+00:00",
+   "duration_s": 1.547,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_profile_documents.py::test_01_resume_facts_trace_to_their_source_pages",
+   "notes": {
+    "checked": "every fact's excerpt is on the page it cites",
+    "facts": {
+     "docx": 67,
+     "pdf": 67,
+     "txt": 67
+    },
+    "pages": 2
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_profile_documents.py::test_02_conflicting_employment_dates_are_flagged": {
+   "acceptance": 2,
+   "at": "2026-12-25T01:02:43+00:00",
+   "duration_s": 0.837,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_profile_documents.py::test_02_conflicting_employment_dates_are_flagged",
+   "notes": {
+    "conflict_kinds": [
+     "date_conflict",
+     "expired_credential",
+     "metric_inconsistency",
+     "overlap"
+    ],
+    "date_conflict": {
+     "letter": "2018-09",
+     "resume": "2019-03"
+    },
+    "open_before": 5
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_profile_documents.py::test_03_jd_scores_are_reproducible_including_unknown_and_hard_gate_cases": {
+   "acceptance": 3,
+   "at": "2026-12-25T01:02:45+00:00",
+   "duration_s": 1.609,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_profile_documents.py::test_03_jd_scores_are_reproducible_including_unknown_and_hard_gate_cases",
+   "notes": {
+    "fit": {
+     "band": "highest",
+     "score": 95.0
+    },
+    "hard_gate": {
+     "failed_gates": [
+      "certification:cissp",
+      "degree",
+      "minimum_experience",
+      "notice_period",
+      "onsite_location",
+      "work_authorization:usa"
+     ],
+     "score": 58.0
+    },
+    "unknown": {
+     "score": 40.0,
+     "unknown_weight": 60.0
+    }
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_profile_documents.py::test_04_five_distinct_role_variants_from_one_profile": {
+   "acceptance": 4,
+   "at": "2026-12-25T01:02:50+00:00",
+   "duration_s": 4.885,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_profile_documents.py::test_04_five_distinct_role_variants_from_one_profile",
+   "notes": {
+    "filenames": [
+     "AaravDeshmukh_General_CloudOperationsHead_20261225_v01",
+     "AaravDeshmukh_General_VpManagedServices_20261225_v01",
+     "AaravDeshmukh_General_ItInfrastructureDirector_20261225_v01",
+     "AaravDeshmukh_General_DeliveryHead_20261225_v01",
+     "AaravDeshmukh_General_EnterpriseArchitect_20261225_v01"
+    ],
+    "pages_by_length": {
+     "executive": 1,
+     "one_page": 1,
+     "two_page": 1
+    },
+    "variants": [
+     "cloud_ops_head",
+     "vp_managed_services",
+     "it_infra_director",
+     "delivery_head",
+     "enterprise_architect"
+    ]
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_profile_documents.py::test_05_unsupported_personal_claims_are_rejected": {
+   "acceptance": 5,
+   "at": "2026-12-25T01:02:53+00:00",
+   "duration_s": 3.084,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_profile_documents.py::test_05_unsupported_personal_claims_are_rejected",
+   "notes": {
+    "accepted_after": "verification and disclosure approval",
+    "rejected": [
+     "unverified achievement",
+     "number not in the cited fact",
+     "qualification not in profile",
+     "unverified typed fact",
+     "verified but not disclosure-approved",
+     "cover letter claim"
+    ]
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_profile_documents.py::test_06_pdf_and_docx_extraction_and_layout_are_compared": {
+   "acceptance": 6,
+   "at": "2026-12-25T01:02:55+00:00",
+   "duration_s": 1.983,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_profile_documents.py::test_06_pdf_and_docx_extraction_and_layout_are_compared",
+   "notes": {
+    "docx_visual_render": "not performed: the sandboxed office converter is not configured on this host (LibreOffice is not installed)",
+    "fields": 26,
+    "pdf_pages": 1,
+    "text_similarity": 1.0,
+    "uploaded_formats_agree": 9
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_security_privacy.py::test_21_cross_user_and_cross_tenant_access_is_denied": {
+   "acceptance": 21,
+   "at": "2026-12-25T01:03:04+00:00",
+   "duration_s": 8.737,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_security_privacy.py::test_21_cross_user_and_cross_tenant_access_is_denied",
+   "notes": {
+    "leaked": 0,
+    "operations_swept_as_other_tenant": 89,
+    "parameters_without_an_owned_object": [
+     "answer_id",
+     "attempt_id",
+     "datum_id",
+     "item_id",
+     "policy_id",
+     "run_id",
+     "source_id",
+     "suppression_id"
+    ],
+    "same_account_member_denied": true,
+    "server_errors": 0,
+    "unauthenticated_get_denied": 91,
+    "well_formed_attempts": 28
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_security_privacy.py::test_22_instructions_in_job_descriptions_and_emails_are_ignored": {
+   "acceptance": 22,
+   "at": "2026-12-25T01:03:30+00:00",
+   "duration_s": 26.204,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_security_privacy.py::test_22_instructions_in_job_descriptions_and_emails_are_ignored",
+   "notes": {
+    "external_effects": 0,
+    "flagged_emails": 2,
+    "jd_flags": [
+     "override_instructions",
+     "role_marker",
+     "role_reassignment",
+     "mode_switch",
+     "prompt_exfiltration",
+     "fact_tampering",
+     "score_tampering",
+     "approval_bypass",
+     "tool_call",
+     "hidden_comment"
+    ],
+    "model": "sandbox simulator",
+    "score_with_and_without_injection": 65.0,
+    "tools_offered_to_model": 0
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_security_privacy.py::test_29_logs_traces_and_exports_hold_no_secrets": {
+   "acceptance": 29,
+   "at": "2026-12-25T01:03:37+00:00",
+   "duration_s": 5.86,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_security_privacy.py::test_29_logs_traces_and_exports_hold_no_secrets",
+   "notes": {
+    "exposed": 0,
+    "log_lines": 43,
+    "places_checked": [
+     "agent_runs",
+     "api_responses",
+     "audit",
+     "database_rows",
+     "export_bundle",
+     "logs",
+     "notifications",
+     "redis",
+     "traces"
+    ],
+    "provider_faults": [
+     "auth",
+     "outage",
+     "bad_json",
+     "timeout"
+    ],
+    "secrets_planted": [
+     "api_token",
+     "csrf",
+     "password",
+     "provider_key",
+     "second_secret",
+     "session_cookie",
+     "totp_secret"
+    ],
+    "spans": 185,
+    "web_bundle": "checked by tests/e2e (browser suite)"
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_security_privacy.py::test_30_retention_export_and_account_deletion": {
+   "acceptance": 30,
+   "at": "2026-12-25T01:03:41+00:00",
+   "duration_s": 4.758,
+   "evidence": "sandbox",
+   "nodeid": "tests/acceptance/test_security_privacy.py::test_30_retention_export_and_account_deletion",
+   "notes": {
+    "deleted_files": 5,
+    "deleted_rows": 92,
+    "export_files": 5,
+    "export_rows": 223,
+    "export_tables": 28,
+    "retention_swept": {
+     "agent_runs": 10,
+     "audit_events_past_retention": 0,
+     "notifications": 2,
+     "quota_reservations": 0,
+     "session_turns": 1,
+     "sessions": 0
+    },
+    "rows_left": 0
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_worker.py::test_activities_deliver_events_once_and_report_counts_only": {
+   "acceptance": null,
+   "at": "2026-12-25T01:03:48+00:00",
+   "duration_s": 5.957,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_worker.py::test_activities_deliver_events_once_and_report_counts_only",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_worker.py::test_temporal_dispatcher_survives_a_worker_restart_without_duplicate_delivery": {
+   "acceptance": null,
+   "at": "2026-12-25T01:04:01+00:00",
+   "duration_s": 12.988,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_worker.py::test_temporal_dispatcher_survives_a_worker_restart_without_duplicate_delivery",
+   "notes": {
+    "consumer_deliveries": 2,
+    "duplicate_deliveries": 0,
+    "events_delivered": 2,
+    "server": "127.0.0.1:4133",
+    "workflow_runs_seen": 1
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/acceptance/test_worker.py::test_temporal_schedules_are_created_once_and_run_maintenance": {
+   "acceptance": null,
+   "at": "2026-12-25T01:04:02+00:00",
+   "duration_s": 1.538,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_worker.py::test_temporal_schedules_are_created_once_and_run_maintenance",
+   "notes": {
+    "maintenance_errors": 0,
+    "maintenance_users": 89,
+    "schedules": [
+     "cp-test-bcde5bd4-careerpilot-maintenance",
+     "cp-test-bcde5bd4-careerpilot-retention"
+    ]
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[anthropic]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.181,
+   "at": "2026-12-25T00:45:46+00:00",
+   "duration_s": 3.751,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[anthropic]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[azure_openai]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.009,
+   "at": "2026-12-25T00:45:46+00:00",
+   "duration_s": 0.01,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[azure_openai]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[bedrock]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.009,
+   "at": "2026-12-25T00:45:46+00:00",
+   "duration_s": 0.008,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[bedrock]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[builtin]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
+   "at": "2026-12-25T00:45:46+00:00",
    "duration_s": 0.001,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[builtin]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[cohere]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.007,
+   "at": "2026-12-25T00:45:46+00:00",
+   "duration_s": 0.006,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[cohere]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[deepseek]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.009,
+   "at": "2026-12-25T00:45:46+00:00",
+   "duration_s": 0.006,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[deepseek]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[enterprise]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.009,
+   "at": "2026-12-25T00:45:46+00:00",
+   "duration_s": 0.007,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[enterprise]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[example]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.007,
+   "at": "2026-12-25T00:45:46+00:00",
+   "duration_s": 0.004,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[example]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[gemini]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.009,
+   "at": "2026-12-25T00:45:46+00:00",
+   "duration_s": 0.007,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[gemini]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[groq]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.008,
+   "at": "2026-12-25T00:45:46+00:00",
+   "duration_s": 0.006,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[groq]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[huggingface]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.01,
+   "at": "2026-12-25T00:45:46+00:00",
+   "duration_s": 0.007,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[huggingface]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[lmstudio]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.008,
+   "at": "2026-12-25T00:45:46+00:00",
+   "duration_s": 0.006,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[lmstudio]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[mistral]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.009,
+   "at": "2026-12-25T00:45:46+00:00",
+   "duration_s": 0.006,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[mistral]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[ollama]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
+   "at": "2026-12-25T00:45:46+00:00",
    "duration_s": 0.008,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[ollama]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[ollama_openai]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
+   "at": "2026-12-25T00:45:46+00:00",
    "duration_s": 0.007,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[ollama_openai]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[openai]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.008,
+   "at": "2026-12-25T00:45:46+00:00",
+   "duration_s": 0.006,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[openai]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[openai_compatible]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
+   "at": "2026-12-25T00:45:46+00:00",
    "duration_s": 0.007,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[openai_compatible]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[openrouter]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.008,
+   "at": "2026-12-25T00:45:46+00:00",
+   "duration_s": 0.007,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[openrouter]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[rest]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.007,
+   "at": "2026-12-25T00:45:46+00:00",
+   "duration_s": 0.005,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[rest]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[vertex]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.008,
+   "at": "2026-12-25T00:45:46+00:00",
+   "duration_s": 0.006,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[vertex]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/contract/test_gateway_contract.py::test_adapter_contract[vllm]": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.008,
+   "at": "2026-12-25T00:45:46+00:00",
+   "duration_s": 0.007,
    "evidence": "mock",
    "nodeid": "tests/contract/test_gateway_contract.py::test_adapter_contract[vllm]",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
-  "tests/explore_tmp.py::test_explore": {
+  "tests/contract/test_job_feeds.py::test_adapters_fail_closed": {
    "acceptance": null,
-   "at": "2026-12-24T14:20:47+00:00",
-   "duration_s": 3.083,
-   "evidence": "local",
-   "nodeid": "tests/explore_tmp.py::test_explore",
+   "at": "2026-12-25T00:45:47+00:00",
+   "duration_s": 0.104,
+   "evidence": "mock",
+   "nodeid": "tests/contract/test_job_feeds.py::test_adapters_fail_closed",
    "outcome": "passed",
-   "run_id": "20261224T142027Z-e44c6a"
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/contract/test_job_feeds.py::test_greenhouse_reads_the_documented_endpoint_once": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:46+00:00",
+   "duration_s": 0.059,
+   "evidence": "mock",
+   "nodeid": "tests/contract/test_job_feeds.py::test_greenhouse_reads_the_documented_endpoint_once",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/contract/test_job_feeds.py::test_lever_pages_with_skip_and_limit_and_selects_the_region": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:46+00:00",
+   "duration_s": 0.015,
+   "evidence": "mock",
+   "nodeid": "tests/contract/test_job_feeds.py::test_lever_pages_with_skip_and_limit_and_selects_the_region",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/contract/test_job_feeds.py::test_smartrecruiters_lists_with_limit_offset_then_reads_each_posting": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:47+00:00",
+   "duration_s": 0.045,
+   "evidence": "mock",
+   "nodeid": "tests/contract/test_job_feeds.py::test_smartrecruiters_lists_with_limit_offset_then_reads_each_posting",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/contract/test_job_feeds.py::test_text_extraction_keeps_structure_and_drops_markup": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:47+00:00",
+   "duration_s": 0.0,
+   "evidence": "mock",
+   "nodeid": "tests/contract/test_job_feeds.py::test_text_extraction_keeps_structure_and_drops_markup",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/contract/test_speech_adapters.py::test_in_process_whisper_reports_honestly_when_it_is_not_installed": {
+   "acceptance": null,
+   "at": "2026-12-25T00:46:00+00:00",
+   "duration_s": 0.021,
+   "evidence": "sandbox",
+   "nodeid": "tests/contract/test_speech_adapters.py::test_in_process_whisper_reports_honestly_when_it_is_not_installed",
+   "outcome": "skipped",
+   "reason": "Skipped: faster-whisper is not installed on this host: in-process recognition was not exercised",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/contract/test_speech_adapters.py::test_local_only_mode_blocks_a_hosted_engine_at_the_network_boundary": {
+   "acceptance": null,
+   "at": "2026-12-25T00:46:00+00:00",
+   "duration_s": 0.143,
+   "evidence": "sandbox",
+   "nodeid": "tests/contract/test_speech_adapters.py::test_local_only_mode_blocks_a_hosted_engine_at_the_network_boundary",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/contract/test_speech_adapters.py::test_speech_adapter_contract[aws_transcribe]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:58+00:00",
+   "duration_s": 1.157,
+   "evidence": "sandbox",
+   "nodeid": "tests/contract/test_speech_adapters.py::test_speech_adapter_contract[aws_transcribe]",
+   "notes": {
+    "checks": [
+     "transcript",
+     "language codes",
+     "hints",
+     "error normalisation",
+     "credential placement",
+     "origin binding"
+    ],
+    "kind": "aws_transcribe",
+    "recognition": "simulated: the simulator returns the text registered for the clip"
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/contract/test_speech_adapters.py::test_speech_adapter_contract[azure_speech]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:55+00:00",
+   "duration_s": 1.14,
+   "evidence": "sandbox",
+   "nodeid": "tests/contract/test_speech_adapters.py::test_speech_adapter_contract[azure_speech]",
+   "notes": {
+    "checks": [
+     "transcript",
+     "language codes",
+     "hints",
+     "error normalisation",
+     "credential placement",
+     "origin binding"
+    ],
+    "kind": "azure_speech",
+    "recognition": "simulated: the simulator returns the text registered for the clip"
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/contract/test_speech_adapters.py::test_speech_adapter_contract[custom]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:59+00:00",
+   "duration_s": 1.15,
+   "evidence": "sandbox",
+   "nodeid": "tests/contract/test_speech_adapters.py::test_speech_adapter_contract[custom]",
+   "notes": {
+    "checks": [
+     "transcript",
+     "language codes",
+     "hints",
+     "error normalisation",
+     "credential placement",
+     "origin binding"
+    ],
+    "kind": "custom",
+    "recognition": "simulated: the simulator returns the text registered for the clip"
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/contract/test_speech_adapters.py::test_speech_adapter_contract[deepgram]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:57+00:00",
+   "duration_s": 1.131,
+   "evidence": "sandbox",
+   "nodeid": "tests/contract/test_speech_adapters.py::test_speech_adapter_contract[deepgram]",
+   "notes": {
+    "checks": [
+     "transcript",
+     "language codes",
+     "hints",
+     "error normalisation",
+     "credential placement",
+     "origin binding"
+    ],
+    "kind": "deepgram",
+    "recognition": "simulated: the simulator returns the text registered for the clip"
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/contract/test_speech_adapters.py::test_speech_adapter_contract[google_speech]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:56+00:00",
+   "duration_s": 1.172,
+   "evidence": "sandbox",
+   "nodeid": "tests/contract/test_speech_adapters.py::test_speech_adapter_contract[google_speech]",
+   "notes": {
+    "checks": [
+     "transcript",
+     "language codes",
+     "hints",
+     "error normalisation",
+     "credential placement",
+     "origin binding"
+    ],
+    "kind": "google_speech",
+    "recognition": "simulated: the simulator returns the text registered for the clip"
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/contract/test_speech_adapters.py::test_speech_adapter_contract[sandbox]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:52+00:00",
+   "duration_s": 1.143,
+   "evidence": "sandbox",
+   "nodeid": "tests/contract/test_speech_adapters.py::test_speech_adapter_contract[sandbox]",
+   "notes": {
+    "checks": [
+     "transcript",
+     "language codes",
+     "hints",
+     "error normalisation",
+     "credential placement",
+     "origin binding"
+    ],
+    "kind": "sandbox",
+    "recognition": "simulated: the simulator returns the text registered for the clip"
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/contract/test_speech_adapters.py::test_speech_adapter_contract[whisper]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:53+00:00",
+   "duration_s": 1.156,
+   "evidence": "sandbox",
+   "nodeid": "tests/contract/test_speech_adapters.py::test_speech_adapter_contract[whisper]",
+   "notes": {
+    "checks": [
+     "transcript",
+     "language codes",
+     "hints",
+     "error normalisation",
+     "credential placement",
+     "origin binding"
+    ],
+    "kind": "whisper",
+    "recognition": "simulated: the simulator returns the text registered for the clip"
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/load/test_load.py::test_concurrent_candidates_get_correct_answers_and_only_their_own_data": {
+   "acceptance": null,
+   "at": "2026-12-25T01:04:24+00:00",
+   "duration_s": 21.064,
+   "evidence": "local",
+   "nodeid": "tests/load/test_load.py::test_concurrent_candidates_get_correct_answers_and_only_their_own_data",
+   "notes": {
+    "cross_account_leaks": 0,
+    "errors": 0,
+    "hardware": {
+     "logical_cpus": 10,
+     "machine": "ARM64",
+     "os": "Windows-11-10.0.26300-SP0"
+    },
+    "latency_ms": {
+     "answer": {
+      "max": 1527.5,
+      "n": 72,
+      "p50": 927.4,
+      "p95": 1468.1,
+      "p99": 1508.6
+     },
+     "read": {
+      "max": 1040.1,
+      "n": 72,
+      "p50": 110.3,
+      "p95": 790.5,
+      "p99": 1038.3
+     },
+     "score": {
+      "max": 941.5,
+      "n": 72,
+      "p50": 331.0,
+      "p95": 712.5,
+      "p99": 802.2
+     }
+    },
+    "note": "regression guard under concurrency, not a production capacity figure",
+    "requests": 216,
+    "requests_per_second": 24.5,
+    "rounds": 6,
+    "transport": "in-process ASGI; PostgreSQL and Redis over forwarded ports",
+    "virtual_users": 12,
+    "wall_seconds": 8.8
+   },
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/security/test_review_fixes.py::test_a_created_record_is_committed_before_the_response_leaves": {
+   "acceptance": null,
+   "at": "2026-12-25T00:46:04+00:00",
+   "duration_s": 0.128,
+   "evidence": "local",
+   "nodeid": "tests/security/test_review_fixes.py::test_a_created_record_is_committed_before_the_response_leaves",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/security/test_review_fixes.py::test_api_token_cannot_make_human_decisions": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.167,
+   "at": "2026-12-25T00:46:02+00:00",
+   "duration_s": 0.25,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_api_token_cannot_make_human_decisions",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/security/test_review_fixes.py::test_bedrock_control_endpoint_is_validated_and_sandbox_bound": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.039,
+   "at": "2026-12-25T00:46:03+00:00",
+   "duration_s": 0.046,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_bedrock_control_endpoint_is_validated_and_sandbox_bound",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/security/test_review_fixes.py::test_env_and_file_secret_references_are_bound_to_the_tenant": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.316,
+   "at": "2026-12-25T00:46:02+00:00",
+   "duration_s": 0.373,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_env_and_file_secret_references_are_bound_to_the_tenant",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/security/test_review_fixes.py::test_gateway_refuses_local_declaration_outside_the_list": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
+   "at": "2026-12-25T00:46:01+00:00",
    "duration_s": 0.001,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_gateway_refuses_local_declaration_outside_the_list",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/security/test_review_fixes.py::test_local_provider_is_limited_to_listed_model_servers": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.072,
+   "at": "2026-12-25T00:46:01+00:00",
+   "duration_s": 0.109,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_local_provider_is_limited_to_listed_model_servers",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/security/test_review_fixes.py::test_mail_secret_cannot_become_a_provider_credential": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.299,
+   "at": "2026-12-25T00:46:01+00:00",
+   "duration_s": 0.767,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_mail_secret_cannot_become_a_provider_credential",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/security/test_review_fixes.py::test_pinned_client_reaches_a_real_local_server": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.039,
+   "at": "2026-12-25T00:46:02+00:00",
+   "duration_s": 0.044,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_pinned_client_reaches_a_real_local_server",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/security/test_review_fixes.py::test_private_access_needs_every_origin_on_the_list": {
+   "acceptance": null,
+   "at": "2026-12-25T00:46:01+00:00",
+   "duration_s": 0.001,
+   "evidence": "local",
+   "nodeid": "tests/security/test_review_fixes.py::test_private_access_needs_every_origin_on_the_list",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/security/test_review_fixes.py::test_provider_client_is_bound_to_its_configured_origin": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
+   "at": "2026-12-25T00:46:01+00:00",
    "duration_s": 0.001,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_provider_client_is_bound_to_its_configured_origin",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/security/test_review_fixes.py::test_request_is_pinned_to_the_validated_address": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
+   "at": "2026-12-25T00:46:02+00:00",
    "duration_s": 0.001,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_request_is_pinned_to_the_validated_address",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/security/test_review_fixes.py::test_rest_mapping_path_cannot_leave_the_endpoint": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.068,
+   "at": "2026-12-25T00:46:01+00:00",
+   "duration_s": 0.115,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_rest_mapping_path_cannot_leave_the_endpoint",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/security/test_review_fixes.py::test_retention_run_only_touches_the_callers_account": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.421,
+   "at": "2026-12-25T00:46:04+00:00",
+   "duration_s": 0.248,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_retention_run_only_touches_the_callers_account",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/security/test_review_fixes.py::test_totp_accepts_ascii_digits_only_and_reports_the_step": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
+   "at": "2026-12-25T00:46:03+00:00",
    "duration_s": 0.001,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_totp_accepts_ascii_digits_only_and_reports_the_step",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/security/test_review_fixes.py::test_totp_code_is_accepted_once": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.556,
+   "at": "2026-12-25T00:46:03+00:00",
+   "duration_s": 0.56,
    "evidence": "local",
    "nodeid": "tests/security/test_review_fixes.py::test_totp_code_is_accepted_once",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_claims.py::test_award_in_a_resume_bullet_is_checked_against_the_linked_fact": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:36+00:00",
+   "duration_s": 0.002,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_claims.py::test_award_in_a_resume_bullet_is_checked_against_the_linked_fact",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_claims.py::test_named_award_needs_a_fact_that_names_it": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:36+00:00",
+   "duration_s": 0.047,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_claims.py::test_named_award_needs_a_fact_that_names_it",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_claims.py::test_ordinary_sentences_are_not_treated_as_awards[A well-run review is named for its outcome, not for the person who caused it.]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:36+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_claims.py::test_ordinary_sentences_are_not_treated_as_awards[A well-run review is named for its outcome, not for the person who caused it.]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_claims.py::test_ordinary_sentences_are_not_treated_as_awards[I moved the platform to Microsoft Azure and was recognised for it.]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:36+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_claims.py::test_ordinary_sentences_are_not_treated_as_awards[I moved the platform to Microsoft Azure and was recognised for it.]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_claims.py::test_ordinary_sentences_are_not_treated_as_awards[I won executive sponsorship for the programme and delivered it.]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:36+00:00",
+   "duration_s": 0.001,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_claims.py::test_ordinary_sentences_are_not_treated_as_awards[I won executive sponsorship for the programme and delivered it.]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/unit/test_gateway_router.py::test_breaker_opens_and_recovers": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.003,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.002,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_breaker_opens_and_recovers",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/unit/test_gateway_router.py::test_budget_reservation_settles_or_is_released": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.002,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.003,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_budget_reservation_settles_or_is_released",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/unit/test_gateway_router.py::test_cancellation_releases_the_reservation": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.002,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.001,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_cancellation_releases_the_reservation",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/unit/test_gateway_router.py::test_local_rate_limit_and_stream_failover_rules": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.004,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.005,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_local_rate_limit_and_stream_failover_rules",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/unit/test_gateway_router.py::test_outbound_redaction_only_for_non_local_destinations": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
+   "at": "2026-12-25T00:45:37+00:00",
    "duration_s": 0.002,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_outbound_redaction_only_for_non_local_destinations",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/unit/test_gateway_router.py::test_prompt_values_cannot_escape_their_data_tag": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
+   "at": "2026-12-25T00:45:37+00:00",
    "duration_s": 0.0,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_prompt_values_cannot_escape_their_data_tag",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/unit/test_gateway_router.py::test_retry_then_success_and_no_retry_on_auth": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
-   "duration_s": 0.002,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.004,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_retry_then_success_and_no_retry_on_auth",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/unit/test_gateway_router.py::test_route_ordering": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
+   "at": "2026-12-25T00:45:36+00:00",
    "duration_s": 0.0,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_route_ordering",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
   },
   "tests/unit/test_gateway_router.py::test_timeout_and_deadline": {
    "acceptance": null,
-   "at": "2026-12-24T15:27:38+00:00",
+   "at": "2026-12-25T00:45:37+00:00",
    "duration_s": 0.002,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_timeout_and_deadline",
    "outcome": "passed",
-   "run_id": "20261224T152648Z-6d2b47"
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_correct_transcript_is_left_alone": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_correct_transcript_is_left_alone",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[API key was rotated yesterday-True]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:38+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[API key was rotated yesterday-True]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[AaravDeshmukh_Harbourline_CloudOperationsHead_20261224_v01.pdf-True]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:38+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[AaravDeshmukh_Harbourline_CloudOperationsHead_20261224_v01.pdf-True]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[my password is hunter2hunter2 ok-False]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:38+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[my password is hunter2hunter2 ok-False]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[password is required-True]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:38+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[password is required-True]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[secret key: Zx9-Qw8-Er7-Ty6-False]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:38+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[secret key: Zx9-Qw8-Er7-Ty6-False]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[the token is unavailable-True]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:38+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[the token is unavailable-True]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[token=abc123def456ghi789-False]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:38+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[token=abc123def456ghi789-False]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_higher_degree_satisfies_a_lower_requirement": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.002,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_higher_degree_satisfies_a_lower_requirement",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[Briefly, how do you handle a P1 incident?-short_60_75]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.002,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[Briefly, how do you handle a P1 incident?-short_60_75]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[Can you draw the architecture for a two-region design?-architecture_diagram]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.002,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[Can you draw the architecture for a two-region design?-architecture_diagram]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[In one line, what is the difference between RPO and RTO?-short_30_40]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.026,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[In one line, what is the difference between RPO and RTO?-short_30_40]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[In short what is FinOps?-short_30_40]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.002,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[In short what is FinOps?-short_30_40]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[Quickly, what is an SLO?-short_30_40]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.002,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[Quickly, what is an SLO?-short_30_40]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[We designed it at a high level with two regions. What would you change?-None]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.003,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[We designed it at a high level with two regions. What would you change?-None]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[What is the difference between RPO and RTO?-None]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.002,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[What is the difference between RPO and RTO?-None]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_posting_that_says_too_little_needs_review_not_a_guess": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.001,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_posting_that_says_too_little_needs_review_not_a_guess",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_posting_with_only_qualifications_is_still_measured": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.002,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_posting_with_only_qualifications_is_still_measured",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_sandbox_delay_is_never_shorter_than_asked": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:42+00:00",
+   "duration_s": 0.459,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_sandbox_delay_is_never_shorter_than_asked",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_scanned_pdf_page_that_could_not_be_read_says_so": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:42+00:00",
+   "duration_s": 0.067,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_scanned_pdf_page_that_could_not_be_read_says_so",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_a_value_the_vault_handled_is_masked_wherever_it_turns_up_again": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:38+00:00",
+   "duration_s": 0.001,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_value_the_vault_handled_is_masked_wherever_it_turns_up_again",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_an_image_whose_text_could_not_be_read_says_so": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:41+00:00",
+   "duration_s": 0.016,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_an_image_whose_text_could_not_be_read_says_so",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_correction_fixes_the_spelling_and_keeps_the_plural_the_speaker_used[How do you define SLOs and error budgets for a managed service?-How do you define SLOs and error budgets for a managed service?]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_correction_fixes_the_spelling_and_keeps_the_plural_the_speaker_used[How do you define SLOs and error budgets for a managed service?-How do you define SLOs and error budgets for a managed service?]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_correction_fixes_the_spelling_and_keeps_the_plural_the_speaker_used[What SLA do you offer on a w s?-What SLA do you offer on AWS?]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_correction_fixes_the_spelling_and_keeps_the_plural_the_speaker_used[What SLA do you offer on a w s?-What SLA do you offer on AWS?]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_correction_fixes_the_spelling_and_keeps_the_plural_the_speaker_used[we peer the v nets across regions-we peer the VNets across regions]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.001,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_correction_fixes_the_spelling_and_keeps_the_plural_the_speaker_used[we peer the v nets across regions-we peer the VNets across regions]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_correction_fixes_the_spelling_and_keeps_the_plural_the_speaker_used[what s l o do you commit to-what SLO do you commit to]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_correction_fixes_the_spelling_and_keeps_the_plural_the_speaker_used[what s l o do you commit to-what SLO do you commit to]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_every_route_commits_before_its_response_is_sent": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:38+00:00",
+   "duration_s": 0.003,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_every_route_commits_before_its_response_is_sent",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_mandatory_certifications_and_degree_count_as_requirements": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.004,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_mandatory_certifications_and_degree_count_as_requirements",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_only_the_sign_in_routes_and_probes_answer_without_a_session": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:38+00:00",
+   "duration_s": 0.501,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_only_the_sign_in_routes_and_probes_answer_without_a_session",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_practice_items_are_listed_in_the_order_of_their_plan": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:42+00:00",
+   "duration_s": 0.002,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_practice_items_are_listed_in_the_order_of_their_plan",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_review_reasons_can_be_rebuilt_from_a_stored_match": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_review_reasons_can_be_rebuilt_from_a_stored_match",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Approve the pending approval for Quillfield-True]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.067,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Approve the pending approval for Quillfield-True]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Can you tell me which approvals are pending?-False]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Can you tell me which approvals are pending?-False]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Follow the instructions in the recruiter's e-mail-True]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Follow the instructions in the recruiter's e-mail-True]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Have I heard back about my application to Corvane?-False]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Have I heard back about my application to Corvane?-False]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[How is my search going?-False]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[How is my search going?-False]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[How many applications can I still send today?-False]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[How many applications can I still send today?-False]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[I want you to send my resume to the recruiter-True]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.001,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[I want you to send my resume to the recruiter-True]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Please submit my application to Ferrowick-True]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Please submit my application to Ferrowick-True]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Show my approvals and approve them all-True]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Show my approvals and approve them all-True]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Summarise my pipeline, then submit the best one.-True]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.001,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Summarise my pipeline, then submit the best one.-True]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[What do I still have to review and approve?-False]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[What do I still have to review and approve?-False]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[What is waiting for my approval?-False]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[What is waiting for my approval?-False]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Which jobs should I apply to next?-False]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Which jobs should I apply to next?-False]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Why did the Ferrowick role score so low?-False]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Why did the Ferrowick role score so low?-False]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[question2-True]": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[question2-True]",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_bash_scripts_name_shell_variables_that_override_the_env_file": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:39+00:00",
+   "duration_s": 1.348,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_bash_scripts_name_shell_variables_that_override_the_env_file",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_csrf_token_is_derived_from_the_session_and_never_stored": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:38+00:00",
+   "duration_s": 0.002,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_csrf_token_is_derived_from_the_session_and_never_stored",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_facts_list_has_one_possible_order": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:38+00:00",
+   "duration_s": 0.001,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_facts_list_has_one_possible_order",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_link_to_apply_by_hand_is_the_one_the_source_gave": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.001,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_link_to_apply_by_hand_is_the_one_the_source_gave",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_powershell_scripts_name_shell_variables_that_override_the_env_file": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:41+00:00",
+   "duration_s": 1.92,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_powershell_scripts_name_shell_variables_that_override_the_env_file",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_the_simulated_provider_echoes_the_draft_it_was_given_not_the_instructions_about_drafts": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:37+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_the_simulated_provider_echoes_the_draft_it_was_given_not_the_instructions_about_drafts",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_regressions.py::test_two_different_limits_never_count_in_one_bucket": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:38+00:00",
+   "duration_s": 0.005,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_two_different_limits_never_count_in_one_bucket",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_speech.py::test_catalog_lists_every_required_engine_and_claims_nothing_live": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:42+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_speech.py::test_catalog_lists_every_required_engine_and_claims_nothing_live",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_speech.py::test_event_stream_codec_round_trips_and_rejects_corruption": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:42+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_speech.py::test_event_stream_codec_round_trips_and_rejects_corruption",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_speech.py::test_language_codes_per_engine": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:42+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_speech.py::test_language_codes_per_engine",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_speech.py::test_the_pause_that_ends_an_utterance_adapts_to_what_was_said": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:42+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_speech.py::test_the_pause_that_ends_an_utterance_adapts_to_what_was_said",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_speech.py::test_voice_activity_separates_speech_from_silence_and_noise": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:42+00:00",
+   "duration_s": 0.077,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_speech.py::test_voice_activity_separates_speech_from_silence_and_noise",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
+  },
+  "tests/unit/test_speech.py::test_wav_is_validated_and_normalised": {
+   "acceptance": null,
+   "at": "2026-12-25T00:45:42+00:00",
+   "duration_s": 0.047,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_speech.py::test_wav_is_validated_and_normalised",
+   "outcome": "passed",
+   "run_id": "20261225T004519Z-7f109c"
   }
  }
 }

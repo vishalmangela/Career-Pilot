@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     # simulated providers (no paid call can happen), "live" = every permitted provider. Empty = follow
     # external_actions.
     model_calls: Literal["", "disabled", "sandbox", "live"] = ""
+    # public job feeds (Greenhouse, Lever, SmartRecruiters): "disabled" = never read, "sandbox" = the sandbox's
+    # simulated boards, "live" = the providers' documented public APIs. Empty = follow external_actions.
+    job_feeds: Literal["", "disabled", "sandbox", "live"] = ""
     local_only: bool = False  # deployment-wide hard switch; tenants can also opt in individually
     # hosts (comma separated) that count as "local" in addition to loopback/private ranges
     local_hosts: str = ""
@@ -77,6 +80,8 @@ class Settings(BaseSettings):
 
     default_timezone: str = "Asia/Kolkata"
     inline_runtime: bool = True  # run the outbox dispatcher and scheduler inside the API process (single-node installs)
+    sse_max_seconds: float = 900.0  # an event stream is closed after this long; the client reconnects and re-authenticates
+    sse_heartbeat_s: float = 15.0
     runtime_interval_s: float = 1.0
     retention_days_default: int = 730
 

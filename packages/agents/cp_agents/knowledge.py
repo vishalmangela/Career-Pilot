@@ -109,6 +109,31 @@ TOPICS: list[KTopic] = [
        mistakes=["Treating availability zones as disaster recovery.", "Quoting an RPO of zero while using asynchronous replication.",
                  "Forgetting dependencies such as identity, DNS, secrets and third-party APIs.", "Never testing failback."],
        keywords=["availability zones", "paired region", "RPO", "RTO", "asynchronous replication", "Front Door", "failover", "failback", "warm standby", "active-active"]),
+    _k("ha_dr_design", "High availability and disaster recovery design", "resilience",
+       [r"high[- ]availab", r"disaster recovery", r"\bha\b.{0,12}\bdr\b", r"single points? of failure", r"active[- ](active|passive)",
+        r"business continuity plan"],
+       ["Start from the business: which services must survive, how much data loss is tolerable and how long an outage can last, per service tier.",
+        "High availability removes single points of failure inside a site or region so that a component failure needs no decision; disaster recovery restores service somewhere else after a wider failure.",
+        "Pick the recovery pattern from the objectives: backup and restore, pilot light, warm standby or active-active, each costing more and recovering faster than the one before.",
+        "State is the hard part: every data store needs an explicit replication mode, a promotion procedure and a way to reconcile writes made during the failover window.",
+        "A design is only proven by rehearsal: test failover and failback on a schedule and report the measured recovery time and data loss."],
+       ["azure_reliability", "aws_dr"],
+       deep=["Availability comes from redundancy plus fast, automatic detection; recovery comes from a second location, replicated data and a rehearsed procedure.",
+             "Dependencies decide the real availability: identity, DNS, secrets, monitoring and third-party services must survive the same failure.",
+             "Recovery time is detection plus decision plus execution plus validation; automation removes the least predictable parts."],
+       tradeoffs=["Active-active gives the fastest recovery but needs a multi-site write strategy or a single write site.",
+                  "Synchronous replication removes data loss at the price of write latency and coupled availability.",
+                  "Each extra nine of availability costs more than the last, so the design should match the stated objective."],
+       execution=["Define health checks that reflect real dependency health.", "Keep both sites in infrastructure as code so the standby cannot drift.",
+                  "Automate and schedule failover and failback runbooks.", "Alert on replication lag, failed backups and probe failures."],
+       delivery=["Agree the objectives in the service agreement and report against them after each test.",
+                 "Name the person who may declare a disaster and keep contacts and access rehearsed across shifts."],
+       executive=["It is a risk trade: the cost of the standby footprint against the revenue, penalty and reputational cost of an outage."],
+       follow_ups=["How do you choose between warm standby and active-active?", "What are your RPO and RTO and how did you arrive at them?",
+                   "How do you test recovery without affecting production?", "How do you fail back?"],
+       mistakes=["Treating redundancy inside one site as disaster recovery.", "Quoting a zero data-loss objective with asynchronous replication.",
+                 "Never testing failback."],
+       keywords=["availability", "redundancy", "RPO", "RTO", "warm standby", "active-active", "failover", "failback", "replication"]),
     _k("rpo_rto", "RPO and RTO", "resilience",
        [r"tier applications by criticality|recovery objectives", r"\brpo\b", r"\brto\b", r"recovery (point|time) objective", r"how much data (can|could) (we|you) lose"],
        ["RPO is the maximum acceptable data loss measured in time; RTO is the maximum acceptable time to restore service.",
@@ -374,7 +399,8 @@ TOPICS: list[KTopic] = [
        mistakes=["Presenting a design without stating the requirements it serves.", "Ignoring operability and cost."],
        keywords=["requirements", "quality attributes", "trade-offs", "decision record", "failure modes", "simplicity"]),
     _k("cost_architecture", "Cost of resilience and scale", "finops",
-       [r"cost.{0,40}(resilien|availab|dr|disaster|redundan|multi[- ]region)", r"(resilien|availab|dr|disaster|redundan|multi[- ]region).{0,60}cost", r"how much (will|would|does) (it|this|that) cost", r"what about (the )?cost"],
+       [r"cost.{0,40}(resilien|availab|dr|disaster|redundan|multi[- ]region)", r"(resilien|availab|dr|disaster|redundan|multi[- ]region).{0,60}cost", r"how much (will|would|does) (it|this|that) cost", r"what about (the )?cost",
+        r"(keep|control|reduc|manag|contain|justif)\w*\s+(the\s+|that\s+|this\s+|its\s+)?costs?\b", r"\bcosts?\s+(under control|down)\b"],
        ["Resilience cost scales with the standby footprint: active-active roughly doubles compute, warm standby runs a reduced copy, pilot light keeps only data and core services.",
         "Add the less visible costs: cross-region data transfer, duplicate licences, extra environments for testing and the operational effort.",
         "Tier workloads so only the critical ones get the expensive pattern.",
@@ -529,7 +555,44 @@ def _compiled() -> list[tuple[KTopic, list[re.Pattern[str]]]]:
 _GENERIC = {"leadership_team", "architecture_tradeoffs", "delivery_management", "security_zero_trust", "aiops", "kubernetes_platform"}
 
 
-RESILIENCE_FAMILY = {"azure_ha_dr", "aws_ha", "gcp_ha", "rpo_rto", "replication", "dr_testing", "cost_architecture"}
+RESILIENCE_FAMILY = {"azure_ha_dr", "aws_ha", "gcp_ha", "ha_dr_design", "rpo_rto", "replication", "dr_testing", "cost_architecture"}
+# the platform a resilience discussion is anchored on: follow-ups about one aspect stay with it
+PLATFORM_TOPICS = ("azure_ha_dr", "aws_ha", "gcp_ha")
+
+# An aspect is the part of a design a follow-up asks about. ``ask`` recognises it in the question; ``about`` picks
+# the sentences of a knowledge entry that speak to it.
+_ASPECTS: list[tuple[str, str, str]] = [
+    ("region_failure",
+     r"regions?\s+(?:\w+\s+){0,2}?(fail\w*|outage|goes down|is lost|is down|becomes unavailable)|regional (failure|outage|disaster)|"
+     r"lose (a|an|the) (entire |whole )?region|region[- ]wide",
+     r"regional failure|second region|secondary|global entry|front door|traffic manager|promot|failover|failback|standby"),
+    ("replication", r"replicat\w*|geo[- ]redundan\w*|synchronous|asynchronous",
+     r"replicat|synchronous|asynchronous|\blag\b|consisten|reconcil"),
+    ("objectives", r"\brpo\b|\brto\b|recovery (point|time)", r"\bRPO\b|\bRTO\b|recovery (point|time)|objective|data loss"),
+    ("cost", r"\bcosts?\b|budget|expensive|cheap\w*|\bspend\w*", r"\bcosts?\b|spend|footprint|doubl|licen|data transfer|expens|criticality|every extra nine"),
+    ("testing", r"\btest\w*|\bdrills?\b|rehears\w*|game ?day", r"\btest|rehears|drill|exercise|runbook"),
+    ("failback", r"fail ?back", r"fail ?back"),
+]
+_ASPECT_RE = [(k, re.compile(ask, re.I), re.compile(about, re.I)) for k, ask, about in _ASPECTS]
+
+
+def aspects_of(question: str) -> list[str]:
+    """Which aspects of a design a question asks about (in the order they are listed above)."""
+    return [k for k, ask, _ in _ASPECT_RE if ask.search(question)]
+
+
+def aspect_sentences(t: KTopic, aspect: str, limit: int = 5) -> list[str]:
+    """Sentences of one knowledge entry that speak to an aspect, most direct first."""
+    about = next((rx for k, _, rx in _ASPECT_RE if k == aspect), None)
+    if about is None:
+        return []
+    out: list[str] = []
+    if aspect == "region_failure" and t.steps:
+        out.append("If the whole region is lost: " + " ".join(f"{s.rstrip('.')}." for s in t.steps[:4]))
+    for s in [*t.points, *t.deep, *t.tradeoffs, *t.executive]:
+        if about.search(s) and s not in out:
+            out.append(s)
+    return out[:limit]
 
 
 def find_topics(text: str, *, limit: int = 3, prefer: list[str] | None = None) -> list[KTopic]:

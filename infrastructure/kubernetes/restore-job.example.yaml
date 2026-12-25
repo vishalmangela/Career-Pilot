@@ -1,0 +1,93 @@
+# EXAMPLE - not applied by kustomization.yaml. Restores one archive from the careerpilot-backups volume into a
+# CLEAN database and an EMPTY document store, then compares every table and file with the archive's manifest.
+#
+#   1. kubectl -n careerpilot scale deploy/careerpilot-api deploy/careerpilot-worker --replicas=0
+#      (pods that mount the document store must be stopped; with ReadWriteOnce this job then takes the volume)
+#   2. set ARCHIVE below, then: kubectl apply -f infrastructure/kubernetes/restore-job.example.yaml
+#   3. kubectl -n careerpilot logs -f job/careerpilot-restore     (the last line is a JSON report, "ok": true)
+#   4. kubectl -n careerpilot scale deploy/careerpilot-api deploy/careerpilot-worker --replicas=1
+#   5. kubectl -n careerpilot delete job careerpilot-restore
+#
+# The target must be clean. To overwrite an installation that still has data, add "--replace" to the arguments:
+# it DROPS the database and clears the document store first. The Secret must hold the master key the backup was
+# taken under.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: careerpilot-restore
+  namespace: careerpilot
+  labels:
+    app.kubernetes.io/name: careerpilot
+    app.kubernetes.io/component: backup
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: careerpilot
+        app.kubernetes.io/component: backup
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: restore
+          image: careerpilot-ops:0.1.0
+          args: ["/opt/ops/restore.py", "/backups/ARCHIVE", "--database", "careerpilot", "--create-database", "--data-dir", "/data"]
+          env:
+            - name: PGHOST
+              value: careerpilot-postgres
+            - name: PGPORT
+              value: "5432"
+            - name: PGUSER
+              value: careerpilot
+            - name: PGDATABASE
+              value: careerpilot
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: careerpilot-secrets
+                  key: postgres-password
+            - name: CP_BACKUP_PASSPHRASE
+              valueFrom:
+                secretKeyRef:
+                  name: careerpilot-secrets
+                  key: backup-passphrase
+                  optional: true
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: backups
+              mountPath: /backups
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: careerpilot-data
+        - name: backups
+          persistentVolumeClaim:
+            claimName: careerpilot-backups
+            readOnly: true
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

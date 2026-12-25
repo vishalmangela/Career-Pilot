@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "careerpilot.fullname" . }}-worker
+  labels:
+    {{- include "careerpilot.labels" . | nindent 4 }}
+    app.kubernetes.io/component: worker
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "careerpilot.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: worker
+  template:
+    metadata:
+      labels:
+        {{- include "careerpilot.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: worker
+        careerpilot.io/data-volume: {{ .Release.Name | quote }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 45
+      {{- with .Values.image.pullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- include "careerpilot.podSecurity" . | nindent 8 }}
+      {{- include "careerpilot.dataAffinity" . | nindent 6 }}
+      initContainers:
+        {{- include "careerpilot.waitForMigrations" . | nindent 8 }}
+      containers:
+        - name: worker
+          image: {{ include "careerpilot.image" (list . "worker") | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- if .Values.temporal.enabled }}
+          args: ["python", "-m", "cp_worker"]
+          {{- else }}
+          args: ["python", "-m", "cp_worker", "--standalone"]
+          {{- end }}
+          env:
+            {{- include "careerpilot.appEnv" . | nindent 12 }}
+          envFrom:
+            {{- include "careerpilot.appEnvFrom" . | nindent 12 }}
+          # no HTTP port: the worker writes cp:worker:heartbeat to Redis (180 s expiry) while it is alive
+          livenessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - import os,sys,redis; sys.exit(0 if redis.Redis.from_url(os.environ['CP_REDIS_URL'], socket_timeout=5).get('cp:worker:heartbeat') else 1)
+            initialDelaySeconds: 180
+            periodSeconds: 60
+            timeoutSeconds: 15
+            failureThreshold: 5
+          resources:
+            {{- toYaml .Values.worker.resources | nindent 12 }}
+          securityContext:
+            {{- include "careerpilot.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "careerpilot.dataClaim" . }}
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: careerpilot
+  labels:
+    app.kubernetes.io/part-of: careerpilot
+    # The workloads are written for the "restricted" profile (non-root, no capabilities, seccomp default). It is
+    # audited and warned on rather than enforced because these manifests have not been applied to a cluster yet.
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted

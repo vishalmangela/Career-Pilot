@@ -1,0 +1,73 @@
+# Database migrations (alembic upgrade head). Run it before every rollout of a new version:
+#
+#   kubectl -n careerpilot delete job careerpilot-migrate --ignore-not-found
+#   kubectl apply -k infrastructure/kubernetes
+#   kubectl -n careerpilot wait --for=condition=complete job/careerpilot-migrate --timeout=10m
+#
+# (A Job's pod template cannot be changed in place, which is why the old one is deleted first. The Helm chart
+# does the same thing with a hook.) The API and worker pods wait in an init container until the schema is at head.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: careerpilot-migrate
+  namespace: careerpilot
+  labels:
+    app.kubernetes.io/name: careerpilot
+    app.kubernetes.io/component: migrate
+spec:
+  backoffLimit: 6
+  activeDeadlineSeconds: 900
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: careerpilot
+        app.kubernetes.io/component: migrate
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: careerpilot-api:0.1.0
+          args: ["python", "-m", "alembic", "upgrade", "head"]
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: careerpilot-secrets
+                  key: postgres-password
+            - name: CP_DATABASE_URL
+              value: postgresql+asyncpg://careerpilot:$(POSTGRES_PASSWORD)@careerpilot-postgres:5432/careerpilot
+            - name: CP_MASTER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: careerpilot-secrets
+                  key: master-key
+          envFrom:
+            - configMapRef:
+                name: careerpilot-config
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

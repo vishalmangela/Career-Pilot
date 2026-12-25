@@ -1,0 +1,51 @@
+# CareerPilot AI — reverse proxy. One origin for the browser: /api goes to the API, everything else to the web UI.
+#
+# CP_SITE_ADDRESS decides how TLS is handled:
+#   :80                      plain HTTP. For a single machine (published on 127.0.0.1) or behind a load balancer
+#                            that already terminates TLS.
+#   careerpilot.example.com  Caddy obtains and renews a certificate for that name and redirects HTTP to HTTPS.
+#                            Ports 80 and 443 must be reachable from the internet and the DNS record must point
+#                            at this host. Use it together with compose.tls.yml, which publishes port 443.
+#
+# CP_TRUSTED_PROXIES: address ranges of load balancers in front of this proxy whose X-Forwarded-For is believed
+# (for example 10.0.0.0/8, or the word private_ranges). Everyone else's forwarding headers are replaced, so a
+# client cannot choose the address the API rate-limits and audits.
+{
+	admin 127.0.0.1:2019
+	servers {
+		trusted_proxies static {$CP_TRUSTED_PROXIES:127.0.0.1/32}
+	}
+}
+
+{$CP_SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	# uploads are limited to CP_MAX_UPLOAD_MB by the API; this is the outer bound
+	request_body {
+		max_size {$CP_EDGE_MAX_BODY:20MB}
+	}
+
+	header -Server
+
+	# the metrics endpoint is for Prometheus on the internal network only
+	handle /metrics* {
+		respond 404
+	}
+
+	@api path /api/* /healthz /readyz
+	handle @api {
+		reverse_proxy api:4101 {
+			# server-sent events (answer streams, live activity) must not be buffered
+			flush_interval -1
+			# idle connections to the API are closed here after 30 s; the API keeps them for 75 s, so a request
+			# is never sent down a connection the API is closing at that moment
+			transport http {
+				keepalive 30s
+			}
+		}
+	}
+
+	handle {
+		reverse_proxy web:4100
+	}
+}
