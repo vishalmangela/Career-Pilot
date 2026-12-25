@@ -4,7 +4,7 @@ Checkpoint file for session recovery. Hand-maintained. Per-requirement and per-t
 generated (`python scripts/gen_docs.py`) into REQUIREMENTS.md / TASKS.md / TEST_RESULTS.md / BLOCKERS.md /
 CHANGELOG.md from `backlog/backlog.yaml` and the recorded runs in `tests/evidence/`.
 
-Last updated: 2026-12-25 08:00 IST (session 3)
+Last updated: 2026-12-25 10:30 IST (session 3)
 
 ## Release stage
 
@@ -44,7 +44,7 @@ Requirements: 84 VERIFIED, 5 IMPLEMENTED, 1 BLOCKED. `REQUIREMENTS.md` has the r
 - R-2.3 BLOCKED - the native companion (Rust and MSVC are not installed, B-01).
 - R-3.6 - local speech recognition: the in-process engine is not installed (B-04).
 - R-7.14 - the desktop panel is tested in a browser only (B-01).
-- R-8.11 - Helm chart, workflows, scans and the installer build were never executed (B-05, no remote).
+- R-8.11 - Helm chart, workflows, scans and the installer build were never executed (B-05; see "Repository").
 - R-8.13 - of the six platform guides only Windows 11 was followed end to end (B-05).
 - R-10.2 - the completion report is a document; no automated test applies.
 
@@ -101,13 +101,27 @@ Operator scripts and packaging (found by making tests run them):
 - The status generator never matched a requirement's link to a parametrised test, so R-3.1, R-3.2 and R-7.8
   stayed below TESTED whatever their tests did.
 
+## Repository
+
+- Remote `origin` (`git remote -v`) is the owner's private GitHub repository. On the owner's instruction the
+  work was pushed on 2026-12-25 to a new branch `dev`, created there at commit `3e102d6`, without force. The
+  local working branch is `dev` and tracks `origin/dev`; `git status -sb` shows whether anything is ahead.
+- The remote's default branch `main` was not touched (D-50). It holds one commit made on GitHub - a one-line
+  `README.md` - that shares no history with this project.
+- No workflow is expected to have started: the push triggers name `main` and tags, no pull request exists,
+  and manual and scheduled runs need the workflow files on the default branch. This was reasoned from the
+  triggers in `.github/workflows/`; the repository's Actions page was not read.
+
 ## Next (first unfinished item first)
 
 Nothing that this machine can do without a decision or a download is open. In order of usefulness:
 
-1. **Owner's decision: publish to GitHub.** The repository has no remote and **nothing is pushed**. The
-   workflows start on a push to `main`, a pull request or a manual run - a push to another branch alone starts
-   none. Their first run would be the first execution of: the operator scripts on Linux (`operations` job),
+1. **Owner's decision: bring the project onto the remote's default branch.** Until then no workflow can start
+   (see "Repository"), and GitHub does not open a pull request between two branches that share no history.
+   Two ways there, neither taken without the owner's word: merge the remote's one-commit `main` into `dev`
+   (keeps both histories, needs no force) and open the pull request from `dev`; or make `dev` the default
+   branch in the repository settings (manual and scheduled runs then work; the push triggers still name
+   `main`). The first runs would be the first execution of: the operator scripts on Linux (`operations` job),
    `helm lint` / `helm template` / `kubectl kustomize` / ShellCheck / `make --dry-run` (`packaging`), image
    builds and scans, and the Windows installer build, which also writes the missing `Cargo.lock`.
 2. **Owner's permission to download tools**: Rust and the MSVC build tools (B-01: native companion, AT-53,
@@ -165,8 +179,8 @@ Start, first-owner bootstrap, verification, backup, restore, upgrade and rollbac
 - Not implemented: an S3 document store (documents live on a private volume); Claude on Bedrock / Vertex
   through the vendors' platform clients (the generic Bedrock and Vertex adapters exist); AWS Transcribe needs
   the `h2` package, which is not installed; there is no Alertmanager and no trace store.
-- Never executed: the Helm chart and Kubernetes manifests, the GitHub Actions workflows (no remote), image and
-  dependency scans, the Windows installer build, the Makefile, ShellCheck.
+- Never executed: the Helm chart and Kubernetes manifests, the GitHub Actions workflows (none has started, see
+  "Repository"), image and dependency scans, the Windows installer build, the Makefile, ShellCheck.
 - Not locked: the companion's Rust crates (`Cargo.lock` needs cargo).
 - Not exercised: a certificate from a public authority; an upgrade that changes the database schema and the
   way back from it through the pre-upgrade backup; the scripts' interactive prompts.

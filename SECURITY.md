@@ -106,7 +106,7 @@ start empty after a restart until the value is used again; values shorter than 1
   `Secure` cookies, HSTS, cross-origin check); every other installed-stack test runs over plain HTTP on the
   loopback address.
 * No external penetration test or dependency audit beyond the scans configured in CI (which have not run: the
-  repository has no remote).
+  project is on branch `dev` of the remote only, and the workflows start from the default branch).
 * File scanning is structural, not antivirus.
 
 ## Reporting a problem

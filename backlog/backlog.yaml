@@ -793,7 +793,7 @@ requirements:
     module: ops
     code: [infrastructure/docker, infrastructure/helm, .github/workflows]
     status: IMPLEMENTED
-    notes: "Written, with no linked test, so it cannot rise above IMPLEMENTED. The production Compose file is exercised by tests 23, 24 and 28. The Helm chart was never rendered or installed (Helm is not installed here, B-05); the workflows, the scans and the installer build have never run (this repository has no remote)."
+    notes: "Written, with no linked test, so it cannot rise above IMPLEMENTED. The production Compose file is exercised by tests 23, 24 and 28. The Helm chart was never rendered or installed (Helm is not installed here, B-05); the workflows, the scans and the installer build have never run (the project is on branch `dev` of the remote only; the workflows start from the default branch, a pull request or a tag)."
   - id: R-8.12
     section: 8
     title: "README, .env.example, Makefile, install/start/stop scripts for PowerShell and Bash, backup, restore and upgrade scripts"
