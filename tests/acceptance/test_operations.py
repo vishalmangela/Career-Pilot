@@ -52,6 +52,7 @@ import re
 import secrets
 import shutil
 import socket
+import ssl
 import subprocess
 import time
 from collections.abc import Iterator
@@ -79,6 +80,8 @@ SCRIPT_HOST = ("Git Bash on Windows (not a supported host for the Bash scripts)"
 HTTP_PORT = int(os.environ.get("CP_OPTEST_HTTP_PORT", "4310"))
 PROMETHEUS_PORT = int(os.environ.get("CP_OPTEST_PROMETHEUS_PORT", "4390"))
 GRAFANA_PORT = int(os.environ.get("CP_OPTEST_GRAFANA_PORT", "4391"))
+HTTPS_PORT = int(os.environ.get("CP_OPTEST_HTTPS_PORT", "4343"))
+TLS_FILE = ROOT / "infrastructure" / "docker" / "compose.tls.yml"
 BASE = f"http://127.0.0.1:{HTTP_PORT}"
 
 LONG_RUNNING = {"postgres", "redis", "api", "worker", "web", "converter", "edge", "temporal-postgres", "temporal",
@@ -182,7 +185,7 @@ def compose(*args: str, label: str, timeout: float = T_QUICK, check: bool = True
 
 
 def script(name: str, *, windows: list[str], posix: list[str], label: str, timeout: float,
-           env: dict[str, str] | None = None, check: bool = True) -> Done:
+           env: dict[str, str] | None = None, check: bool = True, stdin: str | None = None) -> Done:
     """Run one of the platform's operator scripts (PowerShell on Windows, Bash elsewhere) against the test stack."""
     scoped = {"CP_ENV_FILE": str(ENV_FILE), "CP_COMPOSE_PROJECT": PROJECT, "CP_BACKUP_DIR": str(BACKUPS), **(env or {})}
     if SHELL == "bash" and os.name == "nt":
@@ -197,7 +200,7 @@ def script(name: str, *, windows: list[str], posix: list[str], label: str, timeo
                str(ROOT / "scripts" / f"{name}.ps1"), *windows]
     else:
         cmd = ["bash", str(ROOT / "scripts" / f"{name}.sh"), *posix]
-    return run(cmd, label=label, timeout=timeout, env=scoped, check=check)
+    return run(cmd, label=label, timeout=timeout, env=scoped, check=check, stdin=stdin)
 
 
 # ----------------------------------------------------------------------------- the stack
@@ -357,6 +360,33 @@ def runtime_settings() -> dict[str, dict[str, Any]]:
     return settings
 
 
+def images_in_use() -> dict[str, tuple[str, str]]:
+    """Service name -> (id of the image its container was created from, the image reference it was started with)."""
+    ids = run(["docker", "ps", "-aq", "--filter", f"label=com.docker.compose.project={PROJECT}"],
+              label="container ids", timeout=120).out.split()
+    if not ids:
+        return {}
+    fmt = '{{index .Config.Labels "com.docker.compose.service"}}|{{.Image}}|{{.Config.Image}}'
+    out = run(["docker", "inspect", "--format", fmt, *ids], label="images in use", timeout=120).out
+    return {a: (b, c) for a, b, c in (line.strip().split("|") for line in out.splitlines() if line.count("|") == 2)}
+
+
+def image_field(reference: str, template: str = "{{.Id}}") -> str:
+    """One field of a local image, or an empty string when no image has that reference."""
+    done = run(["docker", "image", "inspect", "--format", template, reference], label=f"image {reference}", timeout=120, check=False)
+    return done.out.strip() if done.code == 0 else ""
+
+
+def image_content(reference: str) -> str:
+    """What an image holds: a hash over its layers and its configuration (labels, command, environment).
+
+    The image id is not that. With build attestations the id names an index that also carries the build record,
+    so building the same thing twice gives two ids for identical content, and Compose rightly keeps a container
+    whose image content did not change."""
+    held = image_field(reference, "{{json .RootFS.Layers}}|{{json .Config}}")
+    return hashlib.sha256(held.encode()).hexdigest() if held else ""
+
+
 def stop_writers() -> None:
     """Stop the only two services that write to the application database, so that a snapshot is exact."""
     compose("stop", "api", "worker", label="stop api worker", timeout=T_STEP)
@@ -454,6 +484,8 @@ class Owner:
     refused_without_token: int
     refused_with_wrong_token: int
     refused_second_owner: int
+    script_refused_second_owner: bool
+    bootstrap_seconds: float
 
     def post(self, path: str, **kw: Any) -> Any:
         return self.client.post(path, headers={"x-csrf-token": self.csrf}, **kw)
@@ -470,23 +502,41 @@ def _client() -> Any:
 
 @pytest.fixture(scope="module")
 def owner(stack: Stack) -> Iterator[Owner]:
-    """Create the first owner with the one-time bootstrap token, the way scripts/bootstrap-owner.* does."""
+    """Create the first owner with the platform's bootstrap script, which uses the one-time token inside the
+    API container. The answers go to the script on standard input; nothing secret is on a command line."""
     email = f"owner-{secrets.token_hex(5)}@example.com"
     password = "Synthetic-" + secrets.token_urlsafe(14) + "-7q"
-    body = {"email": email, "password": password, "full_name": "Aarav Deshmukh", "account_name": "Operations test"}
+    name = "Aarav Deshmukh"
+    body = {"email": email, "password": password, "full_name": name, "account_name": "Operations test"}
+    token = env_value("CP_BOOTSTRAP_TOKEN")
+    assert len(token) >= 24, "the install script did not generate a bootstrap token"
     c = _client()
     try:
         without = c.post("/api/auth/register", json=body).status_code
         wrong = c.post("/api/auth/register", json={**body, "bootstrap_token": "not-the-token-" + secrets.token_hex(8)}).status_code
-        r = c.post("/api/auth/register", json={**body, "bootstrap_token": env_value("CP_BOOTSTRAP_TOKEN")})
-        assert r.status_code == 201, f"creating the first owner with the bootstrap token failed: HTTP {r.status_code} {r.text[:300]}"
-        d = r.json()
+        short = script("bootstrap-owner", windows=[], posix=[], label="bootstrap-owner short password", timeout=T_QUICK,
+                       stdin=f"{email}\n{name}\ntoo-short\n", check=False)
+        assert short.code != 0 and "12 characters" in short.out + short.err, f"a short password was not refused by the script\n{short.tail(600)}"
+        done = script("bootstrap-owner", windows=[], posix=[], label="bootstrap-owner script", timeout=T_QUICK,
+                      stdin=f"{email}\n{name}\n{password}\n")
+        said = done.out + done.err
+        assert f"owner account created for {email}" in said, f"the bootstrap script did not report the new owner\n{done.tail(600)}"
+        assert password not in said and token not in said, "the bootstrap script printed a secret"
+        again = script("bootstrap-owner", windows=[], posix=[], label="bootstrap-owner second run", timeout=T_QUICK, check=False,
+                       stdin=f"second-{secrets.token_hex(5)}@example.com\n{name}\n{password}\n")
+        assert token not in again.out + again.err
+        r = c.post("/api/auth/login", json={"email": email, "password": password})
+        assert r.status_code == 200, f"signing in as the owner the script created failed: HTTP {r.status_code} {r.text[:300]}"
+        csrf = r.json()["csrf_token"]
+        me = c.get("/api/auth/me").json()
         with _client() as other:
             second = other.post("/api/auth/register", json={
-                **body, "email": f"second-{secrets.token_hex(5)}@example.com", "bootstrap_token": env_value("CP_BOOTSTRAP_TOKEN")}).status_code
-        yield Owner(email=email, password=password, client=c, csrf=d["csrf_token"], user_id=d["user"]["id"],
-                    account_id=d["account"]["id"], refused_without_token=without, refused_with_wrong_token=wrong,
-                    refused_second_owner=second)
+                **body, "email": f"second-{secrets.token_hex(5)}@example.com", "bootstrap_token": token}).status_code
+        yield Owner(email=email, password=password, client=c, csrf=csrf, user_id=me["user"]["id"],
+                    account_id=me["account"]["id"], refused_without_token=without, refused_with_wrong_token=wrong,
+                    refused_second_owner=second,
+                    script_refused_second_owner=again.code != 0 and "refused the request (HTTP 403)" in again.out + again.err,
+                    bootstrap_seconds=done.seconds)
     finally:
         c.close()
 
@@ -617,8 +667,9 @@ def test_at28_clean_installation_and_health_checks(stack: Stack, owner: Owner, e
     assert owner.refused_without_token == 403, f"registration without the token: HTTP {owner.refused_without_token}"
     assert owner.refused_with_wrong_token == 403, f"registration with a wrong token: HTTP {owner.refused_with_wrong_token}"
     assert owner.refused_second_owner == 403, f"the bootstrap token worked a second time: HTTP {owner.refused_second_owner}"
+    assert owner.script_refused_second_owner, "the bootstrap script created, or did not clearly refuse, a second owner"
     me = owner.client.get("/api/auth/me").json()
-    assert me["role"] == "owner"
+    assert me["role"] == "owner" and me["user"]["email"] == owner.email
     assert me["environment"] == {"external_actions": "disabled", "env": "production"}, me["environment"]
 
     # -- our own images do not run as root, and their root file system is read-only
@@ -696,6 +747,7 @@ def test_at28_clean_installation_and_health_checks(stack: Stack, owner: Owner, e
 
     evidence_note(
         project=PROJECT, install_script=f"scripts/install.{SCRIPT_EXT}", script_host=SCRIPT_HOST,
+        bootstrap_script=f"scripts/bootstrap-owner.{SCRIPT_EXT}", bootstrap_seconds=owner.bootstrap_seconds,
         install_and_build_seconds=stack.install_seconds, ready_after_install_seconds=stack.ready_seconds,
         docker=stack.versions.get("docker"), compose=stack.versions.get("compose"), services=sorted(services),
         health=health, container_uids=users, scrape_targets=targets, alert_rules=len(rules), limits=limits,
@@ -703,6 +755,45 @@ def test_at28_clean_installation_and_health_checks(stack: Stack, owner: Owner, e
         schema_revision=checks.get("schema"), worker_engine=checks.get("worker"),
         external_actions="disabled", note="clean = a project with no containers, volumes or env file before the install "
         "script ran; image layers may have come from the local build cache")
+
+
+# ----------------------------------------------------------------------------- configuration validators
+
+
+def test_installed_stack_configuration_passes_each_tools_own_validator(stack: Stack, evidence_note: Any) -> None:
+    """Proxy and monitoring configuration, checked by the tools that read it, in the versions that are running.
+
+    None of these tools is installed on the development host; each one is in the image of its service."""
+    prom = compose("exec", "-T", "prometheus", "promtool", "check", "config", "/etc/prometheus/prometheus.yml",
+                   label="promtool check config", timeout=T_QUICK)
+    rules = compose("exec", "-T", "prometheus", "promtool", "check", "rules", "/etc/prometheus/alerts.yml",
+                    label="promtool check rules", timeout=T_QUICK)
+    found = re.search(r"SUCCESS: (\d+) rules found", rules.out + rules.err)
+    assert found and int(found.group(1)) >= 1, f"promtool did not report the alert rules\n{rules.tail(600)}"
+    assert "SUCCESS" in prom.out + prom.err, prom.tail(600)
+
+    caddy = compose("exec", "-T", "edge", "caddy", "validate", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile",
+                    label="caddy validate", timeout=T_QUICK)
+    assert "Valid configuration" in caddy.out + caddy.err, caddy.tail(600)
+
+    compose("exec", "-T", "otel-collector", "/otelcol-contrib", "validate", "--config=/etc/otelcol/config.yaml",
+            label="otelcol validate", timeout=T_QUICK)
+    # the variant that forwards traces to a backend is not what runs here; validate it in a one-off container.
+    # The endpoint is a reserved name: validation does not connect to it.
+    compose("run", "--rm", "-T", "--no-deps", "otel-collector", "validate", "--config=/etc/otelcol/config.yaml",
+            label="otelcol validate (upstream variant)", timeout=T_QUICK,
+            env={"CP_OTEL_CONFIG": "collector-upstream.yaml", "CP_OTEL_UPSTREAM_ENDPOINT": "https://otlp.invalid:4318",
+                 "CP_OTEL_UPSTREAM_AUTHORIZATION": "Bearer synthetic-not-a-credential"})
+
+    versions = {
+        "promtool": (compose("exec", "-T", "prometheus", "promtool", "--version", label="promtool version", timeout=120).out
+                     + "").strip().splitlines()[:1],
+        "caddy": compose("exec", "-T", "edge", "caddy", "version", label="caddy version", timeout=120).out.strip().split()[:1],
+    }
+    evidence_note(project=PROJECT, alert_rules=int(found.group(1)), validators=["promtool check config", "promtool check rules",
+                  "caddy validate", "otelcol validate (running configuration)", "otelcol validate (upstream variant)"],
+                  versions=versions,
+                  note="the running services had already loaded these files; this adds each tool's own strict check")
 
 
 # ----------------------------------------------------------------------------- AT-24
@@ -738,7 +829,9 @@ def test_at24_restart_without_losing_data(stack: Stack, owner: Owner, seeded: Se
     #    and the API and the worker finish their shutdown work first. Exit status 137 would mean the runtime had
     #    to kill the process. 143 is not a failure: uvicorn and the Next.js server complete their shutdown and
     #    then end with the signal they were sent, so the proof of a completed shutdown is the last log line.
-    compose("stop", "web", "converter", "edge", label="stop web converter edge", timeout=T_STEP)
+    script("stop", windows=[], posix=[], label="stop script", timeout=T_STEP)
+    states = {n: c.get("State") for n, c in ps().items()}
+    assert set(states) >= LONG_RUNNING and set(states.values()) == {"exited"}, f"the stop script left something running: {states}"
     stopped = runtime_settings()
     exits = {n: stopped[n]["exit_code"] for n in ("api", "worker", "web", "converter", "edge")}
     for name, code in exits.items():
@@ -750,8 +843,8 @@ def test_at24_restart_without_losing_data(stack: Stack, owner: Owner, seeded: Se
         last_lines[name] = event in (logs.out + logs.err)
         assert last_lines[name], f"{name} did not report a completed shutdown ({event}) before it ended"
     assert stop_seconds < 60, f"stopping api and worker took {stop_seconds} s"
-    compose("down", "--remove-orphans", label="down (volumes kept)", timeout=T_STEP)
-    assert ps() == {}, "containers are still present after down"
+    script("stop", windows=["-Down"], posix=["--down"], label="stop script (down)", timeout=T_STEP)
+    assert ps() == {}, "containers are still present after the stop script removed them"
     assert project_volumes() == VOLUMES, "a volume disappeared with the containers"
 
     t0 = time.monotonic()
@@ -772,6 +865,7 @@ def test_at24_restart_without_losing_data(stack: Stack, owner: Owner, seeded: Se
         files_compared=len(files_before), documents=len(seeded.uploads), facts=seeded.facts,
         restart_in_place_seconds=restart_seconds, recreate_seconds=recreate_seconds, session_survived=True,
         stop_api_and_worker_seconds=stop_seconds, exit_status_on_stop=exits, shutdown_completed=last_lines,
+        stop_script=f"scripts/stop.{SCRIPT_EXT}", script_host=SCRIPT_HOST,
         note="row-for-row comparison taken with the api and worker stopped, so no background writer could change a row "
         "between the two snapshots; Redis and Temporal history are not part of the comparison (Redis is not persisted by design)")
 
@@ -973,3 +1067,214 @@ def test_installed_stack_reads_text_from_an_image_and_a_scanned_page(stack: Stac
                   results=results, language="eng",
                   note="synthetic text rendered to pixels by the test; recognition of clean rendered text says nothing "
                   "about photographs or poor scans")
+
+
+# ----------------------------------------------------------------------------- upgrade and rollback
+
+
+def test_upgrade_and_rollback_scripts_keep_the_data(stack: Stack, owner: Owner, seeded: Seed, evidence_note: Any) -> None:
+    """The documented upgrade path and the way back, with the platform's upgrade script.
+
+    The "new version" is the same source built as another version (CP_VERSION is changed in the env file, which
+    changes the image references and the version label baked into the images), so every application container is
+    re-created from a different image and the migration step runs again. It cannot show a schema change being
+    rolled back: for that the documented way back is the pre-upgrade backup, which this test checks was taken."""
+    before = view(owner.client)   # the earlier tests of this module may have added documents of their own
+    assert seeded.uploads.items() <= before["content"].items(), "a seeded document is missing or changed before the upgrade"
+    old = images_in_use()
+    assert all(old[n][1] == f"{PROJECT}-{n}:optest" for n in OWN_IMAGES), {n: old[n][1] for n in OWN_IMAGES}
+    old_content = {n: image_content(old[n][0]) for n in OWN_IMAGES}
+    assert all(old_content.values())
+    old_ops = image_field(f"{PROJECT}-ops:optest")
+    assert old_ops, "the operations image of the running version is missing"
+    archives_before = set(BACKUPS.glob("careerpilot-backup-*"))
+    original_env = ENV_FILE.read_text(encoding="utf-8")
+    next_version = "optest-next"
+    passphrase = secrets.token_urlsafe(24)   # for this run only; never printed or recorded
+    built: dict[str, str] = {}
+    try:
+        ENV_FILE.write_text(render_env(original_env, {"CP_VERSION": next_version}), encoding="utf-8", newline="\n")
+
+        # -- upgrade: backup first, keep the running images, build, re-create, wait until ready
+        t0 = time.monotonic()
+        done = script("upgrade", windows=["-Yes"], posix=["--yes"], label="upgrade script", timeout=T_INSTALL,
+                      env={"CP_BACKUP_PASSPHRASE": passphrase})
+        upgrade_seconds = round(time.monotonic() - t0, 1)
+        settle()
+        assert passphrase not in done.out + done.err
+        new = images_in_use()
+        built = {n: new[n][0] for n in OWN_IMAGES}
+        built["ops"] = image_field(f"{PROJECT}-ops:{next_version}")
+
+        archives = sorted(set(BACKUPS.glob("careerpilot-backup-*")) - archives_before)
+        assert len(archives) == 1 and archives[0].name.endswith(".tar.enc"), \
+            f"expected one encrypted pre-upgrade archive, found {[a.name for a in archives]}\n{done.tail(800)}"
+        archive = archives[0]
+        script("backup", windows=["-Verify", str(archive)], posix=["--verify", archive.as_posix()], label="verify pre-upgrade archive",
+               timeout=T_STEP, env={"CP_BACKUP_PASSPHRASE": passphrase})
+
+        kept = {n: image_field(f"{PROJECT}-{n}:rollback") for n in (*OWN_IMAGES, "ops")}
+        for n in OWN_IMAGES:
+            assert kept[n] == old[n][0], f"the image kept for a rollback of {n} is not the one that was running"
+        assert kept["ops"] == old_ops, "the operations image of the running version was not kept for a rollback"
+
+        for n in OWN_IMAGES:
+            assert new[n][1] == f"{PROJECT}-{n}:{next_version}", f"{n} still runs {new[n][1]}"
+        changed = sorted(n for n in OWN_IMAGES if image_content(new[n][0]) != old_content[n])
+        assert {"api", "worker", "web"} <= set(changed), f"the upgrade did not put new images in place: changed {changed}"
+        label = "{{index .Config.Labels \"org.opencontainers.image.version\"}}"
+        assert image_field(f"{PROJECT}-api:{next_version}", label) == next_version
+        migrate = ps().get("migrate", {})
+        assert migrate.get("State") == "exited" and int(migrate.get("ExitCode", 1)) == 0, f"the migration step: {migrate.get('State')}/{migrate.get('ExitCode')}"
+        after_upgrade = view(owner.client)   # the same browser session
+        assert after_upgrade == before, f"data changed across the upgrade: {sorted(diff(before, after_upgrade))}"
+
+        # -- rollback: the previous images are put back and run again
+        t0 = time.monotonic()
+        script("upgrade", windows=["-Rollback"], posix=["--rollback"], label="upgrade script (rollback)", timeout=T_STEP)
+        rollback_seconds = round(time.monotonic() - t0, 1)
+        settle()
+        back = images_in_use()
+        for n in OWN_IMAGES:
+            assert image_content(back[n][0]) == old_content[n], f"after the rollback {n} does not run the previous image"
+        assert image_field(f"{PROJECT}-api:{next_version}", label) == "optest", "the version tag was not pointed back at the previous image"
+        after_rollback = view(owner.client)
+        assert after_rollback == before, f"data changed across the rollback: {sorted(diff(before, after_rollback))}"
+        with login(owner) as fresh:
+            assert view(fresh)["content"] == before["content"]
+    finally:
+        # back to the configuration the module started with, so that nothing runs from this test's images any more
+        ENV_FILE.write_text(original_env, encoding="utf-8", newline="\n")
+        script("start", windows=[], posix=[], label="start script (original version)", timeout=T_STEP, check=False)
+        # then only this test's own tags and the images it built are removed; the cached ":optest" images stay
+        for n in (*OWN_IMAGES, "ops"):
+            for tag in (next_version, "rollback"):
+                run(["docker", "image", "rm", f"{PROJECT}-{n}:{tag}"], label=f"untag {n} {tag}", timeout=300, check=False)
+        keep = {old[n][0] for n in OWN_IMAGES} | {old_ops}
+        for n, image in built.items():
+            if image and image not in keep:
+                run(["docker", "image", "rm", image], label=f"remove built image {n}", timeout=300, check=False)
+    settle()
+    assert view(owner.client) == before, "the installation differs after returning to the original version"
+
+    evidence_note(
+        project=PROJECT, upgrade_script=f"scripts/upgrade.{SCRIPT_EXT}", script_host=SCRIPT_HOST,
+        upgrade_seconds=upgrade_seconds, rollback_seconds=rollback_seconds, images_replaced=changed,
+        pre_upgrade_archive_bytes=archive.stat().st_size if archive.exists() else None, pre_upgrade_archive_encrypted=True,
+        session_survived=True, documents=len(before["content"]), facts=len(before["facts"]),
+        note="the new version is the same source built under another version label: container replacement, the repeated "
+        "migration step, the pre-upgrade backup and the rollback tags are exercised; a schema-changing upgrade and its "
+        "rollback through the backup are not")
+
+
+# ----------------------------------------------------------------------------- TLS at the edge
+
+
+def test_tls_overlay_serves_https_with_secure_cookies(stack: Stack, owner: Owner, seeded: Seed, evidence_note: Any) -> None:
+    """The TLS overlay (compose.tls.yml), switched on the documented way: CP_SITE_ADDRESS names the host and the
+    platform's start script adds the overlay.
+
+    No public host or certificate authority is available here, so the site is ``localhost`` and the proxy issues
+    the certificate from its own local authority. Everything except the public issuance is the shipped
+    configuration: TLS ends at the edge, plain HTTP is redirected, cookies are marked Secure, HSTS is sent and the
+    cross-origin check follows the HTTPS address."""
+    import httpx
+
+    if not port_free(HTTPS_PORT):
+        pytest.skip(f"host port {HTTPS_PORT} is in use; set CP_OPTEST_HTTPS_PORT")
+    before = view(owner.client)
+    original_env = ENV_FILE.read_text(encoding="utf-8")
+    secure = f"https://localhost:{HTTPS_PORT}"
+    ca_file = WORK / "edge-local-authority.crt"
+    try:
+        ENV_FILE.write_text(render_env(original_env, {
+            "CP_SITE_ADDRESS": "localhost", "CP_PUBLIC_URL": secure, "CP_COOKIE_SECURE": "true",
+            "CP_HTTPS_BIND": f"127.0.0.1:{HTTPS_PORT}"}), encoding="utf-8", newline="\n")
+        # the scripts' own readiness wait trusts public authorities only, so it is skipped and done here instead
+        script("start", windows=["-NoWait"], posix=["--no-wait"], label="start script (TLS)", timeout=T_STEP)
+        edge = images_in_use()   # the overlay was applied if the edge now publishes 443
+        assert "edge" in edge
+        published = compose("-f", str(TLS_FILE), "port", "edge", "443", label="edge port 443", timeout=120).out.strip()
+        assert published.endswith(f":{HTTPS_PORT}"), f"the edge does not publish HTTPS where configured: {published!r}"
+
+        # -- the proxy's local authority, read from its own volume, is the only trust anchor used below
+        deadline, pem = time.monotonic() + 180, ""
+        while time.monotonic() < deadline and "BEGIN CERTIFICATE" not in pem:
+            got = compose("-f", str(TLS_FILE), "exec", "-T", "edge", "cat", "/data/caddy/pki/authorities/local/root.crt",
+                          label="edge local authority", timeout=120, check=False)
+            pem = got.out if got.code == 0 else ""
+            if "BEGIN CERTIFICATE" not in pem:
+                time.sleep(4)
+        assert "BEGIN CERTIFICATE" in pem, "the edge did not create its local certificate authority"
+        ca_file.write_text(pem, encoding="ascii", newline="\n")
+        trust = ssl.create_default_context(cafile=str(ca_file))
+
+        ready_deadline, last = time.monotonic() + T_STEP, "no answer"
+        t0 = time.monotonic()
+        while True:
+            try:
+                r = httpx.get(f"{secure}/readyz", timeout=10, verify=trust)
+                last = f"HTTP {r.status_code}"
+                if r.status_code == 200:
+                    break
+            except httpx.HTTPError as e:
+                last = f"{type(e).__name__}: {str(e)[:120]}"
+            assert time.monotonic() < ready_deadline, f"the application was not ready over HTTPS: {last}"
+            time.sleep(4)
+        ready_seconds = round(time.monotonic() - t0, 1)
+        settle()
+
+        # -- the certificate: verified against that authority for the name localhost
+        with socket.create_connection(("127.0.0.1", HTTPS_PORT), timeout=15) as sock, \
+                trust.wrap_socket(sock, server_hostname="localhost") as tls:
+            protocol, cert = tls.version(), tls.getpeercert()
+        assert protocol in ("TLSv1.2", "TLSv1.3"), protocol
+        names = [v for k, v in cert.get("subjectAltName", ()) if k == "DNS"]
+        assert "localhost" in names, f"certificate names: {names}"
+        issuer = " ".join(v for part in cert.get("issuer", ()) for _k, v in part)
+        with pytest.raises(httpx.ConnectError):   # and nothing else vouches for it: it is not a public certificate
+            httpx.get(f"{secure}/readyz", timeout=10)
+
+        # -- plain HTTP is redirected, never served
+        plain = httpx.get(f"http://localhost:{HTTP_PORT}/api/auth/me", timeout=15, follow_redirects=False)
+        assert plain.status_code in (301, 302, 307, 308) and plain.headers.get("location", "").startswith("https://localhost"), \
+            f"plain HTTP answered {plain.status_code} {plain.headers.get('location')!r}"
+
+        with httpx.Client(base_url=secure, timeout=120, verify=trust, follow_redirects=False) as c:
+            home = c.get("/", follow_redirects=True)
+            assert home.status_code == 200 and "text/html" in home.headers.get("content-type", "")
+            r = c.post("/api/auth/login", json={"email": owner.email, "password": owner.password})
+            assert r.status_code == 200, f"sign-in over HTTPS failed: HTTP {r.status_code} {r.text[:200]}"
+            cookies = [v.lower() for v in r.headers.get_list("set-cookie")]
+            assert cookies and all("secure" in v and "httponly" in v for v in cookies), "a session cookie is not Secure and HttpOnly"
+            assert "max-age=" in r.headers.get("strict-transport-security", ""), "no Strict-Transport-Security header"
+            csrf = r.json()["csrf_token"]
+            assert view(c) == before, "the installation shows different data over HTTPS"
+            me = c.get("/api/auth/me").json()
+            # the cross-origin check follows the configured address: the HTTPS origin is accepted, the old one refused
+            note = {"file": ("tls-note.txt", b"Synthetic note written over HTTPS.\n", "text/plain")}
+            refused = c.post("/api/profile/documents", files=note, data={"kind": "other", "extract": "false"},
+                             headers={"x-csrf-token": csrf, "origin": BASE})
+            assert refused.status_code == 403, f"a request from the plain-HTTP origin was accepted: HTTP {refused.status_code}"
+            made = c.post("/api/profile/documents", files=note, data={"kind": "other", "extract": "false"},
+                          headers={"x-csrf-token": csrf, "origin": secure})
+            assert made.status_code == 201, f"an upload over HTTPS failed: HTTP {made.status_code} {made.text[:200]}"
+            gone = c.request("DELETE", f"/api/profile/documents/{made.json()['document']['id']}",
+                             headers={"x-csrf-token": csrf, "origin": secure})
+            assert gone.status_code in (200, 204), f"HTTP {gone.status_code}"
+            assert me["environment"]["external_actions"] == "disabled"
+    finally:
+        # back to the plain-HTTP configuration the other tests of this module use
+        ENV_FILE.write_text(original_env, encoding="utf-8", newline="\n")
+        ca_file.unlink(missing_ok=True)
+        script("start", windows=[], posix=[], label="start script (back to HTTP)", timeout=T_STEP, check=False)
+    settle()
+    assert view(owner.client) == before, "the installation differs after switching TLS on and off"
+
+    evidence_note(
+        project=PROJECT, overlay="infrastructure/docker/compose.tls.yml", start_script=f"scripts/start.{SCRIPT_EXT}",
+        script_host=SCRIPT_HOST, site="localhost", protocol=protocol, certificate_names=names, certificate_issuer=issuer,
+        ready_over_https_seconds=ready_seconds, http_redirect_status=plain.status_code, cookies_secure=True, hsts=True,
+        note="the certificate comes from the proxy's own local authority, which this test reads from the proxy and uses "
+        "as its only trust anchor; issuance by a public authority (ACME, ports 80/443 reachable from the internet) "
+        "was not exercised")

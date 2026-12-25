@@ -101,8 +101,10 @@ start empty after a restart until the value is used again; values shorter than 1
 
 * No integration has run against a real external service, so provider-side behaviour (OAuth consent screens,
   token refresh, rate limits) is untested.
-* TLS configuration has not been run with a real certificate. The installed stack was tested over plain HTTP on
-  the loopback address only (acceptance tests 23, 24, 28).
+* TLS has not been run with a certificate from a public authority. The TLS overlay was exercised on the
+  development machine for the site `localhost` with the proxy's own local authority (TLS 1.3, HTTP redirect,
+  `Secure` cookies, HSTS, cross-origin check); every other installed-stack test runs over plain HTTP on the
+  loopback address.
 * No external penetration test or dependency audit beyond the scans configured in CI (which have not run: the
   repository has no remote).
 * File scanning is structural, not antivirus.

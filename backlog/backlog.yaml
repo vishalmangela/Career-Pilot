@@ -53,15 +53,19 @@ requirements:
     title: "CLAUDE.md resume instructions pointing to the specification and PROGRESS.md"
     module: quality
     code: [CLAUDE.md, PROGRESS.md]
+    nodes: ["tests/unit/test_project_records.py::test_resume_instructions_point_at_the_unchanged_specification"]
     status: IMPLEMENTED
-    notes: "Read at every session start; no automated test applies."
+    evidence: local
+    notes: "The test checks that the instructions are short, point at the specification, PROGRESS.md and BLOCKERS.md, and that the specification's wording is unchanged (fingerprint). Whether a session follows them is not something a test can show."
   - id: R-1.2
     section: 1
     title: "Status documents generated from a single tracked backlog; every requirement and test mapped to code, owner, dependencies, evidence and status"
     module: quality
     code: [backlog/backlog.yaml, scripts/gen_docs.py]
+    nodes: ["tests/unit/test_project_records.py::test_backlog_maps_every_requirement_and_numbered_test"]
     status: IMPLEMENTED
-    notes: "`python scripts/gen_docs.py --check` fails when a generated document is stale."
+    evidence: local
+    notes: "The test checks that every requirement has an owner module and existing code paths, that each of the 55 numbered tests has an automated test behind it, and that the five generated documents list all of them. `python scripts/gen_docs.py --check` fails when a generated document is stale."
   - id: R-1.3
     section: 1
     title: "One complete path proven first: onboarding, verified facts, JD import, scoring, tailored PDF/DOCX, approved sandbox delivery, tracking, workspace, mock follow-up, feedback"
@@ -88,8 +92,11 @@ requirements:
     section: 2
     title: "Compatible stable releases, pinned dependencies and committed lockfiles"
     module: ops
-    code: [pyproject.toml, uv.lock, apps/web/package-lock.json]
+    code: [pyproject.toml, uv.lock, apps/web/package-lock.json, apps/desktop/package-lock.json, tests/e2e/package-lock.json]
+    nodes: ["tests/unit/test_project_records.py::test_dependencies_are_locked_and_images_are_pinned"]
     status: IMPLEMENTED
+    evidence: local
+    notes: "Python: version ranges in the manifests, exact versions and hashes in uv.lock, installed with --frozen. Node: exact versions and a committed lockfile for the web app, the companion and the browser tests. Third-party container images by digest in every Compose file, the Kubernetes manifests, the Helm values and the Dockerfiles; workflow actions by commit. Not locked: the companion's Rust crates - Cargo.lock can only be written by cargo, which this machine does not have (B-01)."
   - id: R-2.2
     section: 2
     title: "apps/web: Next.js, TypeScript, Tailwind, shadcn/ui, TanStack Query, React Hook Form, Zod, Recharts, React Flow"
@@ -210,6 +217,7 @@ requirements:
     nodes: ["tests/contract/test_gateway_contract.py::test_adapter_contract"]
     status: IMPLEMENTED
     evidence: mock
+    notes: "The contract suite runs once per registered adapter, the example adapter of the SDK guide included, against the wire simulator."
   - id: R-3.3
     section: 3
     title: "Generate, stream, structured output, embeddings, tool calls, model discovery, cost estimates, health checks; capability negotiation with clear unsupported-operation errors"
@@ -722,10 +730,11 @@ requirements:
     module: core
     code: [services/api/cp_api/core.py, scripts/backup.py, infrastructure/docker]
     tests: [23, 29, 30]
-    nodes: ["tests/security/test_review_fixes.py::test_env_and_file_secret_references_are_bound_to_the_tenant"]
+    nodes: ["tests/security/test_review_fixes.py::test_env_and_file_secret_references_are_bound_to_the_tenant",
+            "tests/acceptance/test_operations.py::test_tls_overlay_serves_https_with_secure_cookies"]
     status: IMPLEMENTED
     evidence: local
-    notes: "TLS terminates at the reverse proxy of the production compose file and the Helm ingress; neither has been run with a real certificate here."
+    notes: "TLS terminates at the reverse proxy of the production Compose file or at the Helm ingress. The Compose TLS overlay is tested for the site localhost with the proxy's own local authority (TLS 1.3, redirect, Secure cookies, HSTS, D-46); it has never run with a certificate from a public authority, and the Helm ingress has never run at all."
   - id: R-8.6
     section: 8
     title: "Upload validation, outbound destination validation, sandboxed conversion, file scanning, quotas, and CSRF, XSS and SSRF protection"
@@ -764,18 +773,20 @@ requirements:
     module: ops
     code: [scripts/backup.py, scripts/restore.py, scripts]
     tests: [23]
+    nodes: ["tests/acceptance/test_operations.py::test_upgrade_and_rollback_scripts_keep_the_data"]
     status: IMPLEMENTED
     evidence: local
-    notes: "Encrypted backup, verification and restore into an empty database are tested. The upgrade script and its rollback path have not been run."
+    notes: "Encrypted backup, verification and restore into an empty database are tested, and so are the upgrade script and its rollback for a version that does not change the schema (D-44). An upgrade that changes the schema, and the way back from it through the pre-upgrade backup, are documented and not exercised."
   - id: R-8.10
     section: 8
     title: "Alerts, structured logs, OpenTelemetry, Prometheus and Grafana"
     module: ops
     code: [infrastructure/monitoring, services/api/cp_api/telemetry.py]
     tests: [29]
+    nodes: ["tests/acceptance/test_operations.py::test_installed_stack_configuration_passes_each_tools_own_validator"]
     status: IMPLEMENTED
     evidence: local
-    notes: "Test 28 checks the Prometheus scrape targets, the 13 alert rules and the provisioned Grafana dashboard in the installed stack. There is no Alertmanager and no trace store: alerts are evaluated but not delivered, traces end at the collector."
+    notes: "Test 28 checks the Prometheus scrape targets, the 13 alert rules and the provisioned Grafana dashboard in the installed stack; promtool, caddy and the collector validate their configuration there. There is no Alertmanager and no trace store: alerts are evaluated but not delivered, traces end at the collector unless the upstream variant is selected, which was validated but never sent a span."
   - id: R-8.11
     section: 8
     title: "Compose development and production files, Helm chart, GitHub Actions builds, dependency and image scans, Windows installer build and release instructions"
@@ -788,10 +799,11 @@ requirements:
     title: "README, .env.example, Makefile, install/start/stop scripts for PowerShell and Bash, backup, restore and upgrade scripts"
     module: ops
     code: [README.md, .env.example, Makefile, scripts]
-    tests: [28]
+    tests: [28, 24, 23]
+    nodes: ["tests/acceptance/test_operations.py::test_upgrade_and_rollback_scripts_keep_the_data"]
     status: IMPLEMENTED
     evidence: local
-    notes: "install, start, backup and restore ran against the stack: the PowerShell scripts in the regression run, the Bash scripts once through Git Bash on Windows (tests/evidence/operations-bash.json), never on Linux. stop, upgrade and bootstrap-owner were not run by a test. The Makefile was never executed (make is not installed)."
+    notes: "Every script runs against the installed stack: install, bootstrap-owner, start, stop, backup, restore, upgrade and its rollback - the PowerShell scripts in the regression run, the Bash scripts once through Git Bash on Windows (tests/evidence/operations-bash.json), never on Linux. The Makefile was never executed (make is not installed)."
   - id: R-8.13
     section: 8
     title: "Documentation for Docker Desktop on Windows 11, Ubuntu, Azure VM, EC2, Compute Engine and Kubernetes"
@@ -834,7 +846,8 @@ requirements:
     module: quality
     code: [tests/conftest.py, scripts/gen_docs.py]
     status: IMPLEMENTED
-    notes: "No test in this repository carries the `live` label."
+    nodes: ["tests/unit/test_project_records.py::test_numbered_tests_assert_and_evidence_is_labelled"]
+    notes: "No test in this repository carries the `live` label; a test reads the sources and the recorded results to keep it that way, and checks that every numbered pytest test contains an assertion."
 
   # ---------------------------------------------------------------------------------------- section 10
   - id: R-10.1
@@ -860,15 +873,19 @@ requirements:
     module: ops
     code: [README.md, DEPLOYMENT.md, scripts]
     tests: [28, 23]
+    nodes: ["tests/acceptance/test_operations.py::test_upgrade_and_rollback_scripts_keep_the_data"]
     status: IMPLEMENTED
     evidence: local
-    notes: "Start, first-owner bootstrap, verification and backup/restore are exercised by tests 28 and 23. Rollback is documented and its script path was not run."
+    notes: "The documented commands are the ones the tests run: start, first-owner bootstrap (the script), verification, backup and restore, upgrade and rollback."
   - id: R-10.4
     section: 10
     title: "Release stage stated as DEVELOPMENT_ONLY, FUNCTIONAL_LOCAL_BUILD, STAGING_READY, PRODUCTION_CANDIDATE or PRODUCTION_VERIFIED, with nothing untested converted into a pass"
     module: quality
     code: [PROGRESS.md]
+    nodes: ["tests/unit/test_project_records.py::test_release_stage_is_stated_once_and_not_above_the_evidence"]
     status: IMPLEMENTED
+    evidence: local
+    notes: "A test refuses a production stage without live evidence and anything above FUNCTIONAL_LOCAL_BUILD while every recorded run was made on the development host."
 
 # =====================================================================================================
 # The 55 acceptance tests of specification section 9. The automated test for each number is found by its
@@ -901,14 +918,14 @@ tests:
   - {number: 23, module: ops, title: "Restore backup into a clean database and compare records",
      notes: "Needs CP_RUN_DOCKER_TESTS=1. Installed stack as Compose project careerpilot-optest on this machine; 62 tables and the stored files compared row for row."}
   - {number: 24, module: ops, title: "Restart containers without losing data",
-     notes: "Needs CP_RUN_DOCKER_TESTS=1. Restart in place, then removal and re-creation of every container; also checks that each service ends by itself on the stop signal."}
+     notes: "Needs CP_RUN_DOCKER_TESTS=1. Restart in place, then the stop script removes every container and they are created again; also checks that each service ends by itself on the stop signal."}
   - {number: 25, module: web, title: "Exercise every major page in a real browser",
      notes: "Playwright driving Microsoft Edge against the production build of the web application, the API and the sandbox."}
   - {number: 26, module: web, title: "Verify controls, filters, downloads and exports",
      notes: "Playwright in Microsoft Edge; downloaded files are opened and their content checked."}
   - {number: 27, module: automation, title: "Recover interrupted workflows without duplicate effects"}
   - {number: 28, module: ops, title: "Verify clean installation and health checks",
-     notes: "Needs CP_RUN_DOCKER_TESTS=1. Clean means a Compose project with no containers, volumes or env file; the machine is the development machine, not a clean host."}
+     notes: "Needs CP_RUN_DOCKER_TESTS=1. Clean means a Compose project with no containers, volumes or env file; the machine is the development machine, not a clean host. The first owner is created with the bootstrap script."}
   - {number: 29, module: core, title: "Check logs, traces and frontend bundles for secrets",
      notes: "API logs, traces, audit, exports and stored rows by pytest; the built web bundle by the browser suite."}
   - {number: 30, module: core, title: "Verify retention, export and account deletion"}
@@ -950,7 +967,7 @@ blockers:
     status: BLOCKED
     affects: [R-2.3, R-7.14, AT-53]
     why: "Rust/cargo and the MSVC build tools are not installed on this Windows 11 ARM host, and installing toolchains was not authorised."
-    reproduce: "`cargo --version` and `cl` are not found; `npm run tauri build` in apps/desktop stops at the missing toolchain."
+    reproduce: "`cargo --version` and `cl` are not found; `npm run tauri build` in apps/desktop stops at the missing toolchain. For the same reason there is no Cargo.lock: the Rust crates are not locked until a machine with cargo writes it (the installer workflow uploads the one it produced)."
     unblock: "Install Rust (stable, aarch64-pc-windows-msvc or x86_64) and Visual Studio Build Tools, or let the GitHub Actions workflow build the installer on a Windows runner."
     workaround: "The companion's panel is the shared web component; its controls and shortcuts are tested in a browser. The CI workflow builds the installer."
   - id: B-02
@@ -984,7 +1001,7 @@ blockers:
     why: "Only this Windows 11 machine is available. Helm is not installed, and there is no Ubuntu host, Azure VM, EC2 instance, Compute Engine instance or Kubernetes cluster to deploy to."
     reproduce: "`helm version` is not found; `wsl -l` lists no Linux distribution."
     unblock: "Run the documented steps on each target, or let the CI workflow lint and template the chart."
-    workaround: "The Windows path is exercised end to end by AT-28, AT-24 and AT-23. The Bash scripts were executed once through Git Bash on Windows, which is not Linux. The Helm chart and the Kubernetes manifests are validated statically only."
+    workaround: "The Windows path is exercised end to end by the eight installed-stack tests (AT-28, AT-24, AT-23, upgrade and rollback, TLS overlay, validators, converter, OCR). Every Bash script was executed once through Git Bash on Windows, which is not Linux. The Helm chart and the Kubernetes manifests are validated statically only."
 
 # =====================================================================================================
 tasks: []
@@ -1041,3 +1058,16 @@ changelog:
       - "A full regression run now drops recorded results of tests that no longer exist."
       - "Found by the full regression run: the practice list had lost the plan's weakest-first order when the record id became its tie-breaker. Items now store their place in the plan (migration 0006, D-43); the same migration widens the topic column to the 80 characters the code stores."
       - "Found by the full regression run: the sandbox's artificial delay could end up to one clock tick early on Windows, so latency test 18 failed once by 1.7 ms. The delay is now a guaranteed minimum (test tooling only, no product change)."
+  - date: 2026-12-25
+    title: "Every operator script and the TLS overlay now run in a test"
+    changes:
+      - "The upgrade script keeps the images the containers are running from for a rollback; before, changing CP_VERSION for the upgrade left nothing to roll back to (D-44). New test: upgrade, pre-upgrade backup, rollback, data unchanged."
+      - "bootstrap-owner reads its answers from standard input when there is no terminal (D-45); the installation test creates the first owner with it. The restart test stops the stack with the stop script."
+      - "The TLS overlay is started for the site localhost and checked with the proxy's own local authority as the only trust anchor: TLS 1.3, HTTP redirect, Secure cookies, HSTS, cross-origin check (D-46). A public certificate is still unverified."
+      - "promtool, caddy and the telemetry collector validate their configuration inside the installed stack."
+      - "The Bash scripts ran all eight installed-stack tests once through Git Bash on Windows (tests/evidence/operations-bash.json); still never on Linux."
+      - "Found by checking what is pinned: the companion had a ranged dependency and no lockfile, and its installer workflow ran `npm ci` without one and never installed the web toolchain its build calls - it would have failed on its first run. Fixed; the Rust lockfile is still missing (B-01)."
+      - "The development Compose file now uses the same database and cache images, by digest, as the production stack."
+      - "A development server's lock file had been committed; removed and ignored."
+      - "Status documents: a requirement linked to a parametrised test never matched its recorded cases and stayed below TESTED; the generator now expands the link (R-3.2)."
+      - "New structural tests: specification unchanged, backlog mapping complete, dependencies locked and images pinned, evidence labels, release stage not above the evidence."

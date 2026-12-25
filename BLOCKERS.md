@@ -7,7 +7,7 @@
 - **Status:** BLOCKED
 - **Affects:** R-2.3, R-7.14, AT-53
 - **Why:** Rust/cargo and the MSVC build tools are not installed on this Windows 11 ARM host, and installing toolchains was not authorised.
-- **Reproduce:** `cargo --version` and `cl` are not found; `npm run tauri build` in apps/desktop stops at the missing toolchain.
+- **Reproduce:** `cargo --version` and `cl` are not found; `npm run tauri build` in apps/desktop stops at the missing toolchain. For the same reason there is no Cargo.lock: the Rust crates are not locked until a machine with cargo writes it (the installer workflow uploads the one it produced).
 - **Unblock:** Install Rust (stable, aarch64-pc-windows-msvc or x86_64) and Visual Studio Build Tools, or let the GitHub Actions workflow build the installer on a Windows runner.
 - **Meanwhile:** The companion's panel is the shared web component; its controls and shortcuts are tested in a browser. The CI workflow builds the installer.
 
@@ -45,5 +45,5 @@
 - **Why:** Only this Windows 11 machine is available. Helm is not installed, and there is no Ubuntu host, Azure VM, EC2 instance, Compute Engine instance or Kubernetes cluster to deploy to.
 - **Reproduce:** `helm version` is not found; `wsl -l` lists no Linux distribution.
 - **Unblock:** Run the documented steps on each target, or let the CI workflow lint and template the chart.
-- **Meanwhile:** The Windows path is exercised end to end by AT-28, AT-24 and AT-23. The Bash scripts were executed once through Git Bash on Windows, which is not Linux. The Helm chart and the Kubernetes manifests are validated statically only.
+- **Meanwhile:** The Windows path is exercised end to end by the eight installed-stack tests (AT-28, AT-24, AT-23, upgrade and rollback, TLS overlay, validators, converter, OCR). Every Bash script was executed once through Git Bash on Windows, which is not Linux. The Helm chart and the Kubernetes manifests are validated statically only.
 

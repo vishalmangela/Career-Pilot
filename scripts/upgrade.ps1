@@ -5,8 +5,9 @@
 .DESCRIPTION
     Upgrade
       1. takes a backup first (database + documents); its path is printed - it is your way back;
-      2. keeps the running images under the tag "rollback" (locally built images), or records the running
-         version (registry images);
+      2. keeps the images the containers are running from under the tag "rollback" (locally built images;
+         this works whether or not CP_VERSION was changed for the upgrade), or records the running version
+         (registry images);
       3. builds the new images (CP_IMAGE_PREFIX without a registry) or pulls them (CP_IMAGE_PREFIX with a
          registry, version = CP_VERSION in the env file);
       4. re-creates the containers: the one-shot migration runs first, then the application starts;
@@ -98,9 +99,30 @@ if ($fromRegistry) {
     Write-Host "pulling ${prefix}-*:${version}"
     Invoke-CpCompose pull api worker web converter ops
 } else {
+    # What to keep is what runs now: the image each container was created from. The version in the env file may
+    # already name the new release, so "<prefix>-<image>:<version>" is only the last fallback.
+    $runningVersion = ''
+    $apiContainer = (Invoke-CpCompose -AllowFailure ps -aq api | Select-Object -First 1)
+    if ($apiContainer) {
+        $runningImage = (& docker inspect --format '{{.Config.Image}}' $apiContainer)
+        if ($LASTEXITCODE -eq 0 -and $runningImage -and $runningImage.Contains(':')) {
+            $runningVersion = $runningImage.Substring($runningImage.LastIndexOf(':') + 1)
+        }
+    }
     foreach ($image in $images) {
-        if (Test-CpImage "${prefix}-${image}:${version}") {
-            & docker tag "${prefix}-${image}:${version}" "${prefix}-${image}:rollback"
+        $keep = ''
+        $container = (Invoke-CpCompose -AllowFailure ps -aq $image | Select-Object -First 1)
+        if ($container) {
+            $imageId = (& docker inspect --format '{{.Image}}' $container)
+            if ($LASTEXITCODE -eq 0 -and $imageId) { $keep = "$imageId".Trim() }
+        }
+        if (-not $keep -and $runningVersion -and (Test-CpImage "${prefix}-${image}:${runningVersion}")) { $keep = "${prefix}-${image}:${runningVersion}" }
+        if (-not $keep -and (Test-CpImage "${prefix}-${image}:${version}")) { $keep = "${prefix}-${image}:${version}" }
+        if ($keep) {
+            & docker tag $keep "${prefix}-${image}:rollback"
+            if ($LASTEXITCODE -ne 0) { throw "docker tag failed for ${prefix}-${image}:rollback" }
+        } else {
+            Write-Warning "found no image of '${image}' to keep: a rollback will leave ${prefix}-${image} as the upgrade builds it"
         }
     }
     Write-Host 'building the new images'

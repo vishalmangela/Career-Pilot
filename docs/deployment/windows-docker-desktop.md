@@ -7,8 +7,10 @@ Windows-specific.
 Status (2026-12-25): this is the one path that was run end to end. On Windows 11 (ARM64, Docker Desktop 29.10,
 Compose 5.8) acceptance tests 28, 24 and 23 installed the stack with `install.ps1`, checked every health check,
 restarted and re-created the containers without data loss, and restored an encrypted backup made with
-`backup.ps1` into an empty database with `restore.ps1`. `stop.ps1`, `upgrade.ps1` and `bootstrap-owner.ps1` were
-not run by a test. The stack was reached over plain HTTP on the loopback address only; TLS was not exercised.
+`backup.ps1` into an empty database with `restore.ps1`. The first owner was created with `bootstrap-owner.ps1`,
+the stack was stopped with `stop.ps1`, and `upgrade.ps1` and its `-Rollback` were run for a version that does
+not change the database schema. TLS was exercised only for the site `localhost` with the proxy's own local
+certificate authority, not with a public certificate.
 No model provider, job feed, mail or speech integration has been verified against a live service.
 
 ## 1. Prerequisites

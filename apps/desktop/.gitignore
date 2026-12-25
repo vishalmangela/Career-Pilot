@@ -1,4 +1,5 @@
 dist/
 node_modules/
+.vite/
 src-tauri/target/
 src-tauri/gen/

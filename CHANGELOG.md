@@ -53,3 +53,16 @@
 - Found by the full regression run: the practice list had lost the plan's weakest-first order when the record id became its tie-breaker. Items now store their place in the plan (migration 0006, D-43); the same migration widens the topic column to the 80 characters the code stores.
 - Found by the full regression run: the sandbox's artificial delay could end up to one clock tick early on Windows, so latency test 18 failed once by 1.7 ms. The delay is now a guaranteed minimum (test tooling only, no product change).
 
+## 2026-12-25 - Every operator script and the TLS overlay now run in a test
+
+- The upgrade script keeps the images the containers are running from for a rollback; before, changing CP_VERSION for the upgrade left nothing to roll back to (D-44). New test: upgrade, pre-upgrade backup, rollback, data unchanged.
+- bootstrap-owner reads its answers from standard input when there is no terminal (D-45); the installation test creates the first owner with it. The restart test stops the stack with the stop script.
+- The TLS overlay is started for the site localhost and checked with the proxy's own local authority as the only trust anchor: TLS 1.3, HTTP redirect, Secure cookies, HSTS, cross-origin check (D-46). A public certificate is still unverified.
+- promtool, caddy and the telemetry collector validate their configuration inside the installed stack.
+- The Bash scripts ran all eight installed-stack tests once through Git Bash on Windows (tests/evidence/operations-bash.json); still never on Linux.
+- Found by checking what is pinned: the companion had a ranged dependency and no lockfile, and its installer workflow ran `npm ci` without one and never installed the web toolchain its build calls - it would have failed on its first run. Fixed; the Rust lockfile is still missing (B-01).
+- The development Compose file now uses the same database and cache images, by digest, as the production stack.
+- A development server's lock file had been committed; removed and ignored.
+- Status documents: a requirement linked to a parametrised test never matched its recorded cases and stayed below TESTED; the generator now expands the link (R-3.2).
+- New structural tests: specification unchanged, backlog mapping complete, dependencies locked and images pinned, evidence labels, release stage not above the evidence.
+

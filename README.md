@@ -71,7 +71,8 @@ scripts/bootstrap-owner.sh
 ```
 
 The script asks for the owner's e-mail address, name and a password of at least 12 characters and makes the
-request from inside the API container, so neither the token nor the password appears on a command line. Sign in
+request from inside the API container, so neither the token nor the password appears on a command line. For an
+unattended installation it reads the same three answers from standard input, one per line. Sign in
 at the address above, turn on two-factor authentication, then remove `CP_BOOTSTRAP_TOKEN` from `.env`. Further
 people are added by the owner (`POST /api/account/members`); they do not register themselves.
 
@@ -87,8 +88,9 @@ curl -fsS http://127.0.0.1:4100/readyz                # {"status":"ready","check
 Operator views, published on this machine only: Prometheus <http://127.0.0.1:4190>, Grafana
 <http://127.0.0.1:4191> (user `admin`, password `CP_GRAFANA_ADMIN_PASSWORD` in `.env`).
 
-The automated version of these checks, plus restart and backup/restore checks, is the acceptance module
-`tests/acceptance/test_operations.py` (tests 23, 24 and 28). It builds and starts its own throw-away stack named
+The automated version of these checks, plus restart, backup/restore, upgrade/rollback and TLS checks, is the
+acceptance module `tests/acceptance/test_operations.py` (tests 23, 24, 28 and five more). It builds and starts
+its own throw-away stack named
 `careerpilot-optest` and never touches another stack:
 
 ```bash

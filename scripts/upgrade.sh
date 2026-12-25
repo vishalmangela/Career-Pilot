@@ -6,8 +6,8 @@
 #
 # Upgrade
 #   1. takes a backup first (database + documents); its path is printed - it is your way back;
-#   2. keeps the running images under the tag "rollback" (locally built images), or records the running
-#      version (registry images);
+#   2. keeps the images the containers are running from under the tag "rollback" (locally built images; this
+#      works whether or not CP_VERSION was changed for the upgrade), or records the running version (registry);
 #   3. builds the new images (CP_IMAGE_PREFIX without a registry) or pulls them (CP_IMAGE_PREFIX with a registry,
 #      version = CP_VERSION in the env file);
 #   4. re-creates the containers: the one-shot migration runs first, then the application starts;
@@ -83,9 +83,24 @@ if from_registry; then
   say "pulling ${prefix}-*:${version}"
   compose pull api worker web converter ops
 else
+  # What to keep is what runs now: the image each container was created from. The version in the env file may
+  # already name the new release, so "${prefix}-<image>:${version}" is only the last fallback.
+  running="$(docker inspect --format '{{.Config.Image}}' "$(compose ps -aq api 2>/dev/null | head -n 1 || true)" 2>/dev/null || true)"
+  running_version="${running##*:}"
   for image in "${images[@]}"; do
-    if docker image inspect "${prefix}-${image}:${version}" >/dev/null 2>&1; then
-      docker tag "${prefix}-${image}:${version}" "${prefix}-${image}:rollback"
+    keep=""
+    container="$(compose ps -aq "${image}" 2>/dev/null | head -n 1 || true)"
+    if [ -n "${container}" ]; then keep="$(docker inspect --format '{{.Image}}' "${container}" 2>/dev/null || true)"; fi
+    if [ -z "${keep}" ] && [ -n "${running_version}" ] && docker image inspect "${prefix}-${image}:${running_version}" >/dev/null 2>&1; then
+      keep="${prefix}-${image}:${running_version}"
+    fi
+    if [ -z "${keep}" ] && docker image inspect "${prefix}-${image}:${version}" >/dev/null 2>&1; then
+      keep="${prefix}-${image}:${version}"
+    fi
+    if [ -n "${keep}" ]; then
+      docker tag "${keep}" "${prefix}-${image}:rollback"
+    else
+      warn "found no image of '${image}' to keep: a rollback will leave ${prefix}-${image} as the upgrade builds it"
     fi
   done
   say "building the new images"

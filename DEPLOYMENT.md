@@ -21,24 +21,25 @@ after the first runs of the deployment tests. The recorded results are in `tests
 | Part | Checked how | Not done |
 | --- | --- | --- |
 | `compose.prod.yml` | installed, started, restarted, removed and re-created as project `careerpilot-optest` by tests 28, 24 and 23: all fifteen services, health checks, non-root users, network isolation of the converter; memory and CPU limits, read-only root file systems, dropped capabilities and `no-new-privileges` read back from the runtime; every service ends by itself on the stop signal and the API and worker log a completed shutdown | arm64 only; plain HTTP on loopback only |
-| `compose.tls.yml`, `compose.dev.yml` | `docker compose config` resolves; the dev file's PostgreSQL, Redis and Temporal are used daily | the TLS overlay was never started (needs a public name and certificate) |
+| `compose.tls.yml` | started by the start script for the site `localhost`: the proxy issues the certificate from its own local authority, and a test that trusts only that authority checks TLS 1.3, the certificate name, the HTTP redirect (308), `Secure` and `HttpOnly` cookies, HSTS and the cross-origin check on the HTTPS address | **issuance by a public certificate authority** (needs a public name and ports 80/443 reachable from the internet); HTTP/3 |
+| `compose.dev.yml` | its PostgreSQL, Redis and Temporal are used by every test run | the `dev` container is not used for tests on this machine (see `CLAUDE.md`) |
 | Dockerfiles (api, worker, web, converter, ops) | built from a clean project by the install script (first build and start 694 s, 80 s from cache); containers run as UIDs 10001 (api, worker), 10002 (converter), 1000 (web) | linux/arm64 only; no image scan ran locally |
 | `scripts/backup.py`, `scripts/restore.py` | test 23: encrypted backup, verification, every volume destroyed, restore into a new empty database, 62 tables and the stored files compared row for row; wrong passphrase refused | restore into a different PostgreSQL major version not tried |
-| `scripts/*.ps1` | `install`, `start`, `backup` (and `-Verify`), `restore` run against the stack by tests 28 and 23 | `stop`, `upgrade` and `bootstrap-owner` were not run by a test (the tests create the owner through the same API call) |
-| `scripts/*.sh` | `install`, `start`, `backup` (and `--verify`), `restore` run once against the stack through Git Bash on Windows (`CP_OPTEST_SHELL=bash`, evidence in `tests/evidence/operations-bash.json`) | **never run on Linux** (no Linux host here), which is where they are meant to run; `stop`, `upgrade`, `bootstrap-owner` only syntax-checked; ShellCheck not run |
+| `scripts/*.ps1` | every script is run against the stack by the regression run: `install`, `bootstrap-owner` (answers on standard input), `start`, `stop` and `stop -Down`, `backup` and `-Verify`, `restore`, `upgrade` and `upgrade -Rollback` | the interactive prompts (answers typed at a terminal); an upgrade that changes the database schema |
+| `scripts/*.sh` | the same eight tests run once with the Bash scripts through Git Bash on Windows (`CP_OPTEST_SHELL=bash`, evidence in `tests/evidence/operations-bash.json`): all passed | **never run on Linux** (no Linux host here), which is where they are meant to run; ShellCheck not run |
 | Kubernetes manifests | YAML parsed, labels/selectors/ports/references cross-checked by script | no `kubectl apply --dry-run`, no `kustomize build`, no cluster |
 | Helm chart | YAML, template block balance, every `.Values` path and `include` resolved by script | **`helm lint` and `helm template` were not run** (Helm not installed) |
-| Prometheus rules, collector, Caddyfile, Grafana dashboard | YAML/JSON parsed; metric names checked against the code | `promtool`, `otelcol validate`, `caddy validate` not run |
+| Prometheus rules, collector, Caddyfile, Grafana dashboard | loaded by the running services (test 28: 13 alert rules, scrape targets up, dashboard provisioned) and checked by each tool's own validator inside the stack: `promtool check config`, `promtool check rules`, `caddy validate`, `otelcol validate` for the running configuration and for the upstream variant | no alert was fired on purpose; no notification channel exists (no Alertmanager); the upstream variant never sent a span anywhere |
 | GitHub Actions workflows | YAML parsed; every action pinned to a commit that was looked up | never executed (no remote repository) |
 | `Makefile` | target list and tab indentation checked by script | **never executed** (`make` not installed) |
-| Windows installer (Tauri) | workflow only | never built: Rust and MSVC are not installed locally |
-| Acceptance tests 23, 24, 28, the converter part of 06 (DOCX rendered by LibreOffice and compared with the PDF) and image OCR (Tesseract in the API image) | passed on this machine, see `TEST_RESULTS.md` | "clean" means a project with no containers, volumes or env file; the machine itself is the development machine and image layers came from its build cache after the first run |
+| Windows installer (Tauri) | workflow only; a static test now checks that it installs both dependency sets its build uses, from committed lockfiles | never built: Rust and MSVC are not installed locally. The Rust crates are not locked (no `Cargo.lock` until a machine with cargo writes it) |
+| Acceptance tests 23, 24, 28, the converter part of 06 (DOCX rendered by LibreOffice and compared with the PDF), image OCR (Tesseract in the API image), upgrade with rollback, the TLS overlay and the configuration validators | passed on this machine, see `TEST_RESULTS.md` | "clean" means a project with no containers, volumes or env file; the machine itself is the development machine and image layers came from its build cache after the first run |
 
 The CI job `packaging` runs the validators that were unavailable locally (`helm lint`, `helm template`,
-`kubectl kustomize`, `promtool check rules`, `otelcol validate`, `caddy validate`, ShellCheck, `make --dry-run`).
+`kubectl kustomize`, ShellCheck, `make --dry-run`) and repeats `promtool`, `otelcol validate` and `caddy validate`.
 
-Release stage: `FUNCTIONAL_LOCAL_BUILD`. `STAGING_READY` needs tests 23, 24 and 28 passing on a clean host that
-is not the development machine, behind TLS; `PRODUCTION_CANDIDATE` and `PRODUCTION_VERIFIED` additionally need
+Release stage: `FUNCTIONAL_LOCAL_BUILD`. `STAGING_READY` needs the installed-stack tests passing on a clean host
+that is not the development machine, behind TLS with a certificate from a public authority; `PRODUCTION_CANDIDATE` and `PRODUCTION_VERIFIED` additionally need
 the integrations you intend to use verified live, which this repository has not done for any of them.
 
 ## What gets deployed
@@ -222,8 +223,9 @@ scripts/upgrade.sh             # scripts\upgrade.ps1
 ```
 
 1. A backup is taken first; its path is printed. Keep it until you are satisfied with the new version.
-2. The running images are kept as `careerpilot-<name>:rollback` (locally built images), or the running version
-   is recorded (registry images, `CP_IMAGE_PREFIX` containing a registry).
+2. The images the containers are running from are kept as `careerpilot-<name>:rollback` (locally built images;
+   it does not matter whether `CP_VERSION` was changed for the upgrade), or the running version is recorded
+   (registry images, `CP_IMAGE_PREFIX` containing a registry).
 3. New images are built from the checkout, or pulled at `CP_VERSION`.
 4. Containers are re-created; `migrate` runs before the application starts.
 5. The script waits for readiness and stops with instructions if it does not come.
@@ -343,8 +345,10 @@ Every action is pinned to a full commit SHA. None of these workflows has run yet
 ### Windows installer
 
 The desktop companion is a Tauri application. `desktop.yml` installs the Rust toolchain on a GitHub-hosted
-Windows runner, runs `npm ci` and `npx tauri build` in `apps/desktop`, and uploads the NSIS/MSI bundle with
-checksums. To build locally you need Rust (stable, MSVC target), the Visual Studio C++ build tools and WebView2;
+Windows runner, runs `npm ci` in `apps/desktop` (the Tauri CLI) and in `apps/web` (the panel is built with the
+web app's toolchain), then `npx tauri build`, and uploads the NSIS/MSI bundle with checksums together with the
+`Cargo.lock` that build produced. Commit that file; from then on the workflow builds with `--locked`. To build
+locally you need Rust (stable, MSVC target), the Visual Studio C++ build tools and WebView2;
 none of them is installed on the machine this was written on, so the installer has never been built.
 
 The installer is **unsigned**: Windows SmartScreen warns on first run. Signing requires a code-signing

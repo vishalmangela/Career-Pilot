@@ -4,12 +4,12 @@ One host running the whole stack with Docker Engine. This is also the base for t
 ([Azure](azure-vm.md), [AWS](aws-ec2.md), [Google Cloud](gcp-compute-engine.md)).
 Everything not specific to the host is in [DEPLOYMENT.md](../../DEPLOYMENT.md).
 
-Status (2026-12-25): **not run on an Ubuntu host** - none was available. The Bash scripts `install.sh`,
-`start.sh`, `backup.sh` and `restore.sh` were executed once against a real stack through Git Bash on Windows
-(acceptance tests 28, 24 and 23, evidence in `tests/evidence/operations-bash.json`); that exercises their logic
-but not Linux behaviour (file permissions, ownership of the backup directory, the Docker engine without Docker
-Desktop). `stop.sh`, `upgrade.sh` and `bootstrap-owner.sh` were only syntax-checked. No model provider, job
-feed, mail or speech integration has been verified against a live service.
+Status (2026-12-25): **not run on an Ubuntu host** - none was available. Every Bash script (`install.sh`,
+`bootstrap-owner.sh`, `start.sh`, `stop.sh`, `backup.sh`, `restore.sh`, `upgrade.sh` and its `--rollback`) was
+executed once against a real stack through Git Bash on Windows (the eight installed-stack tests, evidence in
+`tests/evidence/operations-bash.json`); that exercises their logic but not Linux behaviour (file permissions,
+ownership of the backup directory, the Docker engine without Docker Desktop). No model provider, job feed, mail
+or speech integration has been verified against a live service.
 
 ## 1. Host
 

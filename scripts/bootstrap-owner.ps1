@@ -9,6 +9,10 @@
     inside the API container, so neither the token nor the password leaves the machine or appears on a command
     line. Afterwards, add further people from the owner's account (POST /api/account/members) and remove
     CP_BOOTSTRAP_TOKEN from the env file; the token stops working as soon as the first user exists.
+
+    Unattended use: when standard input is redirected, the three answers are read from it, one per line -
+    e-mail address, full name, password - and nothing is asked:
+        Get-Content answers.txt | powershell -File scripts\bootstrap-owner.ps1
 #>
 [CmdletBinding()]
 param()
@@ -17,14 +21,26 @@ param()
 Assert-CpDocker
 Assert-CpEnvFile
 
-$apiContainer = (& docker compose -p $script:CpProject ps -q api | Select-Object -First 1)
+$apiContainer = (Invoke-CpCompose -AllowFailure ps -q api | Select-Object -First 1)
 if (-not $apiContainer) { throw 'The API container is not running. Start the stack with scripts\start.ps1.' }
 
-$env:CP_OWNER_EMAIL = Read-Host 'Owner e-mail address'
-$env:CP_OWNER_NAME = Read-Host 'Full name'
-$first = [System.Net.NetworkCredential]::new('', (Read-Host -AsSecureString 'Password (12+ characters, not shown)')).Password
-$second = [System.Net.NetworkCredential]::new('', (Read-Host -AsSecureString 'Repeat the password')).Password
-if ($first -cne $second) { throw 'The passwords do not match.' }
+if ([Console]::IsInputRedirected) {
+    # unattended: the answers come from standard input
+    $email = [Console]::In.ReadLine()
+    $name = [Console]::In.ReadLine()
+    $first = [Console]::In.ReadLine()
+    if (-not $email -or -not $name -or -not $first) {
+        throw 'Standard input must hold three lines: e-mail address, full name, password (or run this script in a terminal).'
+    }
+    $env:CP_OWNER_EMAIL = $email.Trim()
+    $env:CP_OWNER_NAME = $name.Trim()
+} else {
+    $env:CP_OWNER_EMAIL = Read-Host 'Owner e-mail address'
+    $env:CP_OWNER_NAME = Read-Host 'Full name'
+    $first = [System.Net.NetworkCredential]::new('', (Read-Host -AsSecureString 'Password (12+ characters, not shown)')).Password
+    $second = [System.Net.NetworkCredential]::new('', (Read-Host -AsSecureString 'Repeat the password')).Password
+    if ($first -cne $second) { throw 'The passwords do not match.' }
+}
 if ($first.Length -lt 12) { throw 'The password must have at least 12 characters.' }
 $env:CP_OWNER_PASSWORD = $first
 

@@ -16,7 +16,8 @@ uses (`apps/web/src/features/panel`, `apps/web/src/lib/api`); nothing is duplica
 
 The Rust sources, `Cargo.toml`, `tauri.conf.json` and the capability file were written against the
 Tauri v2 documentation and have never been through `cargo check`. Expect to fix compile errors on the
-first real build. There is no `Cargo.lock` yet; the first build creates it, and it should be committed.
+first real build. There is no `Cargo.lock` yet; the first build creates it, and it should be committed (the installer
+workflow uploads the one it produced as the artifact `cargo-lock`).
 
 ## What the window is, and is not
 
@@ -124,9 +125,9 @@ Prerequisites, on a Windows 11 machine (x64 or ARM64):
 4. Node.js 22 or later
 
 ```
-npm --prefix apps/web install
+npm --prefix apps/web ci    # the panel is built with the web app's toolchain
 cd apps/desktop
-npm install                 # installs the Tauri CLI (@tauri-apps/cli)
+npm ci                      # installs the Tauri CLI (@tauri-apps/cli) at the locked version
 npm run icons               # only if the mark changed; the generated icons are committed
 npm run dev                 # tauri dev: starts the frontend dev server and the native window
 npm run build               # tauri build: installers under src-tauri/target/release/bundle

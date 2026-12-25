@@ -137,6 +137,16 @@ def section(name: str) -> str:
     return p.read_text(encoding="utf-8").rstrip() + "\n\n" if p.exists() else ""
 
 
+def expand(node: str, ev: Evidence) -> list[str]:
+    """A linked test named without a parameter stands for every recorded parameter case of it.
+
+    pytest records ``test_x[openai]``, ``test_x[example]`` ...; a link to ``test_x`` used to match none of them,
+    so the requirement silently stayed below TESTED however often the cases passed."""
+    if node in ev.records or "[" in node:
+        return [node]
+    return sorted(k for k in ev.records if k.startswith(node + "[")) or [node]
+
+
 def test_keys(t: dict[str, Any], ev: Evidence) -> list[str]:
     return list(dict.fromkeys(ev.by_number.get(int(t["number"]), [])))
 
@@ -162,7 +172,7 @@ def build() -> dict[str, str]:
         keys: list[str] = []
         for n in r.get("tests", []):
             keys += test_status[int(n)][2] if int(n) in test_status else []
-        keys += r.get("nodes", [])
+        keys += [k for n in r.get("nodes", []) for k in expand(n, ev)]
         linked = [test_status[int(n)][0] for n in r.get("tests", []) if int(n) in test_status]
         status, recs = derive(r["status"], keys, ev)
         if r["status"] != "BLOCKED" and linked:

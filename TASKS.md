@@ -6,9 +6,9 @@
 |---|---|---|
 | PENDING | 0 | 0 |
 | IN_PROGRESS | 0 | 0 |
-| IMPLEMENTED | 13 | 1 |
+| IMPLEMENTED | 5 | 1 |
 | TESTED | 0 | 0 |
-| VERIFIED | 76 | 54 |
+| VERIFIED | 84 | 54 |
 | FAILED | 0 | 0 |
 | BLOCKED | 1 | 0 |
 
@@ -18,31 +18,26 @@
 |---|---|---|
 | R-2.3 | apps/desktop: Tauri Windows 11 companion sharing web components and the typed API client | - |
 
-## Implemented, not yet proven by a passing automated test (14)
+## Implemented, not yet proven by a passing automated test (6)
+
+| ID | Item | Next step |
+|---|---|---|
+| R-3.6 | Offline local models, local embeddings and local speech recognition | - |
+| R-7.14 | Resizable desktop panel with question, answer, keywords, case, turns, follow-ups, language, font, theme, shortcuts, clear, pause, regenerate, simplify, expand, connectivity, provider and latency | - |
+| R-8.11 | Compose development and production files, Helm chart, GitHub Actions builds, dependency and image scans, Windows installer build and release instructions | - |
+| R-8.13 | Documentation for Docker Desktop on Windows 11, Ubuntu, Azure VM, EC2, Compute Engine and Kubernetes | - |
+| R-10.2 | Report of exact commands, results, skipped cases, evidence paths, connector capabilities, credential dependencies, limitations, release risks and the next unblocked task | - |
+| AT-53 | Test all desktop controls and shortcuts on a supported Windows host | - |
+
+## Verified in the latest full regression run (138)
 
 | ID | Item | Next step |
 |---|---|---|
 | R-1.1 | CLAUDE.md resume instructions pointing to the specification and PROGRESS.md | - |
 | R-1.2 | Status documents generated from a single tracked backlog; every requirement and test mapped to code, owner, dependencies, evidence and status | - |
-| R-2.1 | Compatible stable releases, pinned dependencies and committed lockfiles | - |
-| R-3.1 | Adapters for OpenAI, Anthropic, Gemini, Azure OpenAI, Bedrock, Vertex AI, DeepSeek, Mistral, Groq, OpenRouter, Cohere, Ollama, LM Studio, vLLM, Hugging Face, enterprise endpoints, OpenAI-compatible APIs and REST mappings | - |
-| R-3.2 | Adapter SDK, example adapter and contract suite for additional models | - |
-| R-3.6 | Offline local models, local embeddings and local speech recognition | - |
-| R-7.8 | Whisper, faster-whisper, Azure Speech, Google Speech, AWS Transcribe, Deepgram and custom speech adapters | - |
-| R-7.14 | Resizable desktop panel with question, answer, keywords, case, turns, follow-ups, language, font, theme, shortcuts, clear, pause, regenerate, simplify, expand, connectivity, provider and latency | - |
-| R-8.11 | Compose development and production files, Helm chart, GitHub Actions builds, dependency and image scans, Windows installer build and release instructions | - |
-| R-8.13 | Documentation for Docker Desktop on Windows 11, Ubuntu, Azure VM, EC2, Compute Engine and Kubernetes | - |
-| R-9.3 | Mock, sandbox and authorised live evidence labelled separately; each numbered test implemented with assertions | - |
-| R-10.2 | Report of exact commands, results, skipped cases, evidence paths, connector capabilities, credential dependencies, limitations, release risks and the next unblocked task | - |
-| R-10.4 | Release stage stated as DEVELOPMENT_ONLY, FUNCTIONAL_LOCAL_BUILD, STAGING_READY, PRODUCTION_CANDIDATE or PRODUCTION_VERIFIED, with nothing untested converted into a pass | - |
-| AT-53 | Test all desktop controls and shortcuts on a supported Windows host | - |
-
-## Verified in the latest full regression run (130)
-
-| ID | Item | Next step |
-|---|---|---|
 | R-1.3 | One complete path proven first: onboarding, verified facts, JD import, scoring, tailored PDF/DOCX, approved sandbox delivery, tracking, workspace, mock follow-up, feedback | - |
 | R-1.4 | No fake metrics, placeholder buttons, hardcoded success responses or production mocks | - |
+| R-2.1 | Compatible stable releases, pinned dependencies and committed lockfiles | - |
 | R-2.2 | apps/web: Next.js, TypeScript, Tailwind, shadcn/ui, TanStack Query, React Hook Form, Zod, Recharts, React Flow | - |
 | R-2.4 | Modular FastAPI backend and durable Temporal worker; Temporal owns retries and scheduling | - |
 | R-2.5 | Shared contracts, OpenAPI-generated client, authenticated SSE streaming | - |
@@ -53,6 +48,8 @@
 | R-2.10 | A changed JD creates a diff and updates affected preparation without rewriting submitted history | - |
 | R-2.11 | Transactional outbox, idempotent consumers, correlation IDs and replay-safe handlers | - |
 | R-2.12 | Reconcile uncertain external results before retrying; cancel scheduled actions when eligibility changes | - |
+| R-3.1 | Adapters for OpenAI, Anthropic, Gemini, Azure OpenAI, Bedrock, Vertex AI, DeepSeek, Mistral, Groq, OpenRouter, Cohere, Ollama, LM Studio, vLLM, Hugging Face, enterprise endpoints, OpenAI-compatible APIs and REST mappings | - |
+| R-3.2 | Adapter SDK, example adapter and contract suite for additional models | - |
 | R-3.3 | Generate, stream, structured output, embeddings, tool calls, model discovery, cost estimates, health checks; capability negotiation with clear unsupported-operation errors | - |
 | R-3.4 | Provider settings (endpoint, credential reference, auth, region, model, deployment, API version, limits, prices, budgets, privacy, priority) and connection tests | - |
 | R-3.5 | Routing: classification by cost, resume writing by quality, interview answers by latency, sensitive tasks by privacy | - |
@@ -95,6 +92,7 @@
 | R-7.5 | Typed or pasted questions, mock voice interviews and explicitly permitted live coaching; per-platform capability; manual entry fallback; consent; visible capture, pause and stop | - |
 | R-7.6 | No persistent audio or transcripts by default (including logs, caches and traces); encrypted opt-in history with expiry and deletion | - |
 | R-7.7 | Private preparation notes and a separate presentation view with preview and screen-sharing warnings; no covert assistance, hidden recording or capture bypass | - |
+| R-7.8 | Whisper, faster-whisper, Azure Speech, Google Speech, AWS Transcribe, Deepgram and custom speech adapters | - |
 | R-7.9 | Microphone selection, noise control, voice activity detection, speaker differentiation where supported, interim text, vocabulary correction, adaptive question boundaries | - |
 | R-7.10 | English, Indian English, Hindi, Marathi and Hinglish with an independently selectable answer language | - |
 | R-7.11 | Detect implied, multi-part and unseen questions; resolve follow-ups against the discussion; keep architecture, constraints, choices, answers and open issues; detect contradictions; ask for clarification; never guess personal evidence | - |
@@ -115,8 +113,10 @@
 | R-8.14 | docker compose up -d --build tested on a clean supported host when available | - |
 | R-9.1 | Pytest, Vitest, Playwright on the application, contract tests and load tests | - |
 | R-9.2 | Synthetic candidates and isolated sandboxes; real e-mail, applications, commitments, public deployments and paid calls disabled in automated tests | - |
+| R-9.3 | Mock, sandbox and authorised live evidence labelled separately; each numbered test implemented with assertions | - |
 | R-10.1 | Regression tests for newly discovered failures | - |
 | R-10.3 | Start, login bootstrap, verification, backup and rollback instructions | - |
+| R-10.4 | Release stage stated as DEVELOPMENT_ONLY, FUNCTIONAL_LOCAL_BUILD, STAGING_READY, PRODUCTION_CANDIDATE or PRODUCTION_VERIFIED, with nothing untested converted into a pass | - |
 | AT-01 | Parse resume and trace extracted facts to source pages | - |
 | AT-02 | Flag conflicting employment dates | - |
 | AT-03 | Reproduce JD scores including unknown and hard-gate cases | - |

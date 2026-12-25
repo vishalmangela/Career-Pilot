@@ -1,6 +1,6 @@
 {
-  "run_id": "vitest-20261225T011138Z-651b05",
-  "at": "2026-12-25T01:11:39.164Z",
+  "run_id": "vitest-20261225T022044Z-35b41d",
+  "at": "2026-12-25T02:20:44.750Z",
   "command": "npx vitest run --reporter=default --reporter=json (in apps/web, started by: node tests/e2e/tools/evidence.mjs vitest)",
   "exit_status": 0,
   "scope": "full",
@@ -10,7 +10,7 @@
       "file": "apps/web/src/lib/utils.test.ts",
       "title": "empty values are said in words, never shown as 0 or NaN › numbers: null",
       "outcome": "passed",
-      "duration_s": 0.002,
+      "duration_s": 0.001,
       "evidence": "local",
       "acceptance": []
     },
@@ -34,7 +34,7 @@
       "file": "apps/web/src/lib/utils.test.ts",
       "title": "empty values are said in words, never shown as 0 or NaN › dates, durations and sizes",
       "outcome": "passed",
-      "duration_s": 0.001,
+      "duration_s": 0,
       "evidence": "local",
       "acceptance": []
     },
@@ -234,7 +234,7 @@
       "file": "apps/web/src/features/interviews/presentation.test.tsx",
       "title": "PresentationView › asks the API for the presentation projection only, and shows the role and the screen-share warning",
       "outcome": "passed",
-      "duration_s": 0.156,
+      "duration_s": 0.085,
       "evidence": "mock",
       "acceptance": []
     },
@@ -242,7 +242,7 @@
       "file": "apps/web/src/features/interviews/presentation.test.tsx",
       "title": "PresentationView › renders only the fields of the projection: anything else in the answer stays off the screen",
       "outcome": "passed",
-      "duration_s": 0.067,
+      "duration_s": 0.013,
       "evidence": "mock",
       "acceptance": []
     },
@@ -250,7 +250,7 @@
       "file": "apps/web/src/features/interviews/presentation.test.tsx",
       "title": "PresentationView › the in-page preview is the same view without the hint to open a session",
       "outcome": "passed",
-      "duration_s": 0.032,
+      "duration_s": 0.031,
       "evidence": "mock",
       "acceptance": []
     },
@@ -258,7 +258,7 @@
       "file": "apps/web/src/features/interviews/presentation.test.tsx",
       "title": "PresentationView › a refused request shows the reason and a way to try again; nothing of the workspace is shown",
       "outcome": "passed",
-      "duration_s": 0.073,
+      "duration_s": 0.094,
       "evidence": "mock",
       "acceptance": []
     },
@@ -266,7 +266,7 @@
       "file": "apps/web/src/features/panel/panel.test.tsx",
       "title": "InterviewPanel: what is always on screen › capture state, session status, connection, and an empty panel before the first question",
       "outcome": "passed",
-      "duration_s": 0.108,
+      "duration_s": 0.085,
       "evidence": "mock",
       "acceptance": []
     },
@@ -274,7 +274,7 @@
       "file": "apps/web/src/features/panel/panel.test.tsx",
       "title": "InterviewPanel: what is always on screen › a session that cannot be loaded says so and offers a retry",
       "outcome": "passed",
-      "duration_s": 0.009,
+      "duration_s": 0.017,
       "evidence": "mock",
       "acceptance": []
     },
@@ -282,7 +282,7 @@
       "file": "apps/web/src/features/panel/panel.test.tsx",
       "title": "InterviewPanel: answers › Ctrl+Enter asks; talking points, answer, detail, keywords, follow-ups, provider and latency are shown",
       "outcome": "passed",
-      "duration_s": 0.327,
+      "duration_s": 0.193,
       "evidence": "mock",
       "acceptance": []
     },
@@ -290,7 +290,7 @@
       "file": "apps/web/src/features/panel/panel.test.tsx",
       "title": "InterviewPanel: answers › R, S and E rework the same question; S and E keep the format of the answer on screen",
       "outcome": "passed",
-      "duration_s": 0.293,
+      "duration_s": 0.341,
       "evidence": "mock",
       "acceptance": []
     },
@@ -298,7 +298,7 @@
       "file": "apps/web/src/features/panel/panel.test.tsx",
       "title": "InterviewPanel: answers › the buttons do the same as the keys, and a follow-up can be asked with one click",
       "outcome": "passed",
-      "duration_s": 0.512,
+      "duration_s": 0.503,
       "evidence": "mock",
       "acceptance": []
     },
@@ -306,7 +306,7 @@
       "file": "apps/web/src/features/panel/panel.test.tsx",
       "title": "InterviewPanel: answers › letters typed into the question box are text, not shortcuts",
       "outcome": "passed",
-      "duration_s": 0.366,
+      "duration_s": 0.439,
       "evidence": "mock",
       "acceptance": []
     },
@@ -314,7 +314,7 @@
       "file": "apps/web/src/features/panel/panel.test.tsx",
       "title": "InterviewPanel: answers › the chosen language, format and persona are sent with the question",
       "outcome": "passed",
-      "duration_s": 0.391,
+      "duration_s": 0.44,
       "evidence": "mock",
       "acceptance": []
     },
@@ -322,7 +322,7 @@
       "file": "apps/web/src/features/panel/panel.test.tsx",
       "title": "InterviewPanel: answers › a late event from an older stream is counted and never shown as the current answer",
       "outcome": "passed",
-      "duration_s": 0.217,
+      "duration_s": 0.236,
       "evidence": "mock",
       "acceptance": []
     },
@@ -330,7 +330,7 @@
       "file": "apps/web/src/features/panel/panel.test.tsx",
       "title": "InterviewPanel: answers › an answer the server could not produce is reported; the notice can be dismissed",
       "outcome": "passed",
-      "duration_s": 0.182,
+      "duration_s": 0.221,
       "evidence": "mock",
       "acceptance": []
     },
@@ -338,7 +338,7 @@
       "file": "apps/web/src/features/panel/panel.test.tsx",
       "title": "InterviewPanel: pause, clear, stop › P pauses and resumes; a paused session takes no question and no rework",
       "outcome": "passed",
-      "duration_s": 0.46,
+      "duration_s": 0.455,
       "evidence": "mock",
       "acceptance": []
     },
@@ -346,7 +346,7 @@
       "file": "apps/web/src/features/panel/panel.test.tsx",
       "title": "InterviewPanel: pause, clear, stop › C clears the question, the answer and the earlier turns from the window",
       "outcome": "passed",
-      "duration_s": 0.756,
+      "duration_s": 0.819,
       "evidence": "mock",
       "acceptance": []
     },
@@ -354,7 +354,7 @@
       "file": "apps/web/src/features/panel/panel.test.tsx",
       "title": "InterviewPanel: pause, clear, stop › Shift+S stops the session; afterwards nothing can be asked and the capture state is still shown",
       "outcome": "passed",
-      "duration_s": 0.406,
+      "duration_s": 0.377,
       "evidence": "mock",
       "acceptance": []
     },
@@ -362,7 +362,7 @@
       "file": "apps/web/src/features/panel/panel.test.tsx",
       "title": "InterviewPanel: text size, theme, shortcuts › + and - and the buttons change the text size within its range and remember it",
       "outcome": "passed",
-      "duration_s": 0.478,
+      "duration_s": 0.535,
       "evidence": "mock",
       "acceptance": []
     },
@@ -370,7 +370,7 @@
       "file": "apps/web/src/features/panel/panel.test.tsx",
       "title": "InterviewPanel: text size, theme, shortcuts › a saved text size is used; a value outside the list is ignored",
       "outcome": "passed",
-      "duration_s": 0.047,
+      "duration_s": 0.032,
       "evidence": "mock",
       "acceptance": []
     },
@@ -378,7 +378,7 @@
       "file": "apps/web/src/features/panel/panel.test.tsx",
       "title": "InterviewPanel: text size, theme, shortcuts › T and the button switch between light and dark and remember the choice",
       "outcome": "passed",
-      "duration_s": 0.137,
+      "duration_s": 0.14,
       "evidence": "mock",
       "acceptance": []
     },
@@ -386,7 +386,7 @@
       "file": "apps/web/src/features/panel/panel.test.tsx",
       "title": "InterviewPanel: text size, theme, shortcuts › ? lists every shortcut; single keys can be switched off; / goes to the question box",
       "outcome": "passed",
-      "duration_s": 0.558,
+      "duration_s": 0.639,
       "evidence": "mock",
       "acceptance": []
     },
@@ -394,7 +394,7 @@
       "file": "apps/web/src/features/panel/panel.test.tsx",
       "title": "InterviewPanel: text size, theme, shortcuts › an action sent by the host window (a global shortcut of the desktop companion) runs even with single keys off",
       "outcome": "passed",
-      "duration_s": 0.315,
+      "duration_s": 0.325,
       "evidence": "mock",
       "acceptance": []
     },
@@ -402,7 +402,7 @@
       "file": "apps/web/src/features/panel/stream.test.ts",
       "title": "the gate: only the stream of the question on screen is shown › locks on to the first event and admits the rest of that stream",
       "outcome": "passed",
-      "duration_s": 0.003,
+      "duration_s": 0.002,
       "evidence": "local",
       "acceptance": []
     },
@@ -450,7 +450,7 @@
       "file": "apps/web/src/features/panel/stream.test.ts",
       "title": "folding events into the turn › talking points first, then the short answer, then detail",
       "outcome": "passed",
-      "duration_s": 0.002,
+      "duration_s": 0.001,
       "evidence": "local",
       "acceptance": []
     },
@@ -498,7 +498,7 @@
       "file": "apps/web/src/features/panel/stream.test.ts",
       "title": "folding events into the turn › the previous turn object is never changed",
       "outcome": "passed",
-      "duration_s": 0.001,
+      "duration_s": 0,
       "evidence": "local",
       "acceptance": []
     },
@@ -586,7 +586,7 @@
       "file": "apps/web/src/lib/api/client.test.ts",
       "title": "API client: addresses › builds the address from the base, the path values and the query",
       "outcome": "passed",
-      "duration_s": 0.005,
+      "duration_s": 0.004,
       "evidence": "mock",
       "acceptance": []
     },
@@ -594,7 +594,7 @@
       "file": "apps/web/src/lib/api/client.test.ts",
       "title": "API client: addresses › an empty base means this origin's /api",
       "outcome": "passed",
-      "duration_s": 0.001,
+      "duration_s": 0,
       "evidence": "mock",
       "acceptance": []
     },
@@ -602,7 +602,7 @@
       "file": "apps/web/src/lib/api/client.test.ts",
       "title": "API client: addresses › refuses to send a request with a missing path value",
       "outcome": "passed",
-      "duration_s": 0.002,
+      "duration_s": 0.001,
       "evidence": "mock",
       "acceptance": []
     },
@@ -658,7 +658,7 @@
       "file": "apps/web/src/lib/api/client.test.ts",
       "title": "API client: errors › turns the API's error envelope into an ApiError with code, message, reference and detail",
       "outcome": "passed",
-      "duration_s": 0.001,
+      "duration_s": 0,
       "evidence": "mock",
       "acceptance": []
     },
@@ -810,7 +810,7 @@
       "file": "apps/web/src/lib/api/hooks.test.ts",
       "title": "describeError: what a person is told when a request fails › field errors are listed with their field",
       "outcome": "passed",
-      "duration_s": 0.004,
+      "duration_s": 0.002,
       "evidence": "local",
       "acceptance": []
     },
