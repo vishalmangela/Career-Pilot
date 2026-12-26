@@ -27,16 +27,16 @@ after the first runs of the deployment tests. The recorded results are in `tests
 | `scripts/backup.py`, `scripts/restore.py` | test 23: encrypted backup, verification, every volume destroyed, restore into a new empty database, 62 tables and the stored files compared row for row; wrong passphrase refused | restore into a different PostgreSQL major version not tried |
 | `scripts/*.ps1` | every script is run against the stack by the regression run: `install`, `bootstrap-owner` (answers on standard input), `start`, `stop` and `stop -Down`, `backup` and `-Verify`, `restore`, `upgrade` and `upgrade -Rollback` | the interactive prompts (answers typed at a terminal); an upgrade that changes the database schema |
 | `scripts/*.sh` | the same eight tests run once with the Bash scripts through Git Bash on Windows (`CP_OPTEST_SHELL=bash`, evidence in `tests/evidence/operations-bash.json`): all passed | **never run on Linux** (no Linux host here), which is where they are meant to run; ShellCheck not run |
-| Kubernetes manifests | YAML parsed, labels/selectors/ports/references cross-checked by script | no `kubectl apply --dry-run`, no `kustomize build`, no cluster |
-| Helm chart | YAML, template block balance, every `.Values` path and `include` resolved by script | **`helm lint` and `helm template` were not run** (Helm not installed) |
+| Kubernetes manifests | built with `kubectl kustomize` by a test; every reference between the objects is checked (selectors, Services, ports, probes, volumes, ConfigMap keys, network policy peers) and the result is compared with the rendered chart | **never applied**: there is no cluster, so no API server validated them and nothing was scheduled |
+| Helm chart | `helm lint --strict` and `helm template` with Helm 3.22 and Helm 4.3 in five configurations by a test; the same reference checks; container commands compared with the Compose stack; a managed database or Redis without its address range is refused at render time | **never installed into a cluster**; a managed database or Redis was never connected |
 | Prometheus rules, collector, Caddyfile, Grafana dashboard | loaded by the running services (test 28: 13 alert rules, scrape targets up, dashboard provisioned) and checked by each tool's own validator inside the stack: `promtool check config`, `promtool check rules`, `caddy validate`, `otelcol validate` for the running configuration and for the upstream variant | no alert was fired on purpose; no notification channel exists (no Alertmanager); the upstream variant never sent a span anywhere |
 | GitHub Actions workflows | YAML parsed; every action pinned to a commit that was looked up | never executed (the project is on branch `dev` of the remote only; the workflows start from the default branch, a pull request or a tag) |
 | `Makefile` | target list and tab indentation checked by script | **never executed** (`make` not installed) |
-| Windows installer (Tauri) | workflow only; a static test now checks that it installs both dependency sets its build uses, from committed lockfiles | never built: Rust and MSVC are not installed locally. The Rust crates are not locked (no `Cargo.lock` until a machine with cargo writes it) |
+| Windows installer (Tauri) | the workflow is checked statically (both dependency sets installed from committed lockfiles, build with `--locked`); the Rust crates are locked and cargo confirms the lockfile; `cargo fmt --check` parses the Rust sources; a local `tauri build` built the panel and compiled the first 13 crates | **never linked, never run**: the local build stops at the first link step because the MSVC build tools and the Windows SDK are not installed (B-01). The Rust sources were never type-checked |
 | Acceptance tests 23, 24, 28, the converter part of 06 (DOCX rendered by LibreOffice and compared with the PDF), image OCR (Tesseract in the API image), upgrade with rollback, the TLS overlay and the configuration validators | passed on this machine, see `TEST_RESULTS.md` | "clean" means a project with no containers, volumes or env file; the machine itself is the development machine and image layers came from its build cache after the first run |
 
-The CI job `packaging` runs the validators that were unavailable locally (`helm lint`, `helm template`,
-`kubectl kustomize`, ShellCheck, `make --dry-run`) and repeats `promtool`, `otelcol validate` and `caddy validate`.
+The CI job `packaging` runs the validators that are unavailable locally (ShellCheck, `make --dry-run`) and
+repeats `helm lint`, `helm template`, `kubectl kustomize`, `promtool`, `otelcol validate` and `caddy validate`.
 
 Release stage: `FUNCTIONAL_LOCAL_BUILD`. `STAGING_READY` needs the installed-stack tests passing on a clean host
 that is not the development machine, behind TLS with a certificate from a public authority; `PRODUCTION_CANDIDATE` and `PRODUCTION_VERIFIED` additionally need
@@ -346,10 +346,12 @@ Every action is pinned to a full commit SHA. None of these workflows has run yet
 
 The desktop companion is a Tauri application. `desktop.yml` installs the Rust toolchain on a GitHub-hosted
 Windows runner, runs `npm ci` in `apps/desktop` (the Tauri CLI) and in `apps/web` (the panel is built with the
-web app's toolchain), then `npx tauri build`, and uploads the NSIS/MSI bundle with checksums together with the
-`Cargo.lock` that build produced. Commit that file; from then on the workflow builds with `--locked`. To build
-locally you need Rust (stable, MSVC target), the Visual Studio C++ build tools and WebView2;
-none of them is installed on the machine this was written on, so the installer has never been built.
+web app's toolchain), checks the formatting of the Rust sources, then runs `npx tauri build -- --locked` - the
+crates come from the committed `Cargo.lock` and a stale lockfile fails the build - and uploads the NSIS/MSI
+bundle with checksums. To build locally you need Rust (stable, MSVC target), the Visual Studio C++ build tools
+with a Windows SDK, and WebView2. On the machine this was written on Rust and WebView2 are present and the build
+tools are not: the build stops at the first link step (`link.exe` not found, see B-01 in `BLOCKERS.md`), so the
+installer has never been built.
 
 The installer is **unsigned**: Windows SmartScreen warns on first run. Signing requires a code-signing
 certificate the project does not have; until then, publish the checksums and tell users to verify them. The

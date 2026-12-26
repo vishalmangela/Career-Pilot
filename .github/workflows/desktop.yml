@@ -7,8 +7,9 @@
 # The companion is a visible, ordinary application window. It does not hide from screen sharing or recording
 # and must never be described as doing so.
 #
-# Actions are pinned to full commit SHAs. This workflow has not run yet (no GitHub remote where it was written),
-# and the installer has not been built anywhere: Rust and MSVC are not installed on the development machine.
+# Actions are pinned to full commit SHAs. This workflow has not run yet (it starts from the default branch, a
+# pull request or a manual run), and the installer has not been built anywhere: on the development machine the
+# build stops at the first link step, because the MSVC build tools and the Windows SDK are not installed there.
 name: desktop
 
 on:
@@ -54,7 +55,7 @@ jobs:
         if: steps.project.outputs.present == 'true'
         shell: pwsh
         run: |
-          rustup toolchain install stable --profile minimal --no-self-update
+          rustup toolchain install stable --profile minimal --component rustfmt --no-self-update
           rustup default stable
           rustc --version
           cargo --version
@@ -81,28 +82,19 @@ jobs:
         if: steps.project.outputs.present == 'true'
         working-directory: apps/desktop
         run: npm test --if-present
-      # Cargo.lock is not in the repository yet: it can only be written by cargo, which the development
-      # machine does not have. Until it is committed the Rust dependencies are resolved at build time; the
-      # lockfile of this build is uploaded so that it can be committed, after which the build is --locked.
+      - name: Rust sources are formatted
+        if: steps.project.outputs.present == 'true'
+        working-directory: apps/desktop/src-tauri
+        run: cargo fmt --check
+      # The Rust crates come from the committed Cargo.lock: --locked fails the build instead of resolving
+      # anything else.
       - name: Build the installer
         if: steps.project.outputs.present == 'true'
         working-directory: apps/desktop
         shell: pwsh
         run: |
-          if (Test-Path src-tauri/Cargo.lock) {
-            npx tauri build -- --locked
-          } else {
-            Write-Host "::warning::apps/desktop/src-tauri/Cargo.lock is not committed - Rust dependencies were resolved at build time. Commit the uploaded Cargo.lock."
-            npx tauri build
-          }
+          npx tauri build -- --locked
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Keep the Rust lockfile of this build
-        if: steps.project.outputs.present == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: cargo-lock
-          path: apps/desktop/src-tauri/Cargo.lock
-          if-no-files-found: warn
       - name: Checksums
         if: steps.project.outputs.present == 'true'
         shell: pwsh

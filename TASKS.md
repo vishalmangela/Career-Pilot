@@ -5,12 +5,18 @@
 | Status | Requirements | Acceptance tests |
 |---|---|---|
 | PENDING | 0 | 0 |
-| IN_PROGRESS | 0 | 0 |
+| IN_PROGRESS | 1 | 0 |
 | IMPLEMENTED | 5 | 1 |
-| TESTED | 0 | 0 |
-| VERIFIED | 84 | 54 |
+| TESTED | 74 | 49 |
+| VERIFIED | 9 | 5 |
 | FAILED | 0 | 0 |
 | BLOCKED | 1 | 0 |
+
+## In progress (1)
+
+| ID | Item | Next step |
+|---|---|---|
+| R-7.5 | Typed or pasted questions, mock voice interviews and explicitly permitted live coaching; per-platform capability; manual entry fallback; consent; visible capture, pause and stop | - |
 
 ## Blocked (see BLOCKERS.md) (1)
 
@@ -29,7 +35,7 @@
 | R-10.2 | Report of exact commands, results, skipped cases, evidence paths, connector capabilities, credential dependencies, limitations, release risks and the next unblocked task | - |
 | AT-53 | Test all desktop controls and shortcuts on a supported Windows host | - |
 
-## Verified in the latest full regression run (138)
+## Tested (passing; not in the latest full regression run) (123)
 
 | ID | Item | Next step |
 |---|---|---|
@@ -38,7 +44,6 @@
 | R-1.3 | One complete path proven first: onboarding, verified facts, JD import, scoring, tailored PDF/DOCX, approved sandbox delivery, tracking, workspace, mock follow-up, feedback | - |
 | R-1.4 | No fake metrics, placeholder buttons, hardcoded success responses or production mocks | - |
 | R-2.1 | Compatible stable releases, pinned dependencies and committed lockfiles | - |
-| R-2.2 | apps/web: Next.js, TypeScript, Tailwind, shadcn/ui, TanStack Query, React Hook Form, Zod, Recharts, React Flow | - |
 | R-2.4 | Modular FastAPI backend and durable Temporal worker; Temporal owns retries and scheduling | - |
 | R-2.5 | Shared contracts, OpenAPI-generated client, authenticated SSE streaming | - |
 | R-2.6 | PostgreSQL with pgvector, Redis for ephemeral cache, private document storage | - |
@@ -57,7 +62,6 @@
 | R-3.8 | Redaction, prompt versions, model comparison, usage reporting, quota reservations, timeouts, backoff, circuit breakers and cancellation | - |
 | R-3.9 | 30 responsibilities registered as independently configurable capabilities (ID, typed I/O, permitted tools, provider selection, budget, timeout, retries, enable switch, redacted run history) | - |
 | R-3.10 | Deterministic authorization, scoring and state changes; no chains of 30 model calls; agents cannot grant permissions or approve their own external actions | - |
-| R-4.1 | Optional editable onboarding draft that requires verification before publication; target roles and locations | - |
 | R-4.2 | Candidate-editable topics; import of resumes, letters, certificates and other evidence from PDF, DOCX, TXT, CSV and approved images | - |
 | R-4.3 | Facts carry ID, source, page, excerpt, confidence, date, confidentiality and approval; statuses unverified, verified, conflicting, expired, rejected | - |
 | R-4.4 | Flag conflicting dates, overlaps, expired credentials and inconsistent metrics | - |
@@ -89,7 +93,6 @@
 | R-7.2 | Retrieval scoped by tenant, user and application before ranking; session context separate from long-term memory; isolated caches; stale streams cancelled on switching; reindex on update, purge on deletion | - |
 | R-7.3 | Configurable, progressively built question library (50/50/30/25/20/20/15/10), deduplicated, with priority, rationale, answers, evidence, follow-ups, mistakes, keywords, references, uncertainty, practice status and topic coverage; marked as predictions | - |
 | R-7.4 | Case library; closest verified example; hypothetical scenarios labelled and never first-person; general knowledge distinguished from experience; customer identities and internal details redacted | - |
-| R-7.5 | Typed or pasted questions, mock voice interviews and explicitly permitted live coaching; per-platform capability; manual entry fallback; consent; visible capture, pause and stop | - |
 | R-7.6 | No persistent audio or transcripts by default (including logs, caches and traces); encrypted opt-in history with expiry and deletion | - |
 | R-7.7 | Private preparation notes and a separate presentation view with preview and screen-sharing warnings; no covert assistance, hidden recording or capture bypass | - |
 | R-7.8 | Whisper, faster-whisper, Azure Speech, Google Speech, AWS Transcribe, Deepgram and custom speech adapters | - |
@@ -99,23 +102,16 @@
 | R-7.12 | Stream three to five talking points, then the explanation, case and follow-ups; all answer formats; answers tailored to engineer, architect, delivery and VP/CIO personas | - |
 | R-7.13 | Warm models, precomputed embeddings, validated-answer cache with revision keys, superseded work cancelled; p50/p95/p99 on documented hardware against the five targets, with misses and fallbacks reported | - |
 | R-7.15 | Mock mode with seniority, timed rounds, probing follow-ups and scoring; evidence-based feedback; weak-area drills, spaced repetition, daily practice and readiness reports; verified facts never silently modified | - |
-| R-8.1 | Responsive, keyboard-accessible light and dark layouts; searchable tables, filters, loading, empty, failure and recovery states; the full navigation | - |
-| R-8.2 | Live agent activity, decisions with evidence, pending approvals, risks, upcoming interviews; Kanban and table tracking with timelines | - |
 | R-8.3 | Funnel, trends, rates, resume performance, skill demand, provider costs, time saved with documented denominators and methods; sourced salary data; Excel, CSV and PDF exports from actual records | - |
 | R-8.4 | Secure authentication, optional Microsoft/Google SSO, MFA, RBAC, session revocation and tenant checks | - |
 | R-8.5 | TLS, encrypted storage and backups, key rotation, secret references, redaction, export and deletion | - |
 | R-8.6 | Upload validation, outbound destination validation, sandboxed conversion, file scanning, quotas, and CSRF, XSS and SSRF protection | - |
 | R-8.7 | Documents, messages and tool results are untrusted: nothing in them grants permissions, changes facts, discloses secrets or triggers actions; only typed, authorised tools; no shell, SQL or arbitrary network for agents | - |
-| R-8.8 | Non-root multi-stage images, persistent volumes, readiness and health checks, graceful shutdown, resource limits and migrations | - |
-| R-8.9 | Backups, restore and rollback | - |
 | R-8.10 | Alerts, structured logs, OpenTelemetry, Prometheus and Grafana | - |
-| R-8.12 | README, .env.example, Makefile, install/start/stop scripts for PowerShell and Bash, backup, restore and upgrade scripts | - |
-| R-8.14 | docker compose up -d --build tested on a clean supported host when available | - |
 | R-9.1 | Pytest, Vitest, Playwright on the application, contract tests and load tests | - |
 | R-9.2 | Synthetic candidates and isolated sandboxes; real e-mail, applications, commitments, public deployments and paid calls disabled in automated tests | - |
 | R-9.3 | Mock, sandbox and authorised live evidence labelled separately; each numbered test implemented with assertions | - |
 | R-10.1 | Regression tests for newly discovered failures | - |
-| R-10.3 | Start, login bootstrap, verification, backup and rollback instructions | - |
 | R-10.4 | Release stage stated as DEVELOPMENT_ONLY, FUNCTIONAL_LOCAL_BUILD, STAGING_READY, PRODUCTION_CANDIDATE or PRODUCTION_VERIFIED, with nothing untested converted into a pass | - |
 | AT-01 | Parse resume and trace extracted facts to source pages | - |
 | AT-02 | Flag conflicting employment dates | - |
@@ -139,12 +135,7 @@
 | AT-20 | Verify schedule, daily caps and emergency stop | - |
 | AT-21 | Deny cross-user and cross-tenant access | - |
 | AT-22 | Ignore malicious JD and email instructions | - |
-| AT-23 | Restore backup into a clean database and compare records | - |
-| AT-24 | Restart containers without losing data | - |
-| AT-25 | Exercise every major page in a real browser | - |
-| AT-26 | Verify controls, filters, downloads and exports | - |
 | AT-27 | Recover interrupted workflows without duplicate effects | - |
-| AT-28 | Verify clean installation and health checks | - |
 | AT-29 | Check logs, traces and frontend bundles for secrets | - |
 | AT-30 | Verify retention, export and account deletion | - |
 | AT-31 | Create the correct workspace on job selection | - |
@@ -171,4 +162,23 @@
 | AT-52 | Verify the presentation view excludes private notes | - |
 | AT-54 | Recover network interruption without stale answers | - |
 | AT-55 | Run the complete flow with the same application ID and document revisions throughout | - |
+
+## Verified in the latest full regression run (14)
+
+| ID | Item | Next step |
+|---|---|---|
+| R-2.2 | apps/web: Next.js, TypeScript, Tailwind, shadcn/ui, TanStack Query, React Hook Form, Zod, Recharts, React Flow | - |
+| R-4.1 | Optional editable onboarding draft that requires verification before publication; target roles and locations | - |
+| R-8.1 | Responsive, keyboard-accessible light and dark layouts; searchable tables, filters, loading, empty, failure and recovery states; the full navigation | - |
+| R-8.2 | Live agent activity, decisions with evidence, pending approvals, risks, upcoming interviews; Kanban and table tracking with timelines | - |
+| R-8.8 | Non-root multi-stage images, persistent volumes, readiness and health checks, graceful shutdown, resource limits and migrations | - |
+| R-8.9 | Backups, restore and rollback | - |
+| R-8.12 | README, .env.example, Makefile, install/start/stop scripts for PowerShell and Bash, backup, restore and upgrade scripts | - |
+| R-8.14 | docker compose up -d --build tested on a clean supported host when available | - |
+| R-10.3 | Start, login bootstrap, verification, backup and rollback instructions | - |
+| AT-23 | Restore backup into a clean database and compare records | - |
+| AT-24 | Restart containers without losing data | - |
+| AT-25 | Exercise every major page in a real browser | - |
+| AT-26 | Verify controls, filters, downloads and exports | - |
+| AT-28 | Verify clean installation and health checks | - |
 

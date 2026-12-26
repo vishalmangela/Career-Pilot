@@ -40,8 +40,15 @@
   skip with a recorded reason when it is not reachable.
 - Host Python: `.venv/Scripts/python.exe` (uv, Python 3.12). `python` on PATH is the Store stub.
   Set `PYTHONUTF8=1` for console output. uv cache lives in `./.cache/uv` (C: is nearly full).
-- Not installed on the host: Rust/cargo, MSVC build tools, LibreOffice, Tesseract, Helm, make.
-  The Tauri native build is therefore expected to be BLOCKED locally (CI workflow builds it).
+- Not installed on the host: MSVC build tools and Windows SDK, LibreOffice, Tesseract, make.
+  The Tauri native build therefore stops at its first link step and is BLOCKED locally (B-01; CI builds it).
+- Downloaded with the owner's permission into `.cache/tools/` (git-ignored, **not on PATH**; versions and
+  checksums in PROGRESS.md): Helm (`.cache/tools/helm/<version>/windows-arm64/helm.exe`) and Rust (set
+  `RUSTUP_HOME=D:/Jobs-Tool/.cache/tools/rust/rustup`, `CARGO_HOME=D:/Jobs-Tool/.cache/tools/rust/cargo`,
+  `CARGO_TARGET_DIR=D:/Jobs-Tool/.cache/cargo-target`, and put `$CARGO_HOME/bin` on PATH for that command).
+  kubectl ships with Docker Desktop. In Git Bash `link` is GNU coreutils, not a linker.
+- Docker Desktop is shared with other projects' sessions, which may stop it for maintenance. If the engine is
+  down, look at its log before starting it; never choose "Reset to factory defaults".
 
 ## Layout
 

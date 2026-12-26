@@ -3,13 +3,16 @@
 Two equivalent packagings are provided: plain manifests with Kustomize (`infrastructure/kubernetes`) and a Helm
 chart (`infrastructure/helm/careerpilot`). Use one of them, not both.
 
-**Status - read before relying on this.** Neither packaging has been applied to a cluster or rendered by its
-tool. Helm, a cluster and `kustomize` were not available where they were written: `helm lint` and
-`helm template` were **not** run, and neither was `kubectl apply --dry-run`. The YAML was parsed and
-cross-checked by script (labels, selectors, ports, references; for the chart: template block balance and every
-`.Values` path). The CI job `packaging` runs `helm lint`, `helm template` and `kubectl kustomize`; treat the
-first real installation as a test, on a non-production cluster. No model provider, job feed, mail or speech
-integration has been verified against a live service.
+**Status - read before relying on this.** Neither packaging has been applied to a cluster. Both are built by
+their own tools in the regression suite (`tests/unit/test_packaging_render.py`, skipped where a tool is absent):
+the chart is linted with `helm lint --strict` and rendered by Helm 3 and Helm 4 in five configurations, the
+manifests are built with `kubectl kustomize`, every reference between the resulting objects is checked
+(selectors, Services, ports, probes, volumes, ConfigMap keys, network policy peers), the chart is compared with
+the plain manifests, and its container commands with those of the Compose stack that the installed-stack tests
+run. No API server has validated the objects (`kubectl apply --dry-run=server` needs a cluster), and nothing was
+ever scheduled, so storage classes, the ingress controller, the network plugin and pod security admission are
+untried: treat the first real installation as a test, on a non-production cluster. No model provider, job feed,
+mail or speech integration has been verified against a live service.
 
 ## What is installed
 
@@ -75,8 +78,10 @@ helm upgrade --install careerpilot infrastructure/helm/careerpilot \
 
 Review `values.yaml` first: ingress class and TLS secret, persistence sizes and storage classes,
 `postgres.enabled` / `redis.enabled` (set to `false` and put the complete connection URLs into the Secret under
-the keys `database-url` / `redis-url` to use managed services - untested, and the network policy then needs an
-egress rule for them), `networkPolicy.*` namespaces, `backup.*`. `externalActions` is `disabled` by default.
+the keys `database-url` / `redis-url` to use managed services; while the network policies are on, also name the
+address ranges they listen on in `externalDatabase.cidrs` / `externalRedis.cidrs` - the chart refuses to render
+without them, because the pods could not reach the service. No managed service was ever connected in a test),
+`networkPolicy.*` namespaces, `backup.*`. `externalActions` is `disabled` by default.
 The chart's notes print the commands to wait for the migration Job and check readiness.
 
 ## Install with Kustomize
@@ -139,9 +144,10 @@ Default deny for the namespace, then:
 - converter: no egress, not even DNS;
 - backup and migration jobs -> postgres only.
 
-Adjust the namespace names (`ingress-nginx`, `monitoring`, `temporal`) to your cluster. A local model server
-inside the cluster, or a managed database outside it on a port other than those above, needs an explicit
-additional egress rule.
+Adjust the namespace names (`ingress-nginx`, `monitoring`, `temporal`) to your cluster. With a managed database
+or Redis the chart replaces the rule for the in-cluster pod by one for the address ranges in
+`externalDatabase.cidrs` / `externalRedis.cidrs`; the plain manifests have no such setting, so add that rule by
+hand there. A local model server inside the cluster needs an explicit additional egress rule in both.
 
 ## Backup, restore, upgrade
 

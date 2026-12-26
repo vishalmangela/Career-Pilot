@@ -4,7 +4,7 @@ Checkpoint file for session recovery. Hand-maintained. Per-requirement and per-t
 generated (`python scripts/gen_docs.py`) into REQUIREMENTS.md / TASKS.md / TEST_RESULTS.md / BLOCKERS.md /
 CHANGELOG.md from `backlog/backlog.yaml` and the recorded runs in `tests/evidence/`.
 
-Last updated: 2026-12-25 10:30 IST (session 3)
+Last updated: 2026-12-26 (session 3)
 
 ## Release stage
 
@@ -19,32 +19,64 @@ mailbox, job feed, sign-in provider or speech engine.
 | Suite | Result | Run id | Command |
 | --- | --- | --- | --- |
 | pytest (unit, contract, security, acceptance, load) | **200 passed, 1 skipped, exit 0**, 16 min 18 s | `20261225T020242Z-f6df44` | see "Commands", with `CP_RUN_DOCKER_TESTS=1` |
-| Vitest (web components) | **105 passed, exit 0** | `vitest-20261225T022044Z-35b41d` | `node tests/e2e/tools/evidence.mjs vitest` |
-| Playwright (Microsoft Edge, production build of the web app) | **68 passed, 1 skipped, exit 0** | `playwright-20261225T022105Z-1db245` | `node tools/evidence.mjs playwright` in `tests/e2e` |
+| Vitest (web components) | **105 passed, exit 0** | `vitest-20261225T190323Z-f69097` | `node tests/e2e/tools/evidence.mjs vitest` |
+| Playwright (Microsoft Edge, production build of the web app) | **68 passed, 1 skipped, exit 0** | `playwright-20261225T190346Z-d7a08f` | `node tools/evidence.mjs playwright` in `tests/e2e` |
+
+**The table is the latest complete run of each suite; it predates the work of the afternoon of 2026-12-25**
+(chart fix and chart tests, Rust lockfile, workflow and document changes - no application code). A full pytest
+run on that work was started at 12:55 IST and **stopped by this session at 12:58 IST, unfinished**: 141 passed,
+1 skipped, no failure, and it had not reached the acceptance, load or installed-stack tests. Another project's
+session had asked for no image builds and no heavy test runs on the shared Docker while it moves a database.
+What that run recorded (run id `20261225T072521Z-015166`, which has no summary entry because the run did not
+end) counts as TESTED, not VERIFIED, in the generated documents. The two changed test modules were also run on
+their own: `tests/unit/test_project_records.py` and `tests/unit/test_packaging_render.py`, 13 passed, exit 0
+(run `20261225T072429Z-64639e`). The browser suite was not re-run either. See "Next", item 1.
+
+**Evening of 2026-12-25 (22:10 IST), before the commit, database tests still on hold** (the other session's
+database move had only just been queued). Run without the database: whole-repository lint, both TypeScript
+checks, the API contract check and Vitest (105 passed, exit 0, plain `vitest run`, no evidence recorded). The
+lint found one defect: the import order in `database/migrations/env.py`. The workflow lints the whole
+repository and would have failed on it; the command recorded here covered only some folders. Both are fixed,
+and a new test in `tests/unit/test_project_records.py` runs the workflow's lint command.
+
+**Night of 2026-12-25/26, on the work committed on 2026-12-26:** every pytest module except
+`tests/acceptance/test_operations.py` passed: 198 passed, 1 skipped, exit 0, 33 min 35 s (run
+`20261225T182922Z-42022a`, recorded as partial, so its tests count as TESTED). Vitest and Playwright were
+run in full; the table has their new run ids. **Not run on this work: the eight installed-stack tests**
+(image builds), held back for the other project's database move, which had not started. The owner chose to
+commit first and run them after that move.
 
 Skipped, with the recorded reason:
 
 - `tests/contract/test_speech_adapters.py::test_in_process_whisper_reports_honestly_when_it_is_not_installed` -
   faster-whisper is not installed on this host, so in-process speech recognition was not exercised.
-- Playwright "AT-53 native Tauri shell: packaged window, system-wide shortcuts and credential store" - the
-  Rust/MSVC toolchain is not installed on this host (B-01).
+- Playwright "AT-53 native Tauri shell: packaged window, system-wide shortcuts and credential store" -
+  recorded reason: the Rust/MSVC toolchain is not installed on this host (B-01). Since then Rust was added and
+  the missing part is the MSVC build tools and the Windows SDK; the reason in the spec was corrected and the
+  evidence will carry it after the next browser run.
 
 Separate evidence, not part of the regression run: `tests/evidence/operations-bash.json` - the eight
 installed-stack tests run once with the Bash operator scripts through Git Bash on Windows, 8 passed.
 
 ## The 55 acceptance tests
 
-54 VERIFIED (every linked automated test passed in the latest full run of its suite), 1 IMPLEMENTED:
+5 VERIFIED (every linked automated test passed in the latest full run of its suite), 49 TESTED (their tests
+were touched by the unfinished run described above), 1 IMPLEMENTED:
 
 - **AT-53** (desktop controls and shortcuts on a supported Windows host): the eight panel tests pass in a
-  browser; the same panel inside the native window was never built or run, so the test is not claimed.
+  browser; the native window was never linked or run (the build was attempted on 2026-12-25 and stops at
+  linking, B-01), so the test is not claimed.
 
-Requirements: 84 VERIFIED, 5 IMPLEMENTED, 1 BLOCKED. `REQUIREMENTS.md` has the reason on every row:
+Requirements: 9 VERIFIED, 74 TESTED (for the same reason; they were VERIFIED after the last complete run and
+none of their tests failed since), 5 IMPLEMENTED, 1 IN_PROGRESS, 1 BLOCKED. `REQUIREMENTS.md` has the reason on every row:
 
-- R-2.3 BLOCKED - the native companion (Rust and MSVC are not installed, B-01).
+- R-7.5 IN_PROGRESS - mock *voice* interviews: the practice screen takes typed answers only. It was counted as
+  VERIFIED until 2026-12-25 because its linked tests cover the typed round; corrected when the owner asked.
+- R-2.3 BLOCKED - the native companion (the MSVC build tools and the Windows SDK are not installed, B-01).
 - R-3.6 - local speech recognition: the in-process engine is not installed (B-04).
 - R-7.14 - the desktop panel is tested in a browser only (B-01).
-- R-8.11 - Helm chart, workflows, scans and the installer build were never executed (B-05; see "Repository").
+- R-8.11 - the workflows, the scans and the installer build were never executed; the chart is rendered and
+  cross-checked by tests but was never installed (B-01, B-05; see "Repository").
 - R-8.13 - of the six platform guides only Windows 11 was followed end to end (B-05).
 - R-10.2 - the completion report is a document; no automated test applies.
 
@@ -101,6 +133,32 @@ Operator scripts and packaging (found by making tests run them):
 - The status generator never matched a requirement's link to a parametrised test, so R-3.1, R-3.2 and R-7.8
   stayed below TESTED whatever their tests did.
 
+Helm and cargo, run for the first time (2026-12-25):
+
+- With a managed database or Redis the chart's own network policies cut the API, the worker, the migration
+  job and the backup job off from it, and policies were still rendered for pods that no longer existed. The
+  chart now takes the address ranges and refuses to render without them (D-51).
+- The chart's egress rules were wider than the plain manifests: any of three pods on any of three ports, and
+  trace export for the worker, which never exports traces. Now one rule per destination.
+- The companion's Rust crates were not locked. `Cargo.lock` is committed; the installer builds with `--locked`.
+
+## Tools kept in the project cache (owner's permission of 2026-12-25, D-52)
+
+Nothing below is installed system-wide or on PATH; `.cache/` is git-ignored. Each download was compared with
+the SHA-256 its publisher lists before first use.
+
+| Tool | Where | Source | SHA-256 of the download |
+| --- | --- | --- | --- |
+| Helm v4.3.3 (windows-arm64) | `.cache/tools/helm/v4.3.3/windows-arm64/helm.exe` | `https://get.helm.sh/helm-v4.3.3-windows-arm64.zip` | `1ceedde39647d3ea2a06d1d2af3ef0e9133834400948339243c0032fb6b0a074` |
+| Helm v3.22.2 (windows-arm64) | `.cache/tools/helm/v3.22.2/windows-arm64/helm.exe` | `https://get.helm.sh/helm-v3.22.2-windows-arm64.zip` | `e27ce6fbff78c6fc010e7fa670cf1a07f699fbb2ce2fb70377b153dc023e42da` |
+| rustup-init 1.29.4 (aarch64-pc-windows-msvc) | `.cache/tools/rust/dl/rustup-init.exe` | `https://static.rust-lang.org/rustup/dist/aarch64-pc-windows-msvc/rustup-init.exe` | `0d1c9c7694cc96d5d578fbc014b0dad3ee9672759a8647e2db36198ba9fa8297` |
+| Rust 1.101.0 stable, minimal profile + rustfmt | `.cache/tools/rust/rustup`, `.cache/tools/rust/cargo` | installed by rustup, which checks each component against the channel manifest | - |
+| Crate sources of `Cargo.lock` (462 archives) | `.cache/tools/rust/cargo/registry` | crates.io, by `cargo fetch --locked` | cargo checks each against the lockfile |
+
+The native build was attempted with these: `npx tauri build -- --locked` in `apps/desktop` builds the panel,
+compiles 13 crates and stops at the first link step (`link.exe` not found; with Rust's own linker:
+`could not open 'kernel32.lib'`). Missing: Visual Studio Build Tools (C++ workload) and a Windows SDK (B-01).
+
 ## Repository
 
 - Remote `origin` (`git remote -v`) is the owner's private GitHub repository. On the owner's instruction the
@@ -114,21 +172,30 @@ Operator scripts and packaging (found by making tests run them):
 
 ## Next (first unfinished item first)
 
-Nothing that this machine can do without a decision or a download is open. In order of usefulness:
+1. **Run the eight installed-stack tests on the work committed on 2026-12-26.** That work (the chart fix and
+   its tests, `Cargo.lock`, the workflow changes, the lint fix) is committed locally on `dev` and not pushed.
+   Wait until the owner or the other project's session says that its work on the shared Docker is over (do not
+   restart Docker and do not build before that). Then: the full regression with `CP_RUN_DOCKER_TESTS=1` (the
+   shared build cache was cleared, so the images build from scratch once, about 12 minutes),
+   `python scripts/gen_docs.py`, update the tables above, commit locally. A push needs the owner's word.
 
-1. **Owner's decision: bring the project onto the remote's default branch.** Until then no workflow can start
+Beyond that, nothing that this machine can do without a decision is open. In order of usefulness:
+
+2. **Owner's decision: bring the project onto the remote's default branch.** Until then no workflow can start
    (see "Repository"), and GitHub does not open a pull request between two branches that share no history.
    Two ways there, neither taken without the owner's word: merge the remote's one-commit `main` into `dev`
    (keeps both histories, needs no force) and open the pull request from `dev`; or make `dev` the default
    branch in the repository settings (manual and scheduled runs then work; the push triggers still name
    `main`). The first runs would be the first execution of: the operator scripts on Linux (`operations` job),
-   `helm lint` / `helm template` / `kubectl kustomize` / ShellCheck / `make --dry-run` (`packaging`), image
-   builds and scans, and the Windows installer build, which also writes the missing `Cargo.lock`.
-2. **Owner's permission to download tools**: Rust and the MSVC build tools (B-01: native companion, AT-53,
-   `Cargo.lock`), Helm (B-05: render the chart), a speech model (B-04).
-3. **Credentials and authorisation** for any live check (B-02): a model provider key, a Microsoft or Google
+   ShellCheck / `make --dry-run` and the chart checks on Linux (`packaging`), image builds and scans, and the
+   Windows installer build from the committed `Cargo.lock`.
+3. **Owner's decision: Microsoft's C++ build tools** (B-01). Visual Studio Build Tools with the C++ workload
+   and a Windows 11 SDK need administrator rights and acceptance of Microsoft's licence terms. With them the
+   native build that now stops at linking can finish here, the Rust sources get type-checked for the first
+   time, and test 53 can be automated in the native window. A speech model (B-04) is a separate download.
+4. **Credentials and authorisation** for any live check (B-02): a model provider key, a Microsoft or Google
    app registration, a mailbox. Each goes into the env file by the owner, never through a chat.
-4. **A second machine**: a Linux host with a public name turns the installed-stack tests and the TLS overlay
+5. **A second machine**: a Linux host with a public name turns the installed-stack tests and the TLS overlay
    into STAGING_READY evidence.
 
 ## Commands
@@ -163,8 +230,20 @@ PYTHONUTF8=1 .venv/Scripts/python.exe scripts/e2e_stack.py --reset up     # API 
 (cd tests/e2e && node tools/evidence.mjs playwright)
 PYTHONUTF8=1 .venv/Scripts/python.exe scripts/e2e_stack.py down
 
+# chart and manifests by their own tools (what tests/unit/test_packaging_render.py runs)
+.cache/tools/helm/v4.3.3/windows-arm64/helm.exe lint --strict infrastructure/helm/careerpilot
+.cache/tools/helm/v4.3.3/windows-arm64/helm.exe template careerpilot infrastructure/helm/careerpilot --namespace careerpilot
+kubectl kustomize infrastructure/kubernetes
+
+# Rust (not on PATH): lockfile check, formatting, and the native build that stops at linking (B-01)
+export RUSTUP_HOME=D:/Jobs-Tool/.cache/tools/rust/rustup CARGO_HOME=D:/Jobs-Tool/.cache/tools/rust/cargo \
+  CARGO_TARGET_DIR=D:/Jobs-Tool/.cache/cargo-target PATH="/d/Jobs-Tool/.cache/tools/rust/cargo/bin:$PATH"
+cargo metadata --locked --offline --format-version 1 --manifest-path apps/desktop/src-tauri/Cargo.toml > /dev/null
+(cd apps/desktop/src-tauri && cargo fmt --check)
+(cd apps/desktop && npx tauri build -- --locked)
+
 # lint, API contract, status documents
-.venv/Scripts/python.exe -m ruff check services packages tests scripts/gen_docs.py
+.venv/Scripts/python.exe -m ruff check .
 PYTHONUTF8=1 .venv/Scripts/python.exe scripts/export_openapi.py --check
 PYTHONUTF8=1 .venv/Scripts/python.exe scripts/gen_docs.py
 ```
@@ -179,13 +258,18 @@ Start, first-owner bootstrap, verification, backup, restore, upgrade and rollbac
 - Not implemented: an S3 document store (documents live on a private volume); Claude on Bedrock / Vertex
   through the vendors' platform clients (the generic Bedrock and Vertex adapters exist); AWS Transcribe needs
   the `h2` package, which is not installed; there is no Alertmanager and no trace store.
-- Never executed: the Helm chart and Kubernetes manifests, the GitHub Actions workflows (none has started, see
-  "Repository"), image and dependency scans, the Windows installer build, the Makefile, ShellCheck.
-- Not locked: the companion's Rust crates (`Cargo.lock` needs cargo).
+- Never installed: the Helm chart and the Kubernetes manifests (linted, rendered and cross-checked only; no
+  cluster, no API server validation; a managed database or Redis was never connected).
+- Never executed: the GitHub Actions workflows (none has started, see "Repository"), image and dependency
+  scans, the Makefile, ShellCheck. The Windows installer build was attempted and stops at linking (B-01); the
+  companion's Rust sources parse but were never type-checked.
 - Not exercised: a certificate from a public authority; an upgrade that changes the database schema and the
   way back from it through the pre-upgrade backup; the scripts' interactive prompts.
 - Secret masking in logs works per process and tracks at most 4,096 values of 12 characters or more.
 - DOCX page rendering and OCR exist only in the installed stack (LibreOffice in the converter image, Tesseract
   in the API image); the OCR evidence is clean synthetic text.
 - Environment incidents this session: PostgreSQL crash recovery 2026-12-24 17:54-17:57 UTC; machine restart
-  2026-12-25 01:04 IST.
+  2026-12-25 01:04 IST; Docker Desktop stopped 2026-12-25 12:45-12:52 IST by another project's maintenance of
+  the shared Docker data disk (one start attempt from this session at 12:50 failed during it; the containers
+  of `careerpilot-dev` came back by themselves). That session then asked for no builds and no heavy test runs
+  while it moves a database, which is why the full regression of that afternoon was stopped unfinished.

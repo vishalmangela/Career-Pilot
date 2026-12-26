@@ -95,6 +95,11 @@ postgres:
     limits: {cpu: "2", memory: 1536Mi}
 externalDatabase:
   urlSecretKey: database-url
+  # Where the managed database listens. Required with postgres.enabled=false while networkPolicy.enabled=true:
+  # the policies deny everything else, so without it the API, the worker, the migration job and the backup job
+  # cannot reach the database. The chart refuses to render in that case rather than install a stack that hangs.
+  cidrs: []                   # e.g. ["10.20.0.5/32"]
+  port: 5432
 
 # In-cluster Redis (cache only, no persistence). Disable to use a managed one.
 redis:
@@ -105,6 +110,9 @@ redis:
     limits: {cpu: "1", memory: 384Mi}
 externalRedis:
   urlSecretKey: redis-url
+  # Where the managed Redis listens; required with redis.enabled=false while networkPolicy.enabled=true.
+  cidrs: []                   # e.g. ["10.20.0.9/32"]
+  port: 6379
 
 # Temporal is not installed by this chart. With enabled=false the worker runs the same dispatch and schedule
 # loop without it. To use Temporal (its own Helm chart, or Temporal Cloud), set enabled=true, the frontend

@@ -14,6 +14,7 @@ import importlib.util
 import json
 import re
 import subprocess
+import sys
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -195,10 +196,27 @@ def test_dependencies_are_locked_and_images_are_pinned() -> None:
                         lock = "package-lock.json" if folder == "." else f"{folder}/package-lock.json"
                         assert lock in files, f"{workflow}: `npm ci` in {folder} needs a committed package-lock.json"
 
-    # -- the one lockfile that cannot be written here must be a recorded gap, not a silent one
-    if "apps/desktop/src-tauri/Cargo.lock" not in files:
-        recorded = json.dumps(backlog()["blockers"])
-        assert "Cargo.lock" in recorded, "the missing Rust lockfile is not recorded as a blocker"
+    # -- Rust: the companion's crates are locked, from the public registry only, each with its checksum, and
+    #    the installer is built from that lockfile. (That cargo accepts the lockfile for Cargo.toml as it stands
+    #    is checked where cargo is available: tests/unit/test_packaging_render.py.)
+    assert "apps/desktop/src-tauri/Cargo.lock" in files, "the companion's Cargo.lock is not committed"
+    cargo = tomllib.loads(text("apps/desktop/src-tauri/Cargo.toml"))
+    locked = tomllib.loads(text("apps/desktop/src-tauri/Cargo.lock"))["package"]
+    own = [p for p in locked if p["name"] == cargo["package"]["name"]]
+    assert len(own) == 1 and own[0]["version"] == cargo["package"]["version"], "Cargo.lock belongs to another crate or version"
+    declared = set(cargo.get("dependencies", {})) | set(cargo.get("build-dependencies", {}))
+    for target in (cargo.get("target") or {}).values():
+        declared |= set(target.get("dependencies", {}))
+    direct = {d.split(" ")[0] for d in own[0].get("dependencies", [])}
+    assert declared == direct, f"Cargo.toml and Cargo.lock name different direct dependencies: {sorted(declared ^ direct)}"
+    for package in locked:
+        if package is not own[0]:
+            where = f"Cargo.lock: {package['name']} {package['version']}"
+            assert package.get("source") == "registry+https://github.com/rust-lang/crates.io-index", f"{where} is not from crates.io"
+            assert re.fullmatch(r"[0-9a-f]{64}", package.get("checksum", "")), f"{where} has no checksum"
+    builds = [line.strip() for line in text(".github/workflows/desktop.yml").splitlines()
+              if "tauri build" in line and not line.strip().startswith("#")]
+    assert builds and all("--locked" in b for b in builds), f"the installer must be built from the lockfile: {builds}"
 
 
 def test_installer_workflow_installs_the_toolchain_its_build_uses() -> None:
@@ -213,6 +231,16 @@ def test_installer_workflow_installs_the_toolchain_its_build_uses() -> None:
     build = next(i for i, (_where, run) in enumerate(order) if "tauri build" in run)
     assert {order[i][0] for i in installs} == {"apps/desktop", "apps/web"}, "both dependency sets must be installed"
     assert max(installs) < build, "dependencies are installed before the installer is built"
+
+
+def test_the_lint_step_of_the_workflow_passes_here() -> None:
+    """The workflow lints the whole repository; a narrower local command once hid a finding it would have failed on."""
+    command = "ruff check ."
+    for path in (".github/workflows/ci.yml", "Makefile", "PROGRESS.md"):
+        assert re.search(rf"{re.escape(command)}\s*$", text(path), re.M), f"{path} does not lint the whole repository"
+    done = subprocess.run([sys.executable, "-m", *command.split()], cwd=ROOT, capture_output=True, text=True,
+                          timeout=120, check=False)
+    assert done.returncode == 0, done.stdout[-1500:] + done.stderr[-500:]
 
 
 def test_no_runtime_or_secret_file_is_tracked() -> None:

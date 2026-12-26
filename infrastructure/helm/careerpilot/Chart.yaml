@@ -10,5 +10,6 @@ keywords:
 home: https://github.com/YOUR-ORG/careerpilot
 annotations:
   careerpilot.io/verification: >-
-    This chart has not been rendered or installed from the repository it lives in: helm was not available where it
-    was written, so neither `helm lint` nor `helm template` has been run. Run both before the first install.
+    Linted (strict) and rendered with Helm 3 and Helm 4 in five configurations by the repository's tests
+    (tests/unit/test_packaging_render.py). It has never been installed into a cluster: treat the first
+    installation as a test, on a non-production cluster.

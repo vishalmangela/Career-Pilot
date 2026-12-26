@@ -1,0 +1,3 @@
+# one table row per line in the shortcut list; the width the sources were written to
+max_width = 120
+use_small_heuristics = "Max"

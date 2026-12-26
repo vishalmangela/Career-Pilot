@@ -12,12 +12,13 @@ uses (`apps/web/src/features/panel`, `apps/web/src/lib/api`); nothing is duplica
 | Frontend (`src/`) type-check | passes | `npm --prefix apps/web run desktop:typecheck` |
 | Frontend build (`dist/`) | passes | `npm --prefix apps/web run desktop:build` |
 | Panel controls and shortcuts in the browser build | covered by `tests/e2e/specs/panel.spec.ts` (AT-53) | see `tests/evidence/playwright.json` for the result of the last run |
-| Native shell (`src-tauri/`) | **not compiled, not run** | Rust, cargo and the MSVC build tools are not installed on this machine |
+| Native shell (`src-tauri/`) | **not compiled, not run**; crates locked, sources parse | `cargo metadata --locked` and `cargo fmt --check` pass; `npx tauri build -- --locked` stops at the first link step, because the MSVC build tools and the Windows SDK are not installed on this machine |
 
 The Rust sources, `Cargo.toml`, `tauri.conf.json` and the capability file were written against the
-Tauri v2 documentation and have never been through `cargo check`. Expect to fix compile errors on the
-first real build. There is no `Cargo.lock` yet; the first build creates it, and it should be committed (the installer
-workflow uploads the one it produced as the artifact `cargo-lock`).
+Tauri v2 documentation and have never been through `cargo check`, which needs the same linker as the build.
+Expect to fix compile errors on the first real build. `Cargo.lock` is committed and the installer workflow builds
+with `--locked`: after changing a dependency run `cargo update -p <crate>` (or `cargo generate-lockfile`) and
+commit the result. `rustfmt.toml` holds the formatting the workflow checks.
 
 ## What the window is, and is not
 

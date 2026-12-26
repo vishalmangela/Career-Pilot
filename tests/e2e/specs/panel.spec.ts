@@ -5,7 +5,7 @@ import { evidence, note, seed, shot, watch } from "./support";
 // AT-53: the interview panel of the desktop companion, exercised in its browser build
 // (apps/desktop, built with `npm --prefix apps/web run desktop:build`, served on 4110 with /api forwarded).
 // The page is opened without any cookie: it reaches the API with a desktop access token only, as the
-// packaged companion does. The native Tauri shell cannot be built on this host and is a skipped row.
+// packaged companion does. The native Tauri shell cannot be linked on this host and is a skipped row.
 
 test.use({
   baseURL: PANEL,
@@ -426,5 +426,5 @@ test("AT-53 desktop panel: shortcut list (?), single keys switched off, host act
 test("AT-53 native Tauri shell: packaged window, system-wide shortcuts and credential store", async ({}, info) => {
   evidence(info, "local");
   note(info, "what_is_not_covered", "compiling apps/desktop/src-tauri, the system-wide Ctrl+Alt shortcuts, the HTTP plugin and the credential store; the panel itself is covered by the browser-build tests in this file");
-  test.skip(true, "Rust/MSVC toolchain not installed on this host");
+  test.skip(true, "the native shell was not built: the MSVC build tools and the Windows SDK are not installed on this host (B-01)");
 });

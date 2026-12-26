@@ -150,23 +150,76 @@ affinity:
       mountPath: /tmp
 {{- end -}}
 
-{{/* Egress rules shared by the API and the worker. */}}
-{{- define "careerpilot.appEgress" -}}
+{{/*
+Refuse to render a stack that cannot work: with the default-deny policies a managed database or Redis is
+reachable only through the address ranges named in the values.
+*/}}
+{{- define "careerpilot.validateExternalServices" -}}
+{{- if .Values.networkPolicy.enabled -}}
+{{- if and (not .Values.postgres.enabled) (not .Values.externalDatabase.cidrs) -}}
+{{- fail "postgres.enabled=false with networkPolicy.enabled=true needs externalDatabase.cidrs (the address range your managed database listens on). Without it the network policies leave the API, the worker, the migration job and the backup job unable to reach the database. Set externalDatabase.cidrs, or networkPolicy.enabled=false." -}}
+{{- end -}}
+{{- if and (not .Values.redis.enabled) (not .Values.externalRedis.cidrs) -}}
+{{- fail "redis.enabled=false with networkPolicy.enabled=true needs externalRedis.cidrs (the address range your managed Redis listens on). Without it the network policies leave the API and the worker unable to reach Redis. Set externalRedis.cidrs, or networkPolicy.enabled=false." -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+
+{{/* Egress to a managed database outside the chart (nothing when PostgreSQL runs in the cluster). */}}
+{{- define "careerpilot.externalDatabaseEgress" -}}
+{{- if not .Values.postgres.enabled -}}
+- to:
+    {{- range .Values.externalDatabase.cidrs }}
+    - ipBlock:
+        cidr: {{ . | quote }}
+    {{- end }}
+  ports:
+    - protocol: TCP
+      port: {{ .Values.externalDatabase.port }}
+{{- end -}}
+{{- end -}}
+
+{{/* Egress to a managed Redis outside the chart (nothing when Redis runs in the cluster). */}}
+{{- define "careerpilot.externalRedisEgress" -}}
+{{- if not .Values.redis.enabled -}}
+- to:
+    {{- range .Values.externalRedis.cidrs }}
+    - ipBlock:
+        cidr: {{ . | quote }}
+    {{- end }}
+  ports:
+    - protocol: TCP
+      port: {{ .Values.externalRedis.port }}
+{{- end -}}
+{{- end -}}
+
+{{/* Egress to one component of this release. Usage: include "careerpilot.componentEgress" (list . "postgres" 5432) */}}
+{{- define "careerpilot.componentEgress" -}}
 - to:
     - podSelector:
         matchLabels:
-          {{- include "careerpilot.selectorLabels" . | nindent 10 }}
-        matchExpressions:
-          - key: app.kubernetes.io/component
-            operator: In
-            values: ["postgres", "redis", "converter"]
+          {{- include "careerpilot.selectorLabels" (index . 0) | nindent 10 }}
+          app.kubernetes.io/component: {{ index . 1 }}
   ports:
     - protocol: TCP
-      port: 5432
-    - protocol: TCP
-      port: 6379
-    - protocol: TCP
-      port: 4105
+      port: {{ index . 2 }}
+{{- end -}}
+
+{{/* Egress rules shared by the API and the worker: one rule per destination, nothing wider. */}}
+{{- define "careerpilot.appEgress" -}}
+{{- if .Values.postgres.enabled }}
+{{ include "careerpilot.componentEgress" (list . "postgres" 5432) }}
+{{- else }}
+{{ include "careerpilot.externalDatabaseEgress" . }}
+{{- end }}
+{{- if .Values.redis.enabled }}
+{{ include "careerpilot.componentEgress" (list . "redis" 6379) }}
+{{- else }}
+{{ include "careerpilot.externalRedisEgress" . }}
+{{- end }}
+{{- if .Values.converter.enabled }}
+{{ include "careerpilot.componentEgress" (list . "converter" 4105) }}
+{{- end }}
 - to:
     - namespaceSelector:
         matchLabels:
@@ -174,13 +227,6 @@ affinity:
   ports:
     - protocol: TCP
       port: 7233
-- to:
-    - namespaceSelector:
-        matchLabels:
-          kubernetes.io/metadata.name: {{ .Values.networkPolicy.monitoringNamespace }}
-  ports:
-    - protocol: TCP
-      port: 4318
 # public addresses only: private, link-local (cloud metadata), carrier-grade NAT and loopback ranges are excluded
 - to:
     - ipBlock:

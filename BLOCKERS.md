@@ -6,10 +6,10 @@
 
 - **Status:** BLOCKED
 - **Affects:** R-2.3, R-7.14, AT-53
-- **Why:** Rust/cargo and the MSVC build tools are not installed on this Windows 11 ARM host, and installing toolchains was not authorised.
-- **Reproduce:** `cargo --version` and `cl` are not found; `npm run tauri build` in apps/desktop stops at the missing toolchain. For the same reason there is no Cargo.lock: the Rust crates are not locked until a machine with cargo writes it (the installer workflow uploads the one it produced).
-- **Unblock:** Install Rust (stable, aarch64-pc-windows-msvc or x86_64) and Visual Studio Build Tools, or let the GitHub Actions workflow build the installer on a Windows runner.
-- **Meanwhile:** The companion's panel is the shared web component; its controls and shortcuts are tested in a browser. The CI workflow builds the installer.
+- **Why:** Linking a Windows program needs Microsoft's linker and the Windows SDK libraries (Visual Studio Build Tools with the C++ workload). They are not installed on this Windows 11 ARM host: installing them needs administrator rights and acceptance of Microsoft's licence terms, which is the owner's decision. Rust itself is available since 2026-12-25 (rustc 1.101.0, kept under .cache/tools/rust, not on PATH; the owner allowed that download).
+- **Reproduce:** In apps/desktop, with RUSTUP_HOME and CARGO_HOME pointing into .cache/tools/rust and its cargo/bin on PATH: `npx tauri build -- --locked`. The panel builds and 13 crates compile; then the first build script cannot be linked: `error: linker `link.exe` not found` (from Git Bash the name resolves to the GNU coreutils `link`, which answers `extra operand`). With the linker that ships with Rust (`RUSTFLAGS=-Clinker=rust-lld`) the same step fails with `could not open 'kernel32.lib'`: the Windows SDK import libraries are absent. `npx tauri info` reports the missing Visual Studio components. `cargo check` stops at the same step, so the Rust sources are parsed (`cargo fmt --check` passes) but were never type-checked. Logs of 2026-12-25: .cache/tmp/tauri-build.log, cargo-build-ps.log, cargo-build-lld.log (not committed).
+- **Unblock:** Install Visual Studio Build Tools with the C++ workload and a Windows 11 SDK, then run the command above; or let the GitHub Actions workflow `desktop` build the installer on a Windows runner. After the first successful build: run the companion, then automate test 53 in the native window.
+- **Meanwhile:** The companion's panel is the shared web component; its controls and shortcuts are tested in a browser. The CI workflow builds the installer from the committed Cargo.lock.
 
 ## B-02 - Live verification of external integrations
 
@@ -42,8 +42,8 @@
 
 - **Status:** BLOCKED
 - **Affects:** R-8.13, R-8.11
-- **Why:** Only this Windows 11 machine is available. Helm is not installed, and there is no Ubuntu host, Azure VM, EC2 instance, Compute Engine instance or Kubernetes cluster to deploy to.
-- **Reproduce:** `helm version` is not found; `wsl -l` lists no Linux distribution.
-- **Unblock:** Run the documented steps on each target, or let the CI workflow lint and template the chart.
-- **Meanwhile:** The Windows path is exercised end to end by the eight installed-stack tests (AT-28, AT-24, AT-23, upgrade and rollback, TLS overlay, validators, converter, OCR). Every Bash script was executed once through Git Bash on Windows, which is not Linux. The Helm chart and the Kubernetes manifests are validated statically only.
+- **Why:** Only this Windows 11 machine is available: there is no Ubuntu host, Azure VM, EC2 instance, Compute Engine instance or Kubernetes cluster to deploy to.
+- **Reproduce:** `kubectl config get-contexts` lists no cluster; `wsl -l` lists only Docker Desktop's own distributions.
+- **Unblock:** Run the documented steps on each target. For Kubernetes: `kubectl apply --dry-run=server -k infrastructure/kubernetes` and `helm install` into a non-production cluster.
+- **Meanwhile:** The Windows path is exercised end to end by the eight installed-stack tests (AT-28, AT-24, AT-23, upgrade and rollback, TLS overlay, validators, converter, OCR). Every Bash script was executed once through Git Bash on Windows, which is not Linux. The Helm chart and the Kubernetes manifests are linted, rendered (Helm 3.22 and 4.3, kept under .cache/tools/helm; kubectl kustomize), cross-checked and compared with each other by tests/unit/test_packaging_render.py; neither was ever installed.
 

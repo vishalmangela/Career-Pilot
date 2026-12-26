@@ -210,7 +210,12 @@ jobs:
           helm template careerpilot infrastructure/helm/careerpilot --namespace careerpilot > /tmp/rendered.yaml
           helm template careerpilot infrastructure/helm/careerpilot --namespace careerpilot \
             --set postgres.enabled=false --set redis.enabled=false --set temporal.enabled=true \
+            --set-json 'externalDatabase.cidrs=["10.20.0.5/32"]' --set-json 'externalRedis.cidrs=["10.20.0.9/32"]' \
             --set persistence.accessMode=ReadWriteMany --set metrics.serviceMonitor.enabled=true > /tmp/rendered-external.yaml
+          # a managed database the network policies would cut off must be refused, not rendered
+          if helm template careerpilot infrastructure/helm/careerpilot --set postgres.enabled=false > /dev/null 2>&1; then
+            echo "the chart rendered a managed database without externalDatabase.cidrs" >&2; exit 1
+          fi
       - name: Kubernetes manifests build
         run: kubectl kustomize infrastructure/kubernetes > /tmp/kustomized.yaml
       - name: Monitoring configuration is valid

@@ -1,7 +1,7 @@
 {{- if .Values.backup.enabled }}
 # Nightly backup: PostgreSQL dump + document store + manifest in one archive on the backups volume. Encrypted
 # when the Secret has a "backup-passphrase" key. The master key is never in the archive. Copy archives off the
-# cluster; this job does not do that. With postgres.enabled=false set PGHOST etc. for your managed database.
+# cluster; this job does not do that. With postgres.enabled=false it reads the database URL from the Secret.
 apiVersion: batch/v1
 kind: CronJob
 metadata:

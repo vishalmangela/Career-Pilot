@@ -1,3 +1,4 @@
+{{- include "careerpilot.validateExternalServices" . }}
 {{- if .Values.networkPolicy.enabled }}
 # Default deny in both directions, then only the flows the application needs. Enforced only when the cluster's
 # network plugin implements NetworkPolicy. Egress limits are a second layer on top of the application's own
@@ -78,6 +79,14 @@ spec:
           port: 4101
   egress:
     {{- include "careerpilot.appEgress" . | nindent 4 }}
+    # traces: only the API exports them
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.monitoringNamespace }}
+      ports:
+        - protocol: TCP
+          port: 4318
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -124,6 +133,7 @@ spec:
       ports:
         - protocol: TCP
           port: 4101
+{{- if .Values.converter.enabled }}
 ---
 # The converter accepts documents from the API and the worker and can reach nothing at all.
 apiVersion: networking.k8s.io/v1
@@ -151,6 +161,8 @@ spec:
         - protocol: TCP
           port: 4105
   egress: []
+{{- end }}
+{{- if .Values.postgres.enabled }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -177,6 +189,8 @@ spec:
         - protocol: TCP
           port: 5432
   egress: []
+{{- end }}
+{{- if .Values.redis.enabled }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -203,9 +217,10 @@ spec:
         - protocol: TCP
           port: 6379
   egress: []
+{{- end }}
 ---
-# Migration and backup jobs: the database only. (With postgres.enabled=false they need an extra rule for your
-# managed database's address.)
+# Migration and backup jobs: the database only - the in-cluster PostgreSQL, or with postgres.enabled=false the
+# address ranges in externalDatabase.cidrs.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -223,6 +238,7 @@ spec:
   policyTypes: ["Ingress", "Egress"]
   ingress: []
   egress:
+    {{- if .Values.postgres.enabled }}
     - to:
         - podSelector:
             matchLabels:
@@ -231,4 +247,7 @@ spec:
       ports:
         - protocol: TCP
           port: 5432
+    {{- else }}
+    {{- include "careerpilot.externalDatabaseEgress" . | nindent 4 }}
+    {{- end }}
 {{- end }}
