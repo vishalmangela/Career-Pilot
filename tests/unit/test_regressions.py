@@ -424,3 +424,18 @@ async def test_a_sandbox_delay_is_never_shorter_than_asked():
         source = inspect.getsource(module)
         assert "delay_ms / 1000" in source
         assert not [ln for ln in source.splitlines() if "delay_ms / 1000" in ln and "hold(" not in ln], module.__name__
+
+
+def test_shell_scripts_are_executable_in_the_repository():
+    """The README and the Makefile call scripts/*.sh directly, and upgrade.sh calls backup.sh. Committed from
+    Windows without the executable bit, each of them ended with "Permission denied" on Linux."""
+    import pathlib
+    import subprocess
+
+    root = pathlib.Path(__file__).resolve().parents[2]
+    done = subprocess.run(["git", "ls-files", "-s", "--", "scripts/*.sh"], cwd=root, capture_output=True, text=True, check=False)  # noqa: S607
+    if done.returncode != 0 or not done.stdout.strip():
+        pytest.skip("not a git checkout")
+    entries = [line.split(None, 3) for line in done.stdout.splitlines()]
+    sourced = {"scripts/_common.sh"}  # read by the others, never run
+    assert [e[3] for e in entries if e[0] != "100755" and e[3] not in sourced] == []
