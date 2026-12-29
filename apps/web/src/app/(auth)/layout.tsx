@@ -1,4 +1,16 @@
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+/** The product mark with its name. The picture is decorative: the name beside it is the accessible text. */
+function Lockup({ className }: { className?: string }) {
+  return (
+    <p className={cn("items-center gap-3 font-display text-2xl font-semibold tracking-tight", className)}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/icon.svg" alt="" width={40} height={40} className="shrink-0 rounded-sm" />
+      CareerPilot
+    </p>
+  );
+}
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
@@ -23,12 +35,16 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           <circle cx="300" cy="420" r="6" fill="#f07db8" />
         </svg>
         <div className="relative flex h-full flex-col justify-between p-10">
-          <p className="font-display text-2xl font-semibold tracking-tight">CareerPilot</p>
+          <Lockup className="flex" />
           <p className="max-w-sm font-display text-3xl leading-tight font-semibold">You hold the heading. Nothing is sent or submitted until you clear it.</p>
         </div>
       </aside>
       <main className="flex items-center justify-center px-5 py-10">
-        <div className="w-full max-w-md">{children}</div>
+        <div className="w-full max-w-md">
+          {/* the side panel, which carries the mark on wide screens, is not shown below lg */}
+          <Lockup className="mb-8 flex lg:hidden" />
+          {children}
+        </div>
       </main>
     </div>
   );
