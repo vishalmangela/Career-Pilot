@@ -77,8 +77,9 @@ warn_shell_overrides() {
       CP_ENV_FILE|CP_COMPOSE_PROJECT|CP_BACKUP_DIR|CP_BACKUP_PASSPHRASE|CP_BACKUP_UID|CP_BACKUP_GID) continue ;;
       CP_OWNER_EMAIL|CP_OWNER_NAME|CP_OWNER_PASSWORD) continue ;;
     esac
-    cat "${CP_COMPOSE_DIR}/compose.prod.yml" "${CP_COMPOSE_DIR}/compose.tls.yml" 2>/dev/null \
-      | grep -q "\${${name}[:}?-]" || continue
+    # grep reads the files itself: in "cat | grep -q", grep leaves at the first match and pipefail can turn the
+    # broken pipe of cat into "no match", which dropped names from this warning at random
+    grep -qs "\${${name}[:}?-]" "${CP_COMPOSE_DIR}/compose.prod.yml" "${CP_COMPOSE_DIR}/compose.tls.yml" || continue
     [ "$(env_value "${name}")" = "${!name}" ] || names="${names}${names:+, }${name}"
   done < <(compgen -e | grep '^CP_' | sort)
   [ -z "${names}" ] || warn "set in this shell and different from the env file, so Docker Compose uses the shell's value: ${names}. Unset them to apply the env file."
