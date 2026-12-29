@@ -173,7 +173,7 @@ def test_only_the_sign_in_routes_and_probes_answer_without_a_session():
     assert len(routes) > 200  # the walk really reached the API's routers
     open_routes = {(m, p + r.path) for p, r in routes for m in r.methods if get_ctx not in calls(r.dependant, set())}
     assert open_routes == {
-        ("POST", "/api/auth/register"), ("POST", "/api/auth/login"), ("POST", "/api/auth/logout"),
+        ("GET", "/api/auth/registration"), ("POST", "/api/auth/register"), ("POST", "/api/auth/login"), ("POST", "/api/auth/logout"),
         ("GET", "/api/auth/sso/providers"), ("GET", "/api/auth/sso/{provider}/start"), ("GET", "/api/auth/sso/{provider}/callback"),
         ("POST", "/api/auth/sso/complete"),
         ("GET", "/api/events"),  # reads the session itself: a stream cannot use the request-scoped database session

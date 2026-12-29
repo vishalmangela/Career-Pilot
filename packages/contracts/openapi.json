@@ -7662,6 +7662,32 @@
     ]
    }
   },
+  "/api/auth/registration": {
+   "get": {
+    "description": "Whether anyone may create an account here, so that a signed-out page does not offer what would be refused.\nThe refusal itself is enforced by POST /register.",
+    "operationId": "registration_api_auth_registration_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "boolean"
+         },
+         "title": "Response Registration Api Auth Registration Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Registration",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
   "/api/auth/sessions": {
    "get": {
     "operationId": "sessions_api_auth_sessions_get",

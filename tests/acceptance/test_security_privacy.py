@@ -27,7 +27,7 @@ pytestmark = pytest.mark.evidence("sandbox")
 UUID_PARAM = re.compile(r"\{([a-z_]+)\}")
 PLAIN = {"agent_key": "answer_generation", "status": "verified", "action": "reject", "report": "applications", "provider": "google",
          "revision_no": "1"}
-PUBLIC = ("/api/auth/login", "/api/auth/register", "/api/auth/sso/", "/api/mail/oauth/callback", "/api/health", "/api/meta", "/api/version")
+PUBLIC = ("/api/auth/login", "/api/auth/register", "/api/auth/registration", "/api/auth/sso/", "/api/mail/oauth/callback", "/api/health", "/api/meta", "/api/version")
 
 
 async def world(a: Any, sandbox: Any) -> dict[str, Any]:

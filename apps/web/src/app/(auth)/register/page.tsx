@@ -8,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { api, ApiError } from "@/lib/api/client";
-import { describeError } from "@/lib/api/hooks";
+import { describeError, useRegistration } from "@/lib/api/hooks";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/feedback";
 import { Field, Input } from "@/components/ui/form";
@@ -28,6 +28,7 @@ export default function RegisterPage() {
   const [busy, setBusy] = useState(false);
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { full_name: "", email: "", password: "", account_name: "" } });
   const err = form.formState.errors;
+  const registration = useRegistration();
 
   async function submit(values: Values) {
     setFailure(null);
@@ -48,6 +49,18 @@ export default function RegisterPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  if (registration.data?.open === false) {
+    return (
+      <div>
+        <h1 className="text-3xl">Registration is closed</h1>
+        <p className="mt-1 text-ink-2">Accounts on this installation are created by its owner. Ask them to add you, then sign in.</p>
+        <p className="mt-8 text-sm text-ink-2">
+          <Link href="/login">Back to sign in</Link>
+        </p>
+      </div>
+    );
   }
 
   return (

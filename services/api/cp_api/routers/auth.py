@@ -67,6 +67,13 @@ def _user(u: m.User) -> dict[str, Any]:
             "sso_provider": u.sso_provider, "last_login_at": u.last_login_at.isoformat() if u.last_login_at else None}
 
 
+@router.get("/registration")
+async def registration() -> dict[str, bool]:
+    """Whether anyone may create an account here, so that a signed-out page does not offer what would be refused.
+    The refusal itself is enforced by POST /register."""
+    return {"open": get_settings().allow_registration}
+
+
 @router.post("/register", status_code=201)
 async def register(body: RegisterIn, request: Request, response: Response,
                    db: AsyncSession = Depends(get_db, scope="function")) -> dict[str, Any]:

@@ -8,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { api, ApiError } from "@/lib/api/client";
-import { describeError } from "@/lib/api/hooks";
+import { describeError, useRegistration } from "@/lib/api/hooks";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/feedback";
 import { Field, Input } from "@/components/ui/form";
@@ -32,6 +32,8 @@ export default function LoginPage() {
   const codeRef = useRef<HTMLInputElement | null>(null);
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: "", password: "", totp: "" } });
   const providers = useQuery({ queryKey: ["/auth/sso/providers"], queryFn: () => api.get<Array<{ provider: string; configured: boolean }>>("/auth/sso/providers"), retry: false });
+
+  const registration = useRegistration();
 
   useEffect(() => {
     // single sign-on with a second factor returns here with a short-lived token in the fragment
@@ -174,9 +176,11 @@ export default function LoginPage() {
         </div>
       ) : null}
 
-      <p className="mt-8 text-sm text-ink-2">
-        New here? <Link href="/register">Create an account</Link>
-      </p>
+      {registration.data?.open ? (
+        <p className="mt-8 text-sm text-ink-2">
+          New here? <Link href="/register">Create an account</Link>
+        </p>
+      ) : null}
     </div>
   );
 }
