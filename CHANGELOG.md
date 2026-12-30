@@ -92,4 +92,5 @@
 - HTTPS works on a bare private address: browsers send no server name for one, so the proxy now has a default. Tried with the real proxy image; browsers warn, because the certificate comes from the proxy's own authority.
 - The short form approves only the company's own address: a saved entry of another kind or with another address is never reused, and every model call now loads the confidential terms itself. The assistant sends nothing to a model when its answer holds a confidential or undisclosed fact.
 - Confidential names are masked before a model call in every written form, including accented letters and quotes inside JSON.
+- Among AI providers of equal rank the first one added is used. The order came from an unordered read before, so an edit could change it; a full test run showed it.
 

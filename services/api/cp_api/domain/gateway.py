@@ -522,7 +522,9 @@ def _masker(terms: list[str] | None):  # type: ignore[no-untyped-def]
 
 
 async def gateway_for(ctx: Ctx, *, confidential_terms: list[str] | None = None, include_disabled: bool = True) -> Gateway:
-    rows = list((await ctx.db.execute(select(m.Provider).where(m.Provider.tenant_id == ctx.tenant_id))).scalars())
+    # among equally ranked providers the first one added wins; an unordered read changes with every update
+    rows = list((await ctx.db.execute(select(m.Provider).where(m.Provider.tenant_id == ctx.tenant_id)
+                                      .order_by(m.Provider.created_at, m.Provider.name))).scalars())
     configs = []
     for r in rows:
         if not r.enabled and not include_disabled:

@@ -9,6 +9,7 @@ the loopback interface). No request leaves the machine and no paid API is called
 from __future__ import annotations
 
 import json
+import uuid
 
 import httpx
 import pytest
@@ -279,3 +280,19 @@ async def test_personal_data_reaches_a_public_service_only_after_its_own_approva
     assert (await api.patch(where, {"region": "elsewhere"}))["sensitive_approved"] is False
     assert (await api.post(f"{where}/destination", {"approved": True}))["sensitive_approved"] is False
     assert (await api.request("POST", "/providers/generate", json=ask)).status_code == 503
+
+
+async def test_among_equally_ranked_providers_the_first_added_wins(api, sandbox):
+    from datetime import timedelta
+
+    from cp_api.db import session_scope
+    from cp_api.models import Provider
+
+    await add_provider(api, sandbox, "one")
+    two = await add_provider(api, sandbox, "two")
+    # both ways round, so that no storage order can satisfy it by chance
+    for days, winner in ((-1, "two"), (2, "one")):
+        async with session_scope() as db:
+            row = await db.get(Provider, uuid.UUID(two["id"]))
+            row.created_at += timedelta(days=days)
+        assert (await api.get("/providers/routing/preview?route=quality"))["order"][0]["provider"] == winner

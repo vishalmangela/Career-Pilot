@@ -7,8 +7,8 @@
 | PENDING | 0 | 0 |
 | IN_PROGRESS | 1 | 0 |
 | IMPLEMENTED | 5 | 1 |
-| TESTED | 80 | 52 |
-| VERIFIED | 3 | 2 |
+| TESTED | 8 | 3 |
+| VERIFIED | 75 | 51 |
 | FAILED | 0 | 0 |
 | BLOCKED | 1 | 0 |
 
@@ -35,7 +35,23 @@
 | R-10.2 | Report of exact commands, results, skipped cases, evidence paths, connector capabilities, credential dependencies, limitations, release risks and the next unblocked task | - |
 | AT-53 | Test all desktop controls and shortcuts on a supported Windows host | - |
 
-## Tested (passing; not in the latest full regression run) (132)
+## Tested (passing; not in the latest full regression run) (11)
+
+| ID | Item | Next step |
+|---|---|---|
+| R-2.4 | Modular FastAPI backend and durable Temporal worker; Temporal owns retries and scheduling | - |
+| R-3.1 | Adapters for OpenAI, Anthropic, Gemini, Azure OpenAI, Bedrock, Vertex AI, DeepSeek, Mistral, Groq, OpenRouter, Cohere, Ollama, LM Studio, vLLM, Hugging Face, enterprise endpoints, OpenAI-compatible APIs and REST mappings | - |
+| R-3.3 | Generate, stream, structured output, embeddings, tool calls, model discovery, cost estimates, health checks; capability negotiation with clear unsupported-operation errors | - |
+| R-3.4 | Provider settings (endpoint, credential reference, auth, region, model, deployment, API version, limits, prices, budgets, privacy, priority) and connection tests | - |
+| R-3.5 | Routing: classification by cost, resume writing by quality, interview answers by latency, sensitive tasks by privacy | - |
+| R-3.7 | Local-only mode enforced at network boundaries; never fail over beyond approved data destinations | - |
+| R-3.8 | Redaction, prompt versions, model comparison, usage reporting, quota reservations, timeouts, backoff, circuit breakers and cancellation | - |
+| R-3.9 | 30 responsibilities registered as independently configurable capabilities (ID, typed I/O, permitted tools, provider selection, budget, timeout, retries, enable switch, redacted run history) | - |
+| AT-07 | Exercise provider capabilities and configured connection checks | - |
+| AT-08 | Fail over only to permitted providers | - |
+| AT-09 | Prove local-only mode blocks cloud requests | - |
+
+## Verified in the latest full regression run (126)
 
 | ID | Item | Next step |
 |---|---|---|
@@ -44,7 +60,7 @@
 | R-1.3 | One complete path proven first: onboarding, verified facts, JD import, scoring, tailored PDF/DOCX, approved sandbox delivery, tracking, workspace, mock follow-up, feedback | - |
 | R-1.4 | No fake metrics, placeholder buttons, hardcoded success responses or production mocks | - |
 | R-2.1 | Compatible stable releases, pinned dependencies and committed lockfiles | - |
-| R-2.4 | Modular FastAPI backend and durable Temporal worker; Temporal owns retries and scheduling | - |
+| R-2.2 | apps/web: Next.js, TypeScript, Tailwind, shadcn/ui, TanStack Query, React Hook Form, Zod, Recharts, React Flow | - |
 | R-2.5 | Shared contracts, OpenAPI-generated client, authenticated SSE streaming | - |
 | R-2.6 | PostgreSQL with pgvector, Redis for ephemeral cache, private document storage | - |
 | R-2.7 | python-docx, PyMuPDF, sandboxed LibreOffice conversion and OCR | - |
@@ -53,14 +69,7 @@
 | R-2.10 | A changed JD creates a diff and updates affected preparation without rewriting submitted history | - |
 | R-2.11 | Transactional outbox, idempotent consumers, correlation IDs and replay-safe handlers | - |
 | R-2.12 | Reconcile uncertain external results before retrying; cancel scheduled actions when eligibility changes | - |
-| R-3.1 | Adapters for OpenAI, Anthropic, Gemini, Azure OpenAI, Bedrock, Vertex AI, DeepSeek, Mistral, Groq, OpenRouter, Cohere, Ollama, LM Studio, vLLM, Hugging Face, enterprise endpoints, OpenAI-compatible APIs and REST mappings | - |
 | R-3.2 | Adapter SDK, example adapter and contract suite for additional models | - |
-| R-3.3 | Generate, stream, structured output, embeddings, tool calls, model discovery, cost estimates, health checks; capability negotiation with clear unsupported-operation errors | - |
-| R-3.4 | Provider settings (endpoint, credential reference, auth, region, model, deployment, API version, limits, prices, budgets, privacy, priority) and connection tests | - |
-| R-3.5 | Routing: classification by cost, resume writing by quality, interview answers by latency, sensitive tasks by privacy | - |
-| R-3.7 | Local-only mode enforced at network boundaries; never fail over beyond approved data destinations | - |
-| R-3.8 | Redaction, prompt versions, model comparison, usage reporting, quota reservations, timeouts, backoff, circuit breakers and cancellation | - |
-| R-3.9 | 30 responsibilities registered as independently configurable capabilities (ID, typed I/O, permitted tools, provider selection, budget, timeout, retries, enable switch, redacted run history) | - |
 | R-3.10 | Deterministic authorization, scoring and state changes; no chains of 30 model calls; agents cannot grant permissions or approve their own external actions | - |
 | R-4.1 | Optional editable onboarding draft that requires verification before publication; target roles and locations | - |
 | R-4.2 | Candidate-editable topics; import of resumes, letters, certificates and other evidence from PDF, DOCX, TXT, CSV and approved images | - |
@@ -103,6 +112,8 @@
 | R-7.12 | Stream three to five talking points, then the explanation, case and follow-ups; all answer formats; answers tailored to engineer, architect, delivery and VP/CIO personas | - |
 | R-7.13 | Warm models, precomputed embeddings, validated-answer cache with revision keys, superseded work cancelled; p50/p95/p99 on documented hardware against the five targets, with misses and fallbacks reported | - |
 | R-7.15 | Mock mode with seniority, timed rounds, probing follow-ups and scoring; evidence-based feedback; weak-area drills, spaced repetition, daily practice and readiness reports; verified facts never silently modified | - |
+| R-8.1 | Responsive, keyboard-accessible light and dark layouts; searchable tables, filters, loading, empty, failure and recovery states; the full navigation | - |
+| R-8.2 | Live agent activity, decisions with evidence, pending approvals, risks, upcoming interviews; Kanban and table tracking with timelines | - |
 | R-8.3 | Funnel, trends, rates, resume performance, skill demand, provider costs, time saved with documented denominators and methods; sourced salary data; Excel, CSV and PDF exports from actual records | - |
 | R-8.4 | Secure authentication, optional Microsoft/Google SSO, MFA, RBAC, session revocation and tenant checks | - |
 | R-8.5 | TLS, encrypted storage and backups, key rotation, secret references, redaction, export and deletion | - |
@@ -125,9 +136,6 @@
 | AT-04 | Export five distinct role variants from one profile | - |
 | AT-05 | Reject unsupported personal claims | - |
 | AT-06 | Compare PDF and DOCX extraction and visual layout | - |
-| AT-07 | Exercise provider capabilities and configured connection checks | - |
-| AT-08 | Fail over only to permitted providers | - |
-| AT-09 | Prove local-only mode blocks cloud requests | - |
 | AT-10 | Deduplicate imported alerts and cross-postings | - |
 | AT-11 | Attach the correct employer-specific resume | - |
 | AT-12 | Block unapproved sends and invalidate edited approvals | - |
@@ -143,6 +151,8 @@
 | AT-22 | Ignore malicious JD and email instructions | - |
 | AT-23 | Restore backup into a clean database and compare records | - |
 | AT-24 | Restart containers without losing data | - |
+| AT-25 | Exercise every major page in a real browser | - |
+| AT-26 | Verify controls, filters, downloads and exports | - |
 | AT-27 | Recover interrupted workflows without duplicate effects | - |
 | AT-28 | Verify clean installation and health checks | - |
 | AT-29 | Check logs, traces and frontend bundles for secrets | - |
@@ -171,14 +181,4 @@
 | AT-52 | Verify the presentation view excludes private notes | - |
 | AT-54 | Recover network interruption without stale answers | - |
 | AT-55 | Run the complete flow with the same application ID and document revisions throughout | - |
-
-## Verified in the latest full regression run (5)
-
-| ID | Item | Next step |
-|---|---|---|
-| R-2.2 | apps/web: Next.js, TypeScript, Tailwind, shadcn/ui, TanStack Query, React Hook Form, Zod, Recharts, React Flow | - |
-| R-8.1 | Responsive, keyboard-accessible light and dark layouts; searchable tables, filters, loading, empty, failure and recovery states; the full navigation | - |
-| R-8.2 | Live agent activity, decisions with evidence, pending approvals, risks, upcoming interviews; Kanban and table tracking with timelines | - |
-| AT-25 | Exercise every major page in a real browser | - |
-| AT-26 | Verify controls, filters, downloads and exports | - |
 
