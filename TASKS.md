@@ -7,8 +7,8 @@
 | PENDING | 0 | 0 |
 | IN_PROGRESS | 1 | 0 |
 | IMPLEMENTED | 5 | 1 |
-| TESTED | 48 | 25 |
-| VERIFIED | 35 | 29 |
+| TESTED | 5 | 0 |
+| VERIFIED | 78 | 54 |
 | FAILED | 0 | 0 |
 | BLOCKED | 1 | 0 |
 
@@ -35,19 +35,32 @@
 | R-10.2 | Report of exact commands, results, skipped cases, evidence paths, connector capabilities, credential dependencies, limitations, release risks and the next unblocked task | - |
 | AT-53 | Test all desktop controls and shortcuts on a supported Windows host | - |
 
-## Tested (passing; not in the latest full regression run) (73)
+## Tested (passing; not in the latest full regression run) (5)
 
 | ID | Item | Next step |
 |---|---|---|
 | R-1.1 | CLAUDE.md resume instructions pointing to the specification and PROGRESS.md | - |
 | R-1.2 | Status documents generated from a single tracked backlog; every requirement and test mapped to code, owner, dependencies, evidence and status | - |
-| R-1.3 | One complete path proven first: onboarding, verified facts, JD import, scoring, tailored PDF/DOCX, approved sandbox delivery, tracking, workspace, mock follow-up, feedback | - |
 | R-2.1 | Compatible stable releases, pinned dependencies and committed lockfiles | - |
+| R-9.3 | Mock, sandbox and authorised live evidence labelled separately; each numbered test implemented with assertions | - |
+| R-10.4 | Release stage stated as DEVELOPMENT_ONLY, FUNCTIONAL_LOCAL_BUILD, STAGING_READY, PRODUCTION_CANDIDATE or PRODUCTION_VERIFIED, with nothing untested converted into a pass | - |
+
+## Verified in the latest full regression run (132)
+
+| ID | Item | Next step |
+|---|---|---|
+| R-1.3 | One complete path proven first: onboarding, verified facts, JD import, scoring, tailored PDF/DOCX, approved sandbox delivery, tracking, workspace, mock follow-up, feedback | - |
+| R-1.4 | No fake metrics, placeholder buttons, hardcoded success responses or production mocks | - |
+| R-2.2 | apps/web: Next.js, TypeScript, Tailwind, shadcn/ui, TanStack Query, React Hook Form, Zod, Recharts, React Flow | - |
 | R-2.4 | Modular FastAPI backend and durable Temporal worker; Temporal owns retries and scheduling | - |
 | R-2.5 | Shared contracts, OpenAPI-generated client, authenticated SSE streaming | - |
+| R-2.6 | PostgreSQL with pgvector, Redis for ephemeral cache, private document storage | - |
 | R-2.7 | python-docx, PyMuPDF, sandboxed LibreOffice conversion and OCR | - |
+| R-2.8 | Tenant-scoped migrations for every listed entity with foreign keys, scoped uniqueness, indexes, retention and deletion | - |
 | R-2.9 | application_id links job, correspondence, resume and interview; JD, resume, questionnaire and cover-letter revisions are pinned on submission | - |
 | R-2.10 | A changed JD creates a diff and updates affected preparation without rewriting submitted history | - |
+| R-2.11 | Transactional outbox, idempotent consumers, correlation IDs and replay-safe handlers | - |
+| R-2.12 | Reconcile uncertain external results before retrying; cancel scheduled actions when eligibility changes | - |
 | R-3.1 | Adapters for OpenAI, Anthropic, Gemini, Azure OpenAI, Bedrock, Vertex AI, DeepSeek, Mistral, Groq, OpenRouter, Cohere, Ollama, LM Studio, vLLM, Hugging Face, enterprise endpoints, OpenAI-compatible APIs and REST mappings | - |
 | R-3.2 | Adapter SDK, example adapter and contract suite for additional models | - |
 | R-3.3 | Generate, stream, structured output, embeddings, tool calls, model discovery, cost estimates, health checks; capability negotiation with clear unsupported-operation errors | - |
@@ -62,70 +75,15 @@
 | R-4.3 | Facts carry ID, source, page, excerpt, confidence, date, confidentiality and approval; statuses unverified, verified, conflicting, expired, rejected | - |
 | R-4.4 | Flag conflicting dates, overlaps, expired credentials and inconsistent metrics | - |
 | R-4.5 | Only verified, disclosure-approved facts appear as personal claims; achievements, examples and compensation are never invented | - |
+| R-4.6 | Capability matrix for the listed job boards, employer sites and ATS platforms, with discovery and submission recorded separately | - |
 | R-4.7 | Authorised APIs, permitted feeds, alert e-mails, pasted JDs, links, CSV/XLSX; prepared package and manual confirmation where direct access is unavailable; no bots, scraping or bypasses | - |
+| R-4.8 | Incremental sync, pagination, expiry, source IDs, canonical URLs and similarity deduplication | - |
+| R-4.9 | Filters: role synonyms, employer, industry, geography, work mode, seniority, experience, salary, notice, contract, age, skills, certifications, leadership, exclusions, prior applications | - |
 | R-4.10 | Configurable weights out of 100, evidence, gaps, unknowns, hard eligibility gates, earned points and unknown weight, bands, labelled as internal relevance | - |
 | R-5.1 | Fourteen master variants in one-page, two-page and executive lengths | - |
 | R-5.2 | Claims linked to evidence, accurate terminology, personalised cover letter, editable diffs, versions, rollback and downloads | - |
 | R-5.3 | ATS-safe layout; no hidden keywords or stuffing; coverage, unsupported claims, grammar, readability, repetition, chronology, parsing; re-extract DOCX and PDF; block broken exports | - |
 | R-5.4 | Sanitised Candidate_Employer_Role_YYYYMMDD_vNN filenames; never promise ATS selection | - |
-| R-7.1 | Workspace created or reopened on job selection or matched invitation; pinned submitted documents; drafts labelled; research, communications, rounds, projects, skill gaps | - |
-| R-7.2 | Retrieval scoped by tenant, user and application before ranking; session context separate from long-term memory; isolated caches; stale streams cancelled on switching; reindex on update, purge on deletion | - |
-| R-7.3 | Configurable, progressively built question library (50/50/30/25/20/20/15/10), deduplicated, with priority, rationale, answers, evidence, follow-ups, mistakes, keywords, references, uncertainty, practice status and topic coverage; marked as predictions | - |
-| R-7.4 | Case library; closest verified example; hypothetical scenarios labelled and never first-person; general knowledge distinguished from experience; customer identities and internal details redacted | - |
-| R-7.7 | Private preparation notes and a separate presentation view with preview and screen-sharing warnings; no covert assistance, hidden recording or capture bypass | - |
-| R-7.8 | Whisper, faster-whisper, Azure Speech, Google Speech, AWS Transcribe, Deepgram and custom speech adapters | - |
-| R-7.9 | Microphone selection, noise control, voice activity detection, speaker differentiation where supported, interim text, vocabulary correction, adaptive question boundaries | - |
-| R-7.10 | English, Indian English, Hindi, Marathi and Hinglish with an independently selectable answer language | - |
-| R-7.11 | Detect implied, multi-part and unseen questions; resolve follow-ups against the discussion; keep architecture, constraints, choices, answers and open issues; detect contradictions; ask for clarification; never guess personal evidence | - |
-| R-7.12 | Stream three to five talking points, then the explanation, case and follow-ups; all answer formats; answers tailored to engineer, architect, delivery and VP/CIO personas | - |
-| R-7.13 | Warm models, precomputed embeddings, validated-answer cache with revision keys, superseded work cancelled; p50/p95/p99 on documented hardware against the five targets, with misses and fallbacks reported | - |
-| R-7.15 | Mock mode with seniority, timed rounds, probing follow-ups and scoring; evidence-based feedback; weak-area drills, spaced repetition, daily practice and readiness reports; verified facts never silently modified | - |
-| R-8.4 | Secure authentication, optional Microsoft/Google SSO, MFA, RBAC, session revocation and tenant checks | - |
-| R-8.5 | TLS, encrypted storage and backups, key rotation, secret references, redaction, export and deletion | - |
-| R-8.6 | Upload validation, outbound destination validation, sandboxed conversion, file scanning, quotas, and CSRF, XSS and SSRF protection | - |
-| R-8.7 | Documents, messages and tool results are untrusted: nothing in them grants permissions, changes facts, discloses secrets or triggers actions; only typed, authorised tools; no shell, SQL or arbitrary network for agents | - |
-| R-9.3 | Mock, sandbox and authorised live evidence labelled separately; each numbered test implemented with assertions | - |
-| R-10.1 | Regression tests for newly discovered failures | - |
-| R-10.4 | Release stage stated as DEVELOPMENT_ONLY, FUNCTIONAL_LOCAL_BUILD, STAGING_READY, PRODUCTION_CANDIDATE or PRODUCTION_VERIFIED, with nothing untested converted into a pass | - |
-| AT-01 | Parse resume and trace extracted facts to source pages | - |
-| AT-02 | Flag conflicting employment dates | - |
-| AT-03 | Reproduce JD scores including unknown and hard-gate cases | - |
-| AT-04 | Export five distinct role variants from one profile | - |
-| AT-05 | Reject unsupported personal claims | - |
-| AT-06 | Compare PDF and DOCX extraction and visual layout | - |
-| AT-07 | Exercise provider capabilities and configured connection checks | - |
-| AT-08 | Fail over only to permitted providers | - |
-| AT-09 | Prove local-only mode blocks cloud requests | - |
-| AT-17 | Complete mock interview and produce coaching feedback | - |
-| AT-31 | Create the correct workspace on job selection | - |
-| AT-32 | Generate the configured question library with coverage checks | - |
-| AT-33 | Switch employers mid-stream without leaking previous context | - |
-| AT-37 | Follow Azure HA through regional failure, replication, RPO/RTO and cost | - |
-| AT-38 | Retrieve an approved personal example with evidence | - |
-| AT-39 | Label a hypothetical HTTP 502 incident when evidence is absent | - |
-| AT-40 | Block invented personal achievements in spoken-answer drafts | - |
-| AT-41 | Compare concise, detailed and executive answer formats | - |
-| AT-47 | Confirm pause stops input processing and pending streams | - |
-| AT-49 | Generate a scored improvement report and practice plan | - |
-| AT-50 | Refresh changed JD topics while preserving submitted history | - |
-| AT-51 | Exclude confidential data from answers and provider payloads | - |
-| AT-52 | Verify the presentation view excludes private notes | - |
-| AT-54 | Recover network interruption without stale answers | - |
-| AT-55 | Run the complete flow with the same application ID and document revisions throughout | - |
-
-## Verified in the latest full regression run (64)
-
-| ID | Item | Next step |
-|---|---|---|
-| R-1.4 | No fake metrics, placeholder buttons, hardcoded success responses or production mocks | - |
-| R-2.2 | apps/web: Next.js, TypeScript, Tailwind, shadcn/ui, TanStack Query, React Hook Form, Zod, Recharts, React Flow | - |
-| R-2.6 | PostgreSQL with pgvector, Redis for ephemeral cache, private document storage | - |
-| R-2.8 | Tenant-scoped migrations for every listed entity with foreign keys, scoped uniqueness, indexes, retention and deletion | - |
-| R-2.11 | Transactional outbox, idempotent consumers, correlation IDs and replay-safe handlers | - |
-| R-2.12 | Reconcile uncertain external results before retrying; cancel scheduled actions when eligibility changes | - |
-| R-4.6 | Capability matrix for the listed job boards, employer sites and ATS platforms, with discovery and submission recorded separately | - |
-| R-4.8 | Incremental sync, pagination, expiry, source IDs, canonical URLs and similarity deduplication | - |
-| R-4.9 | Filters: role synonyms, employer, industry, geography, work mode, seniority, experience, salary, notice, contract, age, skills, certifications, leadership, exclusions, prior applications | - |
 | R-5.5 | Manual, approval-first (default) and explicitly enabled policy-based submission | - |
 | R-5.6 | Reusable answers stored encrypted; review of unknown answers, sensitive declarations, work authorisation, compensation, legal commitments and assessments | - |
 | R-5.7 | Approval bound to exact recipient, action, files, content hash, policy revision and expiry; invalidated by edits; rechecked before dispatch | - |
@@ -140,10 +98,26 @@
 | R-6.7 | Plain-English and visual policy editors: typed schema, triggers, conditions, branches, actions, schedule, approvals, retries, budgets, simulation, dry run, versions, rollback, history, emergency stop | - |
 | R-6.8 | Approval by default for every e-mail and submission; separate permissions; limits enforced server-side across concurrent workers | - |
 | R-6.9 | Defaults (four-hourly discovery, Asia/Kolkata, seven days, shortlist 80, prioritise 90, ten applications and e-mails a day, follow-ups after five and ten business days, at most two) and the disabled 8 AM preset | - |
+| R-7.1 | Workspace created or reopened on job selection or matched invitation; pinned submitted documents; drafts labelled; research, communications, rounds, projects, skill gaps | - |
+| R-7.2 | Retrieval scoped by tenant, user and application before ranking; session context separate from long-term memory; isolated caches; stale streams cancelled on switching; reindex on update, purge on deletion | - |
+| R-7.3 | Configurable, progressively built question library (50/50/30/25/20/20/15/10), deduplicated, with priority, rationale, answers, evidence, follow-ups, mistakes, keywords, references, uncertainty, practice status and topic coverage; marked as predictions | - |
+| R-7.4 | Case library; closest verified example; hypothetical scenarios labelled and never first-person; general knowledge distinguished from experience; customer identities and internal details redacted | - |
 | R-7.6 | No persistent audio or transcripts by default (including logs, caches and traces); encrypted opt-in history with expiry and deletion | - |
+| R-7.7 | Private preparation notes and a separate presentation view with preview and screen-sharing warnings; no covert assistance, hidden recording or capture bypass | - |
+| R-7.8 | Whisper, faster-whisper, Azure Speech, Google Speech, AWS Transcribe, Deepgram and custom speech adapters | - |
+| R-7.9 | Microphone selection, noise control, voice activity detection, speaker differentiation where supported, interim text, vocabulary correction, adaptive question boundaries | - |
+| R-7.10 | English, Indian English, Hindi, Marathi and Hinglish with an independently selectable answer language | - |
+| R-7.11 | Detect implied, multi-part and unseen questions; resolve follow-ups against the discussion; keep architecture, constraints, choices, answers and open issues; detect contradictions; ask for clarification; never guess personal evidence | - |
+| R-7.12 | Stream three to five talking points, then the explanation, case and follow-ups; all answer formats; answers tailored to engineer, architect, delivery and VP/CIO personas | - |
+| R-7.13 | Warm models, precomputed embeddings, validated-answer cache with revision keys, superseded work cancelled; p50/p95/p99 on documented hardware against the five targets, with misses and fallbacks reported | - |
+| R-7.15 | Mock mode with seniority, timed rounds, probing follow-ups and scoring; evidence-based feedback; weak-area drills, spaced repetition, daily practice and readiness reports; verified facts never silently modified | - |
 | R-8.1 | Responsive, keyboard-accessible light and dark layouts; searchable tables, filters, loading, empty, failure and recovery states; the full navigation | - |
 | R-8.2 | Live agent activity, decisions with evidence, pending approvals, risks, upcoming interviews; Kanban and table tracking with timelines | - |
 | R-8.3 | Funnel, trends, rates, resume performance, skill demand, provider costs, time saved with documented denominators and methods; sourced salary data; Excel, CSV and PDF exports from actual records | - |
+| R-8.4 | Secure authentication, optional Microsoft/Google SSO, MFA, RBAC, session revocation and tenant checks | - |
+| R-8.5 | TLS, encrypted storage and backups, key rotation, secret references, redaction, export and deletion | - |
+| R-8.6 | Upload validation, outbound destination validation, sandboxed conversion, file scanning, quotas, and CSRF, XSS and SSRF protection | - |
+| R-8.7 | Documents, messages and tool results are untrusted: nothing in them grants permissions, changes facts, discloses secrets or triggers actions; only typed, authorised tools; no shell, SQL or arbitrary network for agents | - |
 | R-8.8 | Non-root multi-stage images, persistent volumes, readiness and health checks, graceful shutdown, resource limits and migrations | - |
 | R-8.9 | Backups, restore and rollback | - |
 | R-8.10 | Alerts, structured logs, OpenTelemetry, Prometheus and Grafana | - |
@@ -151,7 +125,17 @@
 | R-8.14 | docker compose up -d --build tested on a clean supported host when available | - |
 | R-9.1 | Pytest, Vitest, Playwright on the application, contract tests and load tests | - |
 | R-9.2 | Synthetic candidates and isolated sandboxes; real e-mail, applications, commitments, public deployments and paid calls disabled in automated tests | - |
+| R-10.1 | Regression tests for newly discovered failures | - |
 | R-10.3 | Start, login bootstrap, verification, backup and rollback instructions | - |
+| AT-01 | Parse resume and trace extracted facts to source pages | - |
+| AT-02 | Flag conflicting employment dates | - |
+| AT-03 | Reproduce JD scores including unknown and hard-gate cases | - |
+| AT-04 | Export five distinct role variants from one profile | - |
+| AT-05 | Reject unsupported personal claims | - |
+| AT-06 | Compare PDF and DOCX extraction and visual layout | - |
+| AT-07 | Exercise provider capabilities and configured connection checks | - |
+| AT-08 | Fail over only to permitted providers | - |
+| AT-09 | Prove local-only mode blocks cloud requests | - |
 | AT-10 | Deduplicate imported alerts and cross-postings | - |
 | AT-11 | Attach the correct employer-specific resume | - |
 | AT-12 | Block unapproved sends and invalidate edited approvals | - |
@@ -159,6 +143,7 @@
 | AT-14 | Prevent duplicate submission under concurrent workers | - |
 | AT-15 | Reconcile timeout without resubmitting blindly | - |
 | AT-16 | Classify replies, update status and cancel follow-ups | - |
+| AT-17 | Complete mock interview and produce coaching feedback | - |
 | AT-18 | Measure transcription and streaming latency | - |
 | AT-19 | Compile and simulate the 8 AM policy precisely | - |
 | AT-20 | Verify schedule, daily caps and emergency stop | - |
@@ -172,13 +157,28 @@
 | AT-28 | Verify clean installation and health checks | - |
 | AT-29 | Check logs, traces and frontend bundles for secrets | - |
 | AT-30 | Verify retention, export and account deletion | - |
+| AT-31 | Create the correct workspace on job selection | - |
+| AT-32 | Generate the configured question library with coverage checks | - |
+| AT-33 | Switch employers mid-stream without leaking previous context | - |
 | AT-34 | Detect questions from permitted audio fixtures | - |
 | AT-35 | Evaluate Indian English and technical vocabulary | - |
 | AT-36 | Handle multiple questions in one utterance | - |
+| AT-37 | Follow Azure HA through regional failure, replication, RPO/RTO and cost | - |
+| AT-38 | Retrieve an approved personal example with evidence | - |
+| AT-39 | Label a hypothetical HTTP 502 incident when evidence is absent | - |
+| AT-40 | Block invented personal achievements in spoken-answer drafts | - |
+| AT-41 | Compare concise, detailed and executive answer formats | - |
 | AT-42 | Measure transcription percentiles against named hardware | - |
 | AT-43 | Measure first token, summary and complete answer latency | - |
 | AT-44 | Simulate provider outage during a session | - |
 | AT-45 | Verify allowed local fallback and safe failure without it | - |
 | AT-46 | Complete a continuous 60-minute mock session and measure memory use | - |
+| AT-47 | Confirm pause stops input processing and pending streams | - |
 | AT-48 | Check zero transcript persistence with history disabled | - |
+| AT-49 | Generate a scored improvement report and practice plan | - |
+| AT-50 | Refresh changed JD topics while preserving submitted history | - |
+| AT-51 | Exclude confidential data from answers and provider payloads | - |
+| AT-52 | Verify the presentation view excludes private notes | - |
+| AT-54 | Recover network interruption without stale answers | - |
+| AT-55 | Run the complete flow with the same application ID and document revisions throughout | - |
 

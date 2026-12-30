@@ -4,7 +4,7 @@ Checkpoint file for session recovery. Hand-maintained. Per-requirement and per-t
 generated (`python scripts/gen_docs.py`) into REQUIREMENTS.md / TASKS.md / TEST_RESULTS.md / BLOCKERS.md /
 CHANGELOG.md from `backlog/backlog.yaml` and the recorded runs in `tests/evidence/`.
 
-Last updated: 2026-12-30 (session 3)
+Last updated: 2026-12-31 (session 3)
 
 ## Release stage
 
@@ -18,38 +18,19 @@ mailbox, job feed, sign-in provider or speech engine.
 
 | Suite | Result | Run id | Command |
 | --- | --- | --- | --- |
-| pytest (unit, contract, security, acceptance, load) | **200 passed, 1 skipped, exit 0**, 16 min 18 s | `20261225T020242Z-f6df44` | see "Commands", with `CP_RUN_DOCKER_TESTS=1` |
-| Vitest (web components) | **105 passed, exit 0** | `vitest-20261225T190323Z-f69097` | `node tests/e2e/tools/evidence.mjs vitest` |
-| Playwright (Microsoft Edge, production build of the web app) | **68 passed, 1 skipped, exit 0** | `playwright-20261225T190346Z-d7a08f` | `node tools/evidence.mjs playwright` in `tests/e2e` |
+| pytest (unit, contract, security, acceptance, load) | **220 passed, 1 skipped, exit 0**, 35 min 55 s | `20261230T212615Z-e775c6` | see "Commands", with `CP_RUN_DOCKER_TESTS=1` |
+| Vitest (web components) | **110 passed, exit 0** | `vitest-20261230T220236Z-dc5120` | `node tests/e2e/tools/evidence.mjs vitest` |
+| Playwright (Microsoft Edge, production build of the web app) | **68 passed, 1 skipped, exit 0** | `playwright-20261230T211937Z-f6f6fb` | `node tools/evidence.mjs playwright` in `tests/e2e` |
 
-**The table is the latest complete run of each suite; it predates the work of the afternoon of 2026-12-25**
-(chart fix and chart tests, Rust lockfile, workflow and document changes - no application code). A full pytest
-run on that work was started at 12:55 IST and **stopped by this session at 12:58 IST, unfinished**: 141 passed,
-1 skipped, no failure, and it had not reached the acceptance, load or installed-stack tests. Another project's
-session had asked for no image builds and no heavy test runs on the shared Docker while it moves a database.
-What that run recorded (run id `20261225T072521Z-015166`, which has no summary entry because the run did not
-end) counts as TESTED, not VERIFIED, in the generated documents. The two changed test modules were also run on
-their own: `tests/unit/test_project_records.py` and `tests/unit/test_packaging_render.py`, 13 passed, exit 0
-(run `20261225T072429Z-64639e`). The browser suite was not re-run either. See "Next", item 1.
+All three ran on 2026-12-31 (local time) on the code of commit `8853aab`. An earlier complete run that night failed one
+test (`test_08_failover_only_to_permitted_providers`): equally ranked providers were read in no fixed order. Fixed in
+`c85c6d9` with a test that fails without the fix.
 
-**Evening of 2026-12-25 (22:10 IST), before the commit, database tests still on hold** (the other session's
-database move had only just been queued). Run without the database: whole-repository lint, both TypeScript
-checks, the API contract check and Vitest (105 passed, exit 0, plain `vitest run`, no evidence recorded). The
-lint found one defect: the import order in `database/migrations/env.py`. The workflow lints the whole
-repository and would have failed on it; the command recorded here covered only some folders. Both are fixed,
-and a new test in `tests/unit/test_project_records.py` runs the workflow's lint command.
-
-**Night of 2026-12-25/26, on the work committed on 2026-12-26:** every pytest module except
-`tests/acceptance/test_operations.py` passed: 198 passed, 1 skipped, exit 0, 33 min 35 s (run
-`20261225T182922Z-42022a`, recorded as partial, so its tests count as TESTED). Vitest and Playwright were
-run in full; the table has their new run ids. **Not run on this work: the eight installed-stack tests**
-(image builds), held back for the other project's database move, which had not started. The owner chose to
-commit first and run them later.
-
-**Evening of 2026-12-30:** those eight tests passed: 8 passed, exit 0, 25 min 44 s (run
-`20261230T160712Z-61e958`, partial). With the runs above, every pytest module has now passed on this work, but
-not in one complete run, so the tests count as TESTED. The packaged stack is also installed on this machine as
-compose project `careerpilot`, on the local network address, with external actions disabled. Do not remove its volumes.
+**Installed on this machine** as compose project `careerpilot`: HTTPS on the local network address with a certificate
+from the proxy's own authority (browsers warn), external actions disabled, job feeds and model calls live, one owner
+account. No provider key and no mailbox has been connected, so no live AI, speech or mail call was made. A Windows
+scheduled task, `CareerPilot backup`, writes an unencrypted archive to `backups/` daily at 13:00 and keeps 14; it ran
+once with result 0. Do not remove the project's volumes.
 
 Skipped, with the recorded reason:
 
@@ -177,9 +158,8 @@ compiles 13 crates and stops at the first link step (`link.exe` not found; with 
 
 ## Next (first unfinished item first)
 
-1. **One complete regression run**, to turn TESTED back into VERIFIED: `CP_RUN_DOCKER_TESTS=1` with all test
-   directories (see "Commands"), when the machine is not busy with other projects, then
-   `python scripts/gen_docs.py`, update the tables above, commit locally. A push needs the owner's word.
+1. **First live connection** (owner): an AI key under Providers and a mailbox under Integrations, entered in the
+   application. Then check a real answer, transcription and job-alert import, and record what was seen.
 
 Beyond that, nothing that this machine can do without a decision is open. In order of usefulness:
 
