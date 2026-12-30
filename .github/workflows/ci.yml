@@ -164,6 +164,13 @@ jobs:
           npm run build --prefix apps/web
           nohup npm run start --prefix apps/web > web.log 2>&1 &
           for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:4100/ && break; sleep 2; done
+      - name: Build and serve the desktop companion's panel (port 4110)
+        if: steps.suite.outputs.present == 'true'
+        run: |
+          npm run desktop:build --prefix apps/web
+          nohup npm run desktop:preview --prefix apps/web > panel.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:4110/ 2>/dev/null && break; sleep 1; done
+          curl -fsS -o /dev/null http://127.0.0.1:4110/
       - name: Seed synthetic data
         if: steps.suite.outputs.present == 'true'
         run: uv run python tests/e2e/seed.py
@@ -178,6 +185,7 @@ jobs:
           path: |
             e2e-stack.log
             web.log
+            panel.log
             tests/e2e/playwright-report/
             tests/e2e/test-results/
           if-no-files-found: ignore
