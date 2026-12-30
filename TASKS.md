@@ -7,8 +7,8 @@
 | PENDING | 0 | 0 |
 | IN_PROGRESS | 1 | 0 |
 | IMPLEMENTED | 5 | 1 |
-| TESTED | 74 | 49 |
-| VERIFIED | 9 | 5 |
+| TESTED | 79 | 52 |
+| VERIFIED | 4 | 2 |
 | FAILED | 0 | 0 |
 | BLOCKED | 1 | 0 |
 
@@ -35,7 +35,7 @@
 | R-10.2 | Report of exact commands, results, skipped cases, evidence paths, connector capabilities, credential dependencies, limitations, release risks and the next unblocked task | - |
 | AT-53 | Test all desktop controls and shortcuts on a supported Windows host | - |
 
-## Tested (passing; not in the latest full regression run) (123)
+## Tested (passing; not in the latest full regression run) (131)
 
 | ID | Item | Next step |
 |---|---|---|
@@ -107,11 +107,16 @@
 | R-8.5 | TLS, encrypted storage and backups, key rotation, secret references, redaction, export and deletion | - |
 | R-8.6 | Upload validation, outbound destination validation, sandboxed conversion, file scanning, quotas, and CSRF, XSS and SSRF protection | - |
 | R-8.7 | Documents, messages and tool results are untrusted: nothing in them grants permissions, changes facts, discloses secrets or triggers actions; only typed, authorised tools; no shell, SQL or arbitrary network for agents | - |
+| R-8.8 | Non-root multi-stage images, persistent volumes, readiness and health checks, graceful shutdown, resource limits and migrations | - |
+| R-8.9 | Backups, restore and rollback | - |
 | R-8.10 | Alerts, structured logs, OpenTelemetry, Prometheus and Grafana | - |
+| R-8.12 | README, .env.example, Makefile, install/start/stop scripts for PowerShell and Bash, backup, restore and upgrade scripts | - |
+| R-8.14 | docker compose up -d --build tested on a clean supported host when available | - |
 | R-9.1 | Pytest, Vitest, Playwright on the application, contract tests and load tests | - |
 | R-9.2 | Synthetic candidates and isolated sandboxes; real e-mail, applications, commitments, public deployments and paid calls disabled in automated tests | - |
 | R-9.3 | Mock, sandbox and authorised live evidence labelled separately; each numbered test implemented with assertions | - |
 | R-10.1 | Regression tests for newly discovered failures | - |
+| R-10.3 | Start, login bootstrap, verification, backup and rollback instructions | - |
 | R-10.4 | Release stage stated as DEVELOPMENT_ONLY, FUNCTIONAL_LOCAL_BUILD, STAGING_READY, PRODUCTION_CANDIDATE or PRODUCTION_VERIFIED, with nothing untested converted into a pass | - |
 | AT-01 | Parse resume and trace extracted facts to source pages | - |
 | AT-02 | Flag conflicting employment dates | - |
@@ -135,7 +140,10 @@
 | AT-20 | Verify schedule, daily caps and emergency stop | - |
 | AT-21 | Deny cross-user and cross-tenant access | - |
 | AT-22 | Ignore malicious JD and email instructions | - |
+| AT-23 | Restore backup into a clean database and compare records | - |
+| AT-24 | Restart containers without losing data | - |
 | AT-27 | Recover interrupted workflows without duplicate effects | - |
+| AT-28 | Verify clean installation and health checks | - |
 | AT-29 | Check logs, traces and frontend bundles for secrets | - |
 | AT-30 | Verify retention, export and account deletion | - |
 | AT-31 | Create the correct workspace on job selection | - |
@@ -163,7 +171,7 @@
 | AT-54 | Recover network interruption without stale answers | - |
 | AT-55 | Run the complete flow with the same application ID and document revisions throughout | - |
 
-## Verified in the latest full regression run (14)
+## Verified in the latest full regression run (6)
 
 | ID | Item | Next step |
 |---|---|---|
@@ -171,14 +179,6 @@
 | R-4.1 | Optional editable onboarding draft that requires verification before publication; target roles and locations | - |
 | R-8.1 | Responsive, keyboard-accessible light and dark layouts; searchable tables, filters, loading, empty, failure and recovery states; the full navigation | - |
 | R-8.2 | Live agent activity, decisions with evidence, pending approvals, risks, upcoming interviews; Kanban and table tracking with timelines | - |
-| R-8.8 | Non-root multi-stage images, persistent volumes, readiness and health checks, graceful shutdown, resource limits and migrations | - |
-| R-8.9 | Backups, restore and rollback | - |
-| R-8.12 | README, .env.example, Makefile, install/start/stop scripts for PowerShell and Bash, backup, restore and upgrade scripts | - |
-| R-8.14 | docker compose up -d --build tested on a clean supported host when available | - |
-| R-10.3 | Start, login bootstrap, verification, backup and rollback instructions | - |
-| AT-23 | Restore backup into a clean database and compare records | - |
-| AT-24 | Restart containers without losing data | - |
 | AT-25 | Exercise every major page in a real browser | - |
 | AT-26 | Verify controls, filters, downloads and exports | - |
-| AT-28 | Verify clean installation and health checks | - |
 

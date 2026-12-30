@@ -1,21 +1,6 @@
 {
  "runs": [
   {
-   "at": "2026-12-24T17:46:36+00:00",
-   "command": "pytest tests/unit/test_speech.py tests/contract/test_speech_adapters.py tests/acceptance/test_live_audio.py tests/acceptance/test_first_path.py tests/acceptance/test_assistant.py tests/acceptance/test_analytics.py::test_analytics_use_actual_records_and_show_their_denominators tests/acceptance/test_worker.py -q -p no:cacheprovider --durations=12",
-   "counts": {
-    "error": 16,
-    "passed": 11,
-    "skipped": 1
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "run_id": "20261224T173736Z-2a145e",
-   "venue": "host"
-  },
-  {
    "at": "2026-12-24T17:54:50+00:00",
    "command": "pytest tests/unit/test_speech.py tests/contract/test_speech_adapters.py tests/acceptance/test_live_audio.py tests/acceptance/test_first_path.py tests/acceptance/test_assistant.py tests/acceptance/test_analytics.py::test_analytics_use_actual_records_and_show_their_denominators -q -p no:cacheprovider --durations=12 -rs",
    "counts": {
@@ -638,6 +623,22 @@
    "results_of_removed_tests_dropped": 0,
    "revision": "5db8c99+changes",
    "run_id": "20261225T182922Z-42022a",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-30T16:32:54+00:00",
+   "command": "pytest tests/acceptance/test_operations.py -q",
+   "counts": {
+    "passed": 8
+   },
+   "exit_status": 0,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "results_of_removed_tests_dropped": 0,
+   "revision": "35ad6d2+changes",
+   "run_id": "20261230T160712Z-61e958",
    "scope": "partial",
    "venue": "host"
   }
@@ -1830,8 +1831,8 @@
   },
   "tests/acceptance/test_operations.py::test_at06_installed_stack_renders_the_docx_and_compares_it_with_the_pdf": {
    "acceptance": 6,
-   "at": "2026-12-25T02:15:01+00:00",
-   "duration_s": 4.347,
+   "at": "2026-12-30T16:24:56+00:00",
+   "duration_s": 17.523,
    "evidence": "local",
    "nodeid": "tests/acceptance/test_operations.py::test_at06_installed_stack_renders_the_docx_and_compares_it_with_the_pdf",
    "notes": {
@@ -1842,33 +1843,33 @@
      "cloud_ops_head/executive": {
       "docx_pages": 1,
       "fields": 27,
-      "filename": "AaravDeshmukh_General_CloudOperationsHead_20261225_v01",
+      "filename": "AaravDeshmukh_General_CloudOperationsHead_20261230_v01",
       "pdf_pages": 1,
       "rendered_text_similarity": 1.0
      },
      "custom_jd/one_page": {
       "docx_pages": 1,
       "fields": 26,
-      "filename": "AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CloudOperationsHead_20261225_v01",
+      "filename": "AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CloudOperationsHead_20261230_v01",
       "pdf_pages": 1,
       "rendered_text_similarity": 1.0
      },
      "custom_jd/two_page": {
       "docx_pages": 1,
       "fields": 26,
-      "filename": "AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CloudOperationsHead_20261225_v01",
+      "filename": "AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CloudOperationsHead_20261230_v01",
       "pdf_pages": 1,
       "rendered_text_similarity": 1.0
      }
     }
    },
    "outcome": "passed",
-   "run_id": "20261225T020242Z-f6df44"
+   "run_id": "20261230T160712Z-61e958"
   },
   "tests/acceptance/test_operations.py::test_at23_restore_backup_into_clean_database": {
    "acceptance": 23,
-   "at": "2026-12-25T02:14:57+00:00",
-   "duration_s": 75.929,
+   "at": "2026-12-30T16:24:38+00:00",
+   "duration_s": 197.197,
    "evidence": "local",
    "nodeid": "tests/acceptance/test_operations.py::test_at23_restore_backup_into_clean_database",
    "notes": {
@@ -1879,25 +1880,25 @@
     "note": "clean database = every volume of the project removed and a new empty PostgreSQL initialised before the restore; the comparison is this test's own row checksums, independent of the manifest the tool verifies against",
     "project": "careerpilot-optest",
     "restore_script": "scripts/restore.ps1",
-    "restore_seconds": 6.6,
-    "rows_compared": 105,
+    "restore_seconds": 15.6,
+    "rows_compared": 102,
     "script_host": "Windows PowerShell",
     "tables_compared": 62,
     "tool_report": {
      "content_checksums_compared": true,
      "files_compared": 2,
-     "rows_expected": 105,
-     "rows_restored": 105,
+     "rows_expected": 102,
+     "rows_restored": 102,
      "tables_compared": 62
     }
    },
    "outcome": "passed",
-   "run_id": "20261225T020242Z-f6df44"
+   "run_id": "20261230T160712Z-61e958"
   },
   "tests/acceptance/test_operations.py::test_at24_restart_without_losing_data": {
    "acceptance": 24,
-   "at": "2026-12-25T02:13:41+00:00",
-   "duration_s": 105.926,
+   "at": "2026-12-30T16:21:21+00:00",
+   "duration_s": 169.699,
    "evidence": "local",
    "nodeid": "tests/acceptance/test_operations.py::test_at24_restart_without_losing_data",
    "notes": {
@@ -1913,32 +1914,32 @@
     "files_compared": 2,
     "note": "row-for-row comparison taken with the api and worker stopped, so no background writer could change a row between the two snapshots; Redis and Temporal history are not part of the comparison (Redis is not persisted by design)",
     "project": "careerpilot-optest",
-    "recreate_seconds": 54.4,
-    "restart_in_place_seconds": 29.6,
-    "rows_compared": 103,
+    "recreate_seconds": 58.6,
+    "restart_in_place_seconds": 71.2,
+    "rows_compared": 100,
     "script_host": "Windows PowerShell",
     "session_survived": true,
     "shutdown_completed": {
      "api": true,
      "worker": true
     },
-    "stop_api_and_worker_seconds": 1.2,
+    "stop_api_and_worker_seconds": 4.8,
     "stop_script": "scripts/stop.ps1",
     "tables_compared": 62
    },
    "outcome": "passed",
-   "run_id": "20261225T020242Z-f6df44"
+   "run_id": "20261230T160712Z-61e958"
   },
   "tests/acceptance/test_operations.py::test_at28_clean_installation_and_health_checks": {
    "acceptance": 28,
-   "at": "2026-12-25T02:11:44+00:00",
-   "duration_s": 56.027,
+   "at": "2026-12-30T16:18:02+00:00",
+   "duration_s": 74.954,
    "evidence": "local",
    "nodeid": "tests/acceptance/test_operations.py::test_at28_clean_installation_and_health_checks",
    "notes": {
     "alert_rules": 13,
     "bootstrap_script": "scripts/bootstrap-owner.ps1",
-    "bootstrap_seconds": 3.3,
+    "bootstrap_seconds": 5.8,
     "compose": "5.8.1",
     "container_uids": {
      "api": "10001",
@@ -1968,7 +1969,7 @@
      "web": "healthy",
      "worker": "healthy"
     },
-    "install_and_build_seconds": 63.7,
+    "install_and_build_seconds": 539.1,
     "install_script": "scripts/install.ps1",
     "limits": {
      "api": {
@@ -2022,7 +2023,7 @@
     },
     "note": "clean = a project with no containers, volumes or env file before the install script ran; image layers may have come from the local build cache",
     "project": "careerpilot-optest",
-    "ready_after_install_seconds": 0.0,
+    "ready_after_install_seconds": 1.5,
     "schema_revision": "0006",
     "scrape_targets": {
      "careerpilot-api": "up",
@@ -2051,12 +2052,12 @@
     "worker_engine": "temporal"
    },
    "outcome": "passed",
-   "run_id": "20261225T020242Z-f6df44"
+   "run_id": "20261230T160712Z-61e958"
   },
   "tests/acceptance/test_operations.py::test_installed_stack_configuration_passes_each_tools_own_validator": {
    "acceptance": null,
-   "at": "2026-12-25T02:11:48+00:00",
-   "duration_s": 3.29,
+   "at": "2026-12-30T16:18:19+00:00",
+   "duration_s": 16.139,
    "evidence": "local",
    "nodeid": "tests/acceptance/test_operations.py::test_installed_stack_configuration_passes_each_tools_own_validator",
    "notes": {
@@ -2080,12 +2081,12 @@
     }
    },
    "outcome": "passed",
-   "run_id": "20261225T020242Z-f6df44"
+   "run_id": "20261230T160712Z-61e958"
   },
   "tests/acceptance/test_operations.py::test_installed_stack_reads_text_from_an_image_and_a_scanned_page": {
    "acceptance": null,
-   "at": "2026-12-25T02:15:02+00:00",
-   "duration_s": 0.819,
+   "at": "2026-12-30T16:25:05+00:00",
+   "duration_s": 8.958,
    "evidence": "local",
    "nodeid": "tests/acceptance/test_operations.py::test_installed_stack_reads_text_from_an_image_and_a_scanned_page",
    "notes": {
@@ -2109,12 +2110,12 @@
     }
    },
    "outcome": "passed",
-   "run_id": "20261225T020242Z-f6df44"
+   "run_id": "20261230T160712Z-61e958"
   },
   "tests/acceptance/test_operations.py::test_tls_overlay_serves_https_with_secure_cookies": {
    "acceptance": null,
-   "at": "2026-12-25T02:17:31+00:00",
-   "duration_s": 46.151,
+   "at": "2026-12-30T16:32:35+00:00",
+   "duration_s": 108.963,
    "evidence": "local",
    "nodeid": "tests/acceptance/test_operations.py::test_tls_overlay_serves_https_with_secure_cookies",
    "notes": {
@@ -2129,18 +2130,18 @@
     "overlay": "infrastructure/docker/compose.tls.yml",
     "project": "careerpilot-optest",
     "protocol": "TLSv1.3",
-    "ready_over_https_seconds": 2.1,
+    "ready_over_https_seconds": 2.2,
     "script_host": "Windows PowerShell",
     "site": "localhost",
     "start_script": "scripts/start.ps1"
    },
    "outcome": "passed",
-   "run_id": "20261225T020242Z-f6df44"
+   "run_id": "20261230T160712Z-61e958"
   },
   "tests/acceptance/test_operations.py::test_upgrade_and_rollback_scripts_keep_the_data": {
    "acceptance": null,
-   "at": "2026-12-25T02:16:45+00:00",
-   "duration_s": 102.671,
+   "at": "2026-12-30T16:30:46+00:00",
+   "duration_s": 340.878,
    "evidence": "local",
    "nodeid": "tests/acceptance/test_operations.py::test_upgrade_and_rollback_scripts_keep_the_data",
    "notes": {
@@ -2155,14 +2156,14 @@
     "pre_upgrade_archive_bytes": 2805849,
     "pre_upgrade_archive_encrypted": true,
     "project": "careerpilot-optest",
-    "rollback_seconds": 27.4,
+    "rollback_seconds": 72.5,
     "script_host": "Windows PowerShell",
     "session_survived": true,
     "upgrade_script": "scripts/upgrade.ps1",
-    "upgrade_seconds": 42.3
+    "upgrade_seconds": 170.2
    },
    "outcome": "passed",
-   "run_id": "20261225T020242Z-f6df44"
+   "run_id": "20261230T160712Z-61e958"
   },
   "tests/acceptance/test_profile_documents.py::test_01_resume_facts_trace_to_their_source_pages": {
    "acceptance": 1,

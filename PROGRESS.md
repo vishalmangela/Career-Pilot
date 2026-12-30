@@ -4,7 +4,7 @@ Checkpoint file for session recovery. Hand-maintained. Per-requirement and per-t
 generated (`python scripts/gen_docs.py`) into REQUIREMENTS.md / TASKS.md / TEST_RESULTS.md / BLOCKERS.md /
 CHANGELOG.md from `backlog/backlog.yaml` and the recorded runs in `tests/evidence/`.
 
-Last updated: 2026-12-26 (session 3)
+Last updated: 2026-12-30 (session 3)
 
 ## Release stage
 
@@ -44,7 +44,12 @@ and a new test in `tests/unit/test_project_records.py` runs the workflow's lint 
 `20261225T182922Z-42022a`, recorded as partial, so its tests count as TESTED). Vitest and Playwright were
 run in full; the table has their new run ids. **Not run on this work: the eight installed-stack tests**
 (image builds), held back for the other project's database move, which had not started. The owner chose to
-commit first and run them after that move.
+commit first and run them later.
+
+**Evening of 2026-12-30:** those eight tests passed: 8 passed, exit 0, 25 min 44 s (run
+`20261230T160712Z-61e958`, partial). With the runs above, every pytest module has now passed on this work, but
+not in one complete run, so the tests count as TESTED. The packaged stack is also installed on this machine as
+compose project `careerpilot`, on the local network address, with external actions disabled. Do not remove its volumes.
 
 Skipped, with the recorded reason:
 
@@ -60,14 +65,14 @@ installed-stack tests run once with the Bash operator scripts through Git Bash o
 
 ## The 55 acceptance tests
 
-5 VERIFIED (every linked automated test passed in the latest full run of its suite), 49 TESTED (their tests
-were touched by the unfinished run described above), 1 IMPLEMENTED:
+2 VERIFIED (every linked automated test passed in the latest full run of its suite), 52 TESTED (their tests
+were last run in the partial runs described above), 1 IMPLEMENTED:
 
 - **AT-53** (desktop controls and shortcuts on a supported Windows host): the eight panel tests pass in a
   browser; the native window was never linked or run (the build was attempted on 2026-12-25 and stops at
   linking, B-01), so the test is not claimed.
 
-Requirements: 9 VERIFIED, 74 TESTED (for the same reason; they were VERIFIED after the last complete run and
+Requirements: 4 VERIFIED, 79 TESTED (for the same reason; they were VERIFIED after the last complete run and
 none of their tests failed since), 5 IMPLEMENTED, 1 IN_PROGRESS, 1 BLOCKED. `REQUIREMENTS.md` has the reason on every row:
 
 - R-7.5 IN_PROGRESS - mock *voice* interviews: the practice screen takes typed answers only. It was counted as
@@ -172,11 +177,8 @@ compiles 13 crates and stops at the first link step (`link.exe` not found; with 
 
 ## Next (first unfinished item first)
 
-1. **Run the eight installed-stack tests on the work committed on 2026-12-26.** That work (the chart fix and
-   its tests, `Cargo.lock`, the workflow changes, the lint fix) is committed locally on `dev` and not pushed.
-   Wait until the owner or the other project's session says that its work on the shared Docker is over (do not
-   restart Docker and do not build before that). Then: the full regression with `CP_RUN_DOCKER_TESTS=1` (the
-   shared build cache was cleared, so the images build from scratch once, about 12 minutes),
+1. **One complete regression run**, to turn TESTED back into VERIFIED: `CP_RUN_DOCKER_TESTS=1` with all test
+   directories (see "Commands"), when the machine is not busy with other projects, then
    `python scripts/gen_docs.py`, update the tables above, commit locally. A push needs the owner's word.
 
 Beyond that, nothing that this machine can do without a decision is open. In order of usefulness:
