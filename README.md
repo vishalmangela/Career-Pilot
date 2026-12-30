@@ -204,3 +204,7 @@ Automated tests never send real e-mail, never submit a real application and neve
   [Kubernetes](docs/deployment/kubernetes.md).
 - [docs/adapters.md](docs/adapters.md) - adding a model provider, a speech engine or a job feed.
 - [.env.example](.env.example) - every setting, with placeholders only.
+
+## Licence
+
+[MIT](LICENSE).
