@@ -15,7 +15,7 @@ from ..config import get_settings
 from ..core import Ctx, scoped
 from ..deps import get_ctx, rate_limit, row, rows
 from ..domain import profile, sources
-from ..errors import Conflict, Forbidden
+from ..errors import Forbidden
 
 router = APIRouter(prefix="/profile", tags=["profile"])
 
@@ -74,8 +74,6 @@ async def upload(file: UploadFile = File(...), kind: str = Form("resume"), confi
     if extract:
         out["extraction"] = await profile.extract_document(ctx, doc.id)
         if accept:
-            if (doc.kind, doc.confidentiality) != (kind, confidentiality):  # the same file was stored before
-                raise Conflict(f"this file is already stored as {doc.confidentiality} {doc.kind}; delete it first to upload it differently")
             out["accepted"] = await profile.accept_document(ctx, doc.id)
             if sources.feed_mode() == "live" and not await sources.list_sources(ctx):
                 out["job_sources"] = await sources.connect_starters(ctx)

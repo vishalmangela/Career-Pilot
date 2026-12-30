@@ -114,11 +114,18 @@ async def test_accepting_a_resume_fills_the_profile_in_one_step(api, make_user):
     first = await send(other)
     assert "accepted" not in first and not [f for f in await other.get("/profile/facts") if f["status"] == "verified"]
     # the same file under a stricter label is not accepted under the old one
-    r = await other.request("POST", "/profile/documents", data={"kind": "resume", "accept": "true", "confidentiality": "confidential"},
+    strict = {"kind": "resume", "confidentiality": "confidential"}
+    r = await other.request("POST", "/profile/documents", data=strict,
                             files={"file": ("aarav.pdf", synthetic.resume_pdf(), "application/pdf")})
     assert r.status_code == 409 and not [f for f in await other.get("/profile/facts") if f["status"] == "verified"]
     assert (await send(other, accept="true"))["accepted"]["verified"] == len(done)
     assert (await other.get("/profile/preferences"))["target_roles"] == ["My own choice"]
+
+    # verified facts outlive the deleted file; the stricter label of the new upload still reaches them
+    await other.delete(f"/profile/documents/{first['document']['id']}")
+    await send(other, confidentiality="confidential")
+    facts = await other.get("/profile/facts")
+    assert facts and all(f["confidentiality"] == "confidential" and not f["publishable"] for f in facts)
 
 
 @pytest.mark.acceptance(2)

@@ -133,6 +133,8 @@ async def upload_document(ctx: Ctx, *, filename: str, data: bytes, kind: str = "
     existing = (await ctx.db.execute(scoped(ctx, m.Document).where(
         m.Document.sha256 == sha, m.Document.deleted_at.is_(None), m.Document.origin == "upload"))).scalars().first()
     if existing is not None:
+        if (existing.kind, existing.confidentiality) != (kind, confidentiality):
+            raise Conflict(f"this file is already stored as {existing.confidentiality} {existing.kind}; delete it first to upload it differently")
         return existing
     key = storage().put(ctx.tenant_id, ctx.user_id, data)
     doc = m.Document(tenant_id=ctx.tenant_id, user_id=ctx.user_id, kind=kind, filename=safe_name, mime=ALLOWED[ext],
@@ -231,12 +233,19 @@ async def extract_document(ctx: Ctx, doc_id: uuid.UUID) -> dict[str, Any]:
     async with agent_run(ctx, "profile_extraction", input={"document_id": str(doc.id), "pages": len(pages)}) as run:
         extracted = await asyncio.to_thread(
             extract_facts, [Page(p.page_no, p.text, p.ocr) for p in pages], doc_kind=doc.kind)
-        existing = set((await ctx.db.execute(select(m.CareerFact.content_hash).where(
-            m.CareerFact.tenant_id == ctx.tenant_id, m.CareerFact.user_id == ctx.user_id))).scalars())
+        stored = {f.content_hash: f for f in (await ctx.db.execute(scoped(ctx, m.CareerFact))).scalars()}
+        existing = set(stored)
+        order = list(Confidentiality)  # public, restricted, confidential
         created: list[m.CareerFact] = []
         for ef in extracted:
             h = hashlib.sha256(ef.content_key().encode()).hexdigest()
             if h in existing:
+                # the stricter label wins: a fact outlives the document it was first read from
+                old = stored.get(h)
+                if old is not None and order.index(Confidentiality(old.confidentiality)) < order.index(Confidentiality(doc.confidentiality)):
+                    await _revise(ctx, old, "read again from a document with a stricter label")
+                    old.confidentiality = doc.confidentiality
+                    old.disclosure_approved = old.disclosure_approved and doc.confidentiality != Confidentiality.CONFIDENTIAL
                 continue
             existing.add(h)
             fact = m.CareerFact(
