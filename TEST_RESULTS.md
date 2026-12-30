@@ -24,9 +24,9 @@ Status comes from the recorded runs below, never from this file's source. Eviden
 | AT-04 | Export five distinct role variants from one profile | Resume studio | `tests/acceptance/test_profile_documents.py::test_04_five_distinct_role_variants_from_one_profile` | local | TESTED | 2026-12-30T19:02:50 | 16 s | - |
 | AT-05 | Reject unsupported personal claims | Document engine | `tests/acceptance/test_profile_documents.py::test_05_unsupported_personal_claims_are_rejected` | local | TESTED | 2026-12-30T19:03:04 | 13 s | - |
 | AT-06 | Compare PDF and DOCX extraction and visual layout | Document engine | `tests/acceptance/test_operations.py::test_at06_installed_stack_renders_the_docx_and_compares_it_with_the_pdf`<br>`tests/acceptance/test_profile_documents.py::test_06_pdf_and_docx_extraction_and_layout_are_compared` | local | TESTED | 2026-12-30T19:03:32 | 45 s | Two parts. On the host: PDF pages rendered and compared, DOCX compared by re-extraction. In the installed stack (needs CP_RUN_DOCKER_TESTS=1): the DOCX rendered by LibreOffice in the converter container and compared with the PDF. |
-| AT-07 | Exercise provider capabilities and configured connection checks | Model gateway | `tests/acceptance/test_gateway.py::test_07_provider_capabilities_and_connection_checks` | sandbox | TESTED | 2026-12-30T19:00:38 | 102 s | - |
-| AT-08 | Fail over only to permitted providers | Model gateway | `tests/acceptance/test_gateway.py::test_08_failover_only_to_permitted_providers` | sandbox | TESTED | 2026-12-30T19:00:57 | 19 s | - |
-| AT-09 | Prove local-only mode blocks cloud requests | Model gateway | `tests/acceptance/test_gateway.py::test_09_local_only_blocks_cloud_requests` | sandbox | TESTED | 2026-12-30T19:01:02 | 4 s | - |
+| AT-07 | Exercise provider capabilities and configured connection checks | Model gateway | `tests/acceptance/test_gateway.py::test_07_provider_capabilities_and_connection_checks` | sandbox | TESTED | 2026-12-30T19:14:23 | 69 s | - |
+| AT-08 | Fail over only to permitted providers | Model gateway | `tests/acceptance/test_gateway.py::test_08_failover_only_to_permitted_providers` | sandbox | TESTED | 2026-12-30T19:14:32 | 9 s | - |
+| AT-09 | Prove local-only mode blocks cloud requests | Model gateway | `tests/acceptance/test_gateway.py::test_09_local_only_blocks_cloud_requests` | sandbox | TESTED | 2026-12-30T19:14:33 | 1 s | - |
 | AT-10 | Deduplicate imported alerts and cross-postings | Job discovery | `tests/acceptance/test_discovery.py::test_10_dedupe_alerts_and_cross_postings` | sandbox | TESTED | 2026-12-30T18:29:43 | 8 s | - |
 | AT-11 | Attach the correct employer-specific resume | Applications | `tests/acceptance/test_applications.py::test_11_the_correct_employer_specific_resume_is_attached` | sandbox | TESTED | 2026-12-25T18:42:31 | 8 s | - |
 | AT-12 | Block unapproved sends and invalidate edited approvals | Applications | `tests/acceptance/test_applications.py::test_12_unapproved_sends_are_blocked_and_edits_invalidate_approvals` | sandbox | TESTED | 2026-12-25T18:42:49 | 17 s | - |
@@ -78,7 +78,7 @@ Status comes from the recorded runs below, never from this file's source. Eviden
 
 | Suite | Passed | Failed | Errors | Skipped |
 |---|---|---|---|---|
-| acceptance | 20 | 0 | 0 | 0 |
+| acceptance | 21 | 0 | 0 | 0 |
 | contract | 34 | 0 | 0 | 1 |
 | load | 1 | 0 | 0 | 0 |
 | security | 15 | 0 | 0 | 0 |
@@ -96,7 +96,6 @@ Status comes from the recorded runs below, never from this file's source. Eviden
 
 | Run | When (UTC) | Suite | Scope | Revision | Exit | Counts | Where | Command |
 |---|---|---|---|---|---|---|---|---|
-| 20261225T004519Z-7f109c | 2026-12-25T01:04:24 | pytest | full | faec0d3+changes | 0 | passed 189, skipped 1 | host | `pytest tests/unit tests/contract tests/security tests/acceptance tests/load -q -p no:cacheprovider --durations=25 -rs` |
 | 20261225T011950Z-d3641e | 2026-12-25T01:26:09 | pytest | partial | 7316f9c+changes | 1 | failed 1, passed 5 | host | `pytest tests/acceptance/test_operations.py -q -p no:cacheprovider -rs` |
 | 20261225T012758Z-1e6e6d | 2026-12-25T01:30:47 | pytest | partial | 7316f9c+changes | 1 | failed 1 | host | `pytest tests/acceptance/test_operations.py -q -p no:cacheprovider -rs -k upgrade` |
 | 20261225T013550Z-595e1d | 2026-12-25T01:40:22 | pytest | partial | 7316f9c+changes | 0 | passed 2 | host | `pytest tests/acceptance/test_operations.py -q -p no:cacheprovider -rs -k upgrade or tls` |
@@ -119,6 +118,7 @@ Status comes from the recorded runs below, never from this file's source. Eviden
 | 20261230T182848Z-7d1773 | 2026-12-30T18:32:10 | pytest | partial | 5993c79+changes | 0 | passed 22 | host | `pytest tests/acceptance/test_discovery.py tests/acceptance/test_profile_documents.py tests/unit/test_project_records.py -q -p no:cacheprovider` |
 | 20261230T183731Z-24409f | 2026-12-30T18:44:25 | pytest | partial | 66746cb+changes | 0 | passed 12 | host | `pytest tests/acceptance/test_profile_documents.py tests/acceptance/test_security_privacy.py tests/acceptance/test_first_path.py -q -p no:cacheprovider` |
 | 20261230T185756Z-615205 | 2026-12-30T19:03:32 | pytest | partial | 2b4265e+changes | 0 | passed 22 | host | `pytest tests/unit/test_mail_fetch.py tests/unit/test_gateway_router.py tests/acceptance/test_gateway.py tests/acceptance/test_profile_documents.py -q -p no:cacheprovider` |
+| 20261230T191110Z-917eb3 | 2026-12-30T19:14:36 | pytest | partial | a0e0746+changes | 0 | passed 8 | host | `pytest tests/acceptance/test_assistant.py tests/acceptance/test_gateway.py -q -p no:cacheprovider` |
 | vitest-20261230T181255Z-b13599 | 2026-12-30T18:12:59 | vitest | full | - | 0 | passed 105 | host | `npx vitest run --reporter=default --reporter=json (in apps/web, started by: node tests/e2e/tools/evidence.mjs vitest)` |
 | playwright-20261225T190346Z-d7a08f | 2026-12-25T19:03:47 | playwright | full | - | 0 | passed 68, skipped 1 | host | `npx playwright test (in tests/e2e, started by: node tests/e2e/tools/evidence.mjs playwright)` |
 
@@ -140,7 +140,7 @@ Evidence files: `tests/evidence/results.json`, `tests/evidence/vitest.json`, `te
 
 **AT-06** (local): `{"docx_visual_render": "not performed: the sandboxed office converter is not configured on this host (LibreOffice is not installed)", "fields": 26, "pdf_pages": 1, "text_similarity": 1.0, "uploaded_formats_agree": 9}`
 
-**AT-07** (sandbox): `{"caveat": "simulated providers on the loopback interface; no vendor service was contacted", "connection_checks": {"p-claude": {"evidence": "sandbox", "latency_ms": 14, "via": "model_discovery"}, "p-cohere": {"evidence": "sandbox", "latency_ms": 5, "via": "generate"}, "p-gemini": {"evidence": "sandbox", "latency_ms": 5, "via": "model_discovery"}, "p-ollama": {"evidence": "sandbox", "latency_ms": 8, "via": "model_discovery"}, "p-openai": {"evidence": "sandbox", "latency_ms": 10, "via": "model_discovery"}, "p-rest": {"evidence": "sandbox", "latency_ms": 5, "via": "model_discovery"}}, "kinds": 20}`
+**AT-07** (sandbox): `{"caveat": "simulated providers on the loopback interface; no vendor service was contacted", "connection_checks": {"p-claude": {"evidence": "sandbox", "latency_ms": 19, "via": "model_discovery"}, "p-cohere": {"evidence": "sandbox", "latency_ms": 5, "via": "generate"}, "p-gemini": {"evidence": "sandbox", "latency_ms": 5, "via": "model_discovery"}, "p-ollama": {"evidence": "sandbox", "latency_ms": 4, "via": "model_discovery"}, "p-openai": {"evidence": "sandbox", "latency_ms": 5, "via": "model_discovery"}, "p-rest": {"evidence": "sandbox", "latency_ms": 5, "via": "model_discovery"}}, "kinds": 20}`
 
 **AT-08** (sandbox): `{"routing": "quality order primary > backup; unapproved and disabled excluded", "usage_rows": 22}`
 

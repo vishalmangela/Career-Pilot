@@ -160,3 +160,22 @@ def test_planner_is_bounded_and_driven_only_by_the_question():
     assert (ok, why) == (False, "unsupported_numbers")
     assert a.acceptable_rewrite("I have sent the e-mail for you.", "4 submitted", {})[1] == "claims_an_action"
     assert a.acceptable_rewrite("4 were submitted.", "4 submitted", {})[0] is True
+
+
+async def test_a_confidential_fact_is_shown_to_its_owner_but_never_sent_to_a_model(api, sandbox):
+    provider = await h.add_provider(api, sandbox, "primary")
+    await api.post(f"/providers/{provider['id']}/destination", {"approved": True, "sensitive": True})
+    await api.patch("/agents/career_orchestration", {"use_model": True})
+    secret = "Ran the zephyrite migration for an unnamed bank."
+    fact = await api.post("/profile/facts", {"fact_type": "achievement", "title": "Zephyrite migration", "statement": secret})
+    await api.post("/profile/facts/verify", {"fact_ids": [fact["id"]], "disclosure_approved": True})
+    question = "Do I have verified evidence for zephyrite?"
+
+    await ask(api, question, phrase_with_model=True)
+    sent = len(await sandbox.llm_requests("primary"))
+    assert sent == 1  # an approved fact may go to the approved service
+
+    await api.patch(f"/profile/facts/{fact['id']}", {"confidentiality": "confidential"})
+    r = await ask(api, question, phrase_with_model=True)
+    assert secret in r["answer"] and r["model"] == {"used": False, "reason": "private_facts"}
+    assert len(await sandbox.llm_requests("primary")) == sent

@@ -767,6 +767,10 @@ async def model_call(ctx: Ctx, agent_key: str, prompt_key: str, variables: dict[
     if cap is None:
         raise NotFound("unknown capability")
     p, user = prompts.render(prompt_key, variables)
+    if confidential_terms is None:  # no caller can forget them
+        from .interview import confidential_terms as load_terms
+
+        confidential_terms = await load_terms(ctx)
     gw = await gateway_for(ctx, confidential_terms=confidential_terms, include_disabled=False)
     need = "structured_output" if p.schema is not None else "generate"
     sens = cap.sensitive if sensitive is None else sensitive

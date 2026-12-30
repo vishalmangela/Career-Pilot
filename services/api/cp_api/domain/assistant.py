@@ -58,6 +58,7 @@ class Draft:
     sources: list[dict[str, Any]] = field(default_factory=list)
     actions: list[dict[str, str]] = field(default_factory=list)
     facts: dict[str, Any] = field(default_factory=dict)  # what a model may see: structured results only
+    private: bool = False  # the draft holds a confidential or undisclosed fact: no model may see it
 
     def src(self, kind: str, rid: Any, label: str, link: str) -> None:
         if not any(s["id"] == str(rid) and s["type"] == kind for s in self.sources) and len(self.sources) < 25:
@@ -293,6 +294,7 @@ async def _facts(ctx: Ctx, q: str, app_id: str | None, d: Draft) -> None:
         stmt = stmt.where(or_(*[m.CareerFact.statement.ilike(f"%{t}%") for t in terms], *[m.CareerFact.title.ilike(f"%{t}%") for t in terms],
                               m.CareerFact.topic.in_(terms)))
     rows = (await ctx.db.execute(stmt.order_by(m.CareerFact.confidence.desc()).limit(8))).scalars().all()
+    d.private = d.private or any(f.confidentiality == "confidential" or not f.disclosure_approved for f in rows)
     d.facts["verified_facts"] = [{"title": f.title, "statement": f.statement[:300], "page": f.source_page} for f in rows]
     if not rows:
         d.lines.append("I found no verified fact in your profile about that" + (f" ({', '.join(terms)})" if terms else "")
@@ -445,7 +447,9 @@ async def ask(ctx: Ctx, body: AskIn) -> dict[str, Any]:
         answer = "\n".join(d.lines).strip()
         model = {"used": False, "reason": "not_requested"}
         engine = "deterministic"
-        if body.phrase_with_model and steps and not wants_action and d.facts:
+        if body.phrase_with_model and d.private:
+            model["reason"] = "private_facts"  # shown to their owner, never sent to a model
+        elif body.phrase_with_model and steps and not wants_action and d.facts:
             out = await gateway.model_call(ctx, ORCHESTRATOR, "assistant.answer", {
                 "facts": json.dumps(d.facts, default=str)[:6000], "question": question, "draft": answer}, sensitive=True)
             model = {"used": False, "reason": out.reason, "provider": out.provider, "prompt_version": out.prompt_version,

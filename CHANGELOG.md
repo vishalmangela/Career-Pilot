@@ -90,4 +90,5 @@
 - Personal career data still never goes to a public AI service by default. A signed-in administrator can now allow it for one provider as a separate decision; it cannot be set through the provider's settings or by an API token, and it ends when the destination changes.
 - A new IMAP mailbox is read from the last 14 days on. Before, the first reads started with the oldest message and would have copied the whole history. Gmail's server names fill in by themselves.
 - HTTPS works on a bare private address: browsers send no server name for one, so the proxy now has a default. Tried with the real proxy image; browsers warn, because the certificate comes from the proxy's own authority.
+- The short form approves only the company's own address: a saved entry of another kind or with another address is never reused, and every model call now loads the confidential terms itself. The assistant sends nothing to a model when its answer holds a confidential or undisclosed fact.
 
