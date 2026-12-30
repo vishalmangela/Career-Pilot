@@ -45,7 +45,11 @@ OLD = "Managed 24x7 cloud support for 40 customers on Azure, and supported the I
 
 
 @pytest.mark.parametrize(("new", "ok"), [
-    ("Managed round-the-clock Azure cloud support for 40 customers on a 24x7 basis and supported the ITIL audit.", True),
+    ("Managing 24x7 Azure cloud support for 40 customers, while also supporting the ITIL audit.", True),
+    ("Contoso: managed 24x7 cloud support for 40 customers on Azure and supported the ITIL audit.", False),  # name at the start
+    ("Managed 24x7 cloud support for 40 customers on Azure. Contoso supported the ITIL audit.", False),  # after a full stop
+    ("Chaired 24x7 cloud support for 40 customers on Azure, and supported the ITIL audit.", False),  # an unusual verb
+    ("Managed 24x7 cloud support for 40 customers on Azure, and supported the entire global ITIL audit.", False),  # scope
     ("Managed 24x7 Azure cloud support for 40 customers, and led the ITIL audit.", False),  # a larger role
     ("Managed 24x7 Azure cloud support for 45 customers, and supported the ITIL audit.", False),  # another number
     ("Managed 24x7 Azure cloud support, and supported the ITIL audit.", False),  # a number lost

@@ -1,40 +1,6 @@
 {
  "runs": [
   {
-   "at": "2026-12-24T23:53:39+00:00",
-   "command": "pytest tests/acceptance/test_operations.py -q -p no:cacheprovider -k at28 or at24 or at23 -rs",
-   "counts": {
-    "failed": 1,
-    "passed": 2
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "results_of_removed_tests_dropped": 0,
-   "revision": "faec0d3+changes",
-   "run_id": "20261224T234800Z-7c3026",
-   "scope": "partial",
-   "venue": "host"
-  },
-  {
-   "at": "2026-12-24T23:58:09+00:00",
-   "command": "pytest tests/acceptance/test_operations.py -q -p no:cacheprovider -k at28 or at24 or at23 -rs",
-   "counts": {
-    "failed": 2,
-    "passed": 1
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "results_of_removed_tests_dropped": 0,
-   "revision": "faec0d3+changes",
-   "run_id": "20261224T235438Z-1daf3e",
-   "scope": "partial",
-   "venue": "host"
-  },
-  {
    "at": "2026-12-25T00:06:15+00:00",
    "command": "pytest tests/acceptance/test_operations.py -q -p no:cacheprovider -k at28 or at24 or at23 -rs",
    "counts": {
@@ -655,6 +621,39 @@
    "results_of_removed_tests_dropped": 0,
    "revision": "c85c6d9+changes",
    "run_id": "20261230T205355Z-d1b919",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-30T21:00:23+00:00",
+   "command": "pytest tests/unit/test_claims.py tests/acceptance/test_profile_documents.py -k claims or reword -q -p no:cacheprovider",
+   "counts": {
+    "failed": 1,
+    "passed": 19
+   },
+   "exit_status": 1,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "results_of_removed_tests_dropped": 0,
+   "revision": "9d78f8f+changes",
+   "run_id": "20261230T205916Z-eadc96",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-30T21:01:45+00:00",
+   "command": "pytest tests/unit/test_claims.py tests/acceptance/test_profile_documents.py -k claims or reword -q -p no:cacheprovider",
+   "counts": {
+    "passed": 20
+   },
+   "exit_status": 0,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "results_of_removed_tests_dropped": 0,
+   "revision": "9d78f8f+changes",
+   "run_id": "20261230T210049Z-b395c9",
    "scope": "partial",
    "venue": "host"
   }
@@ -2337,8 +2336,8 @@
   },
   "tests/acceptance/test_profile_documents.py::test_05_unsupported_personal_claims_are_rejected": {
    "acceptance": 5,
-   "at": "2026-12-30T20:54:48+00:00",
-   "duration_s": 13.489,
+   "at": "2026-12-30T21:01:30+00:00",
+   "duration_s": 9.096,
    "evidence": "local",
    "nodeid": "tests/acceptance/test_profile_documents.py::test_05_unsupported_personal_claims_are_rejected",
    "notes": {
@@ -2353,7 +2352,7 @@
     ]
    },
    "outcome": "passed",
-   "run_id": "20261230T205355Z-d1b919"
+   "run_id": "20261230T210049Z-b395c9"
   },
   "tests/acceptance/test_profile_documents.py::test_06_pdf_and_docx_extraction_and_layout_are_compared": {
    "acceptance": 6,
@@ -2373,12 +2372,12 @@
   },
   "tests/acceptance/test_profile_documents.py::test_a_model_may_reword_a_resume_and_a_letter_but_adds_nothing": {
    "acceptance": null,
-   "at": "2026-12-30T20:55:07+00:00",
-   "duration_s": 11.956,
+   "at": "2026-12-30T21:01:45+00:00",
+   "duration_s": 7.711,
    "evidence": "local",
    "nodeid": "tests/acceptance/test_profile_documents.py::test_a_model_may_reword_a_resume_and_a_letter_but_adds_nothing",
    "outcome": "passed",
-   "run_id": "20261230T205355Z-d1b919"
+   "run_id": "20261230T210049Z-b395c9"
   },
   "tests/acceptance/test_profile_documents.py::test_accepting_a_resume_fills_the_profile_in_one_step": {
    "acceptance": null,
@@ -3137,219 +3136,264 @@
   },
   "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[-False]": {
    "acceptance": null,
-   "at": "2026-12-30T20:54:23+00:00",
-   "duration_s": 0.001,
+   "at": "2026-12-30T21:01:12+00:00",
+   "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[-False]",
    "outcome": "passed",
-   "run_id": "20261230T205355Z-d1b919"
+   "run_id": "20261230T210049Z-b395c9"
+  },
+  "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Chaired 24x7 cloud support for 40 customers on Azure, and supported the ITIL audit.-False]": {
+   "acceptance": null,
+   "at": "2026-12-30T21:01:12+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Chaired 24x7 cloud support for 40 customers on Azure, and supported the ITIL audit.-False]",
+   "outcome": "passed",
+   "run_id": "20261230T210049Z-b395c9"
+  },
+  "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Contoso: managed 24x7 cloud support for 40 customers on Azure and supported the ITIL audit.-False]": {
+   "acceptance": null,
+   "at": "2026-12-30T21:01:12+00:00",
+   "duration_s": 0.001,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Contoso: managed 24x7 cloud support for 40 customers on Azure and supported the ITIL audit.-False]",
+   "outcome": "passed",
+   "run_id": "20261230T210049Z-b395c9"
   },
   "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Managed 24x7 Azure cloud support for 40 customers, and led the ITIL audit.-False]": {
    "acceptance": null,
-   "at": "2026-12-30T20:54:23+00:00",
-   "duration_s": 0.001,
+   "at": "2026-12-30T21:01:12+00:00",
+   "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Managed 24x7 Azure cloud support for 40 customers, and led the ITIL audit.-False]",
    "outcome": "passed",
-   "run_id": "20261230T205355Z-d1b919"
+   "run_id": "20261230T210049Z-b395c9"
   },
   "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Managed 24x7 Azure cloud support for 45 customers, and supported the ITIL audit.-False]": {
    "acceptance": null,
-   "at": "2026-12-30T20:54:23+00:00",
+   "at": "2026-12-30T21:01:12+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Managed 24x7 Azure cloud support for 45 customers, and supported the ITIL audit.-False]",
    "outcome": "passed",
-   "run_id": "20261230T205355Z-d1b919"
+   "run_id": "20261230T210049Z-b395c9"
   },
   "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Managed 24x7 Azure cloud support, and supported the ITIL audit.-False]": {
    "acceptance": null,
-   "at": "2026-12-30T20:54:23+00:00",
-   "duration_s": 0.001,
+   "at": "2026-12-30T21:01:12+00:00",
+   "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Managed 24x7 Azure cloud support, and supported the ITIL audit.-False]",
    "outcome": "passed",
-   "run_id": "20261230T205355Z-d1b919"
+   "run_id": "20261230T210049Z-b395c9"
   },
   "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Managed 24x7 cloud support for 40 customers on Azure, and supported the Contoso audit.-False]": {
    "acceptance": null,
-   "at": "2026-12-30T20:54:23+00:00",
+   "at": "2026-12-30T21:01:12+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Managed 24x7 cloud support for 40 customers on Azure, and supported the Contoso audit.-False]",
    "outcome": "passed",
-   "run_id": "20261230T205355Z-d1b919"
+   "run_id": "20261230T210049Z-b395c9"
   },
   "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Managed 24x7 cloud support for 40 customers on Azure, and supported the [confidential] audit.-False]": {
    "acceptance": null,
-   "at": "2026-12-30T20:54:23+00:00",
+   "at": "2026-12-30T21:01:12+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Managed 24x7 cloud support for 40 customers on Azure, and supported the [confidential] audit.-False]",
    "outcome": "passed",
-   "run_id": "20261230T205355Z-d1b919"
+   "run_id": "20261230T210049Z-b395c9"
+  },
+  "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Managed 24x7 cloud support for 40 customers on Azure, and supported the entire global ITIL audit.-False]": {
+   "acceptance": null,
+   "at": "2026-12-30T21:01:12+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Managed 24x7 cloud support for 40 customers on Azure, and supported the entire global ITIL audit.-False]",
+   "outcome": "passed",
+   "run_id": "20261230T210049Z-b395c9"
+  },
+  "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Managed 24x7 cloud support for 40 customers on Azure. Contoso supported the ITIL audit.-False]": {
+   "acceptance": null,
+   "at": "2026-12-30T21:01:12+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Managed 24x7 cloud support for 40 customers on Azure. Contoso supported the ITIL audit.-False]",
+   "outcome": "passed",
+   "run_id": "20261230T210049Z-b395c9"
   },
   "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Managed 24x7 support, 40 customers.-False]": {
    "acceptance": null,
-   "at": "2026-12-30T20:54:23+00:00",
+   "at": "2026-12-30T21:01:12+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Managed 24x7 support, 40 customers.-False]",
    "outcome": "passed",
-   "run_id": "20261230T205355Z-d1b919"
+   "run_id": "20261230T210049Z-b395c9"
+  },
+  "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Managing 24x7 Azure cloud support for 40 customers, while also supporting the ITIL audit.-True]": {
+   "acceptance": null,
+   "at": "2026-12-30T21:01:12+00:00",
+   "duration_s": 0.03,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[Managing 24x7 Azure cloud support for 40 customers, while also supporting the ITIL audit.-True]",
+   "outcome": "passed",
+   "run_id": "20261230T210049Z-b395c9"
   },
   "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[new0-True]": {
    "acceptance": null,
-   "at": "2026-12-30T20:54:23+00:00",
-   "duration_s": 0.038,
+   "at": "2026-12-30T20:58:46+00:00",
+   "duration_s": 0.001,
    "evidence": "local",
    "nodeid": "tests/unit/test_claims.py::test_a_reworded_line_may_say_no_more_than_its_draft[new0-True]",
    "outcome": "passed",
-   "run_id": "20261230T205355Z-d1b919"
+   "run_id": "20261230T205758Z-249432"
   },
   "tests/unit/test_claims.py::test_a_verb_hidden_inside_another_word_is_still_a_new_claim": {
    "acceptance": null,
-   "at": "2026-12-30T20:54:23+00:00",
+   "at": "2026-12-30T21:01:12+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_claims.py::test_a_verb_hidden_inside_another_word_is_still_a_new_claim",
    "outcome": "passed",
-   "run_id": "20261230T205355Z-d1b919"
+   "run_id": "20261230T210049Z-b395c9"
   },
   "tests/unit/test_claims.py::test_award_in_a_resume_bullet_is_checked_against_the_linked_fact": {
    "acceptance": null,
-   "at": "2026-12-30T20:54:22+00:00",
-   "duration_s": 0.004,
+   "at": "2026-12-30T21:01:12+00:00",
+   "duration_s": 0.002,
    "evidence": "local",
    "nodeid": "tests/unit/test_claims.py::test_award_in_a_resume_bullet_is_checked_against_the_linked_fact",
    "outcome": "passed",
-   "run_id": "20261230T205355Z-d1b919"
+   "run_id": "20261230T210049Z-b395c9"
   },
   "tests/unit/test_claims.py::test_named_award_needs_a_fact_that_names_it": {
    "acceptance": null,
-   "at": "2026-12-30T20:54:22+00:00",
-   "duration_s": 0.062,
+   "at": "2026-12-30T21:01:12+00:00",
+   "duration_s": 0.067,
    "evidence": "local",
    "nodeid": "tests/unit/test_claims.py::test_named_award_needs_a_fact_that_names_it",
    "outcome": "passed",
-   "run_id": "20261230T205355Z-d1b919"
+   "run_id": "20261230T210049Z-b395c9"
   },
   "tests/unit/test_claims.py::test_ordinary_sentences_are_not_treated_as_awards[A well-run review is named for its outcome, not for the person who caused it.]": {
    "acceptance": null,
-   "at": "2026-12-30T20:54:23+00:00",
+   "at": "2026-12-30T21:01:12+00:00",
    "duration_s": 0.001,
    "evidence": "local",
    "nodeid": "tests/unit/test_claims.py::test_ordinary_sentences_are_not_treated_as_awards[A well-run review is named for its outcome, not for the person who caused it.]",
    "outcome": "passed",
-   "run_id": "20261230T205355Z-d1b919"
+   "run_id": "20261230T210049Z-b395c9"
   },
   "tests/unit/test_claims.py::test_ordinary_sentences_are_not_treated_as_awards[I moved the platform to Microsoft Azure and was recognised for it.]": {
    "acceptance": null,
-   "at": "2026-12-30T20:54:23+00:00",
+   "at": "2026-12-30T21:01:12+00:00",
    "duration_s": 0.001,
    "evidence": "local",
    "nodeid": "tests/unit/test_claims.py::test_ordinary_sentences_are_not_treated_as_awards[I moved the platform to Microsoft Azure and was recognised for it.]",
    "outcome": "passed",
-   "run_id": "20261230T205355Z-d1b919"
+   "run_id": "20261230T210049Z-b395c9"
   },
   "tests/unit/test_claims.py::test_ordinary_sentences_are_not_treated_as_awards[I won executive sponsorship for the programme and delivered it.]": {
    "acceptance": null,
-   "at": "2026-12-30T20:54:22+00:00",
+   "at": "2026-12-30T21:01:12+00:00",
    "duration_s": 0.001,
    "evidence": "local",
    "nodeid": "tests/unit/test_claims.py::test_ordinary_sentences_are_not_treated_as_awards[I won executive sponsorship for the programme and delivered it.]",
    "outcome": "passed",
-   "run_id": "20261230T205355Z-d1b919"
+   "run_id": "20261230T210049Z-b395c9"
   },
   "tests/unit/test_gateway_router.py::test_breaker_opens_and_recovers": {
    "acceptance": null,
-   "at": "2026-12-30T20:43:58+00:00",
-   "duration_s": 0.008,
+   "at": "2026-12-30T20:58:47+00:00",
+   "duration_s": 0.003,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_breaker_opens_and_recovers",
    "outcome": "passed",
-   "run_id": "20261230T204312Z-294a17"
+   "run_id": "20261230T205758Z-249432"
   },
   "tests/unit/test_gateway_router.py::test_budget_reservation_settles_or_is_released": {
    "acceptance": null,
-   "at": "2026-12-30T20:43:58+00:00",
-   "duration_s": 0.003,
+   "at": "2026-12-30T20:58:47+00:00",
+   "duration_s": 0.005,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_budget_reservation_settles_or_is_released",
    "outcome": "passed",
-   "run_id": "20261230T204312Z-294a17"
+   "run_id": "20261230T205758Z-249432"
   },
   "tests/unit/test_gateway_router.py::test_cancellation_releases_the_reservation": {
    "acceptance": null,
-   "at": "2026-12-30T20:43:58+00:00",
-   "duration_s": 0.002,
+   "at": "2026-12-30T20:58:47+00:00",
+   "duration_s": 0.001,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_cancellation_releases_the_reservation",
    "outcome": "passed",
-   "run_id": "20261230T204312Z-294a17"
+   "run_id": "20261230T205758Z-249432"
   },
   "tests/unit/test_gateway_router.py::test_local_rate_limit_and_stream_failover_rules": {
    "acceptance": null,
-   "at": "2026-12-30T20:43:58+00:00",
-   "duration_s": 0.009,
+   "at": "2026-12-30T20:58:47+00:00",
+   "duration_s": 0.005,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_local_rate_limit_and_stream_failover_rules",
    "outcome": "passed",
-   "run_id": "20261230T204312Z-294a17"
+   "run_id": "20261230T205758Z-249432"
   },
   "tests/unit/test_gateway_router.py::test_outbound_redaction_only_for_non_local_destinations": {
    "acceptance": null,
-   "at": "2026-12-30T20:43:58+00:00",
-   "duration_s": 0.009,
+   "at": "2026-12-30T20:58:47+00:00",
+   "duration_s": 0.003,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_outbound_redaction_only_for_non_local_destinations",
    "outcome": "passed",
-   "run_id": "20261230T204312Z-294a17"
+   "run_id": "20261230T205758Z-249432"
   },
   "tests/unit/test_gateway_router.py::test_prompt_values_cannot_escape_their_data_tag": {
    "acceptance": null,
-   "at": "2026-12-30T20:43:58+00:00",
-   "duration_s": 0.006,
+   "at": "2026-12-30T20:58:47+00:00",
+   "duration_s": 0.001,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_prompt_values_cannot_escape_their_data_tag",
    "outcome": "passed",
-   "run_id": "20261230T204312Z-294a17"
+   "run_id": "20261230T205758Z-249432"
   },
   "tests/unit/test_gateway_router.py::test_retry_then_success_and_no_retry_on_auth": {
    "acceptance": null,
-   "at": "2026-12-30T20:43:58+00:00",
-   "duration_s": 0.004,
+   "at": "2026-12-30T20:58:47+00:00",
+   "duration_s": 0.006,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_retry_then_success_and_no_retry_on_auth",
    "outcome": "passed",
-   "run_id": "20261230T204312Z-294a17"
+   "run_id": "20261230T205758Z-249432"
   },
   "tests/unit/test_gateway_router.py::test_route_ordering": {
    "acceptance": null,
-   "at": "2026-12-30T20:43:58+00:00",
+   "at": "2026-12-30T20:58:47+00:00",
    "duration_s": 0.0,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_route_ordering",
    "outcome": "passed",
-   "run_id": "20261230T204312Z-294a17"
+   "run_id": "20261230T205758Z-249432"
   },
   "tests/unit/test_gateway_router.py::test_timeout_and_deadline": {
    "acceptance": null,
-   "at": "2026-12-30T20:43:58+00:00",
-   "duration_s": 0.003,
+   "at": "2026-12-30T20:58:47+00:00",
+   "duration_s": 0.004,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_timeout_and_deadline",
    "outcome": "passed",
-   "run_id": "20261230T204312Z-294a17"
+   "run_id": "20261230T205758Z-249432"
   },
   "tests/unit/test_mail_fetch.py::test_a_new_imap_connection_never_reads_the_whole_history": {
    "acceptance": null,
-   "at": "2026-12-30T20:43:58+00:00",
+   "at": "2026-12-30T20:58:47+00:00",
    "duration_s": 0.008,
    "evidence": "mock",
    "nodeid": "tests/unit/test_mail_fetch.py::test_a_new_imap_connection_never_reads_the_whole_history",
    "outcome": "passed",
-   "run_id": "20261230T204312Z-294a17"
+   "run_id": "20261230T205758Z-249432"
   },
   "tests/unit/test_packaging_render.py::test_cargo_accepts_the_committed_rust_lockfile": {
    "acceptance": null,
@@ -3370,8 +3414,8 @@
   },
   "tests/unit/test_packaging_render.py::test_chart_lints_and_renders_in_each_configuration": {
    "acceptance": null,
-   "at": "2026-12-30T19:26:18+00:00",
-   "duration_s": 4.663,
+   "at": "2026-12-30T20:58:54+00:00",
+   "duration_s": 6.333,
    "evidence": "local",
    "nodeid": "tests/unit/test_packaging_render.py::test_chart_lints_and_renders_in_each_configuration",
    "notes": {
@@ -3389,25 +3433,25 @@
     "installed_in_a_cluster": false
    },
    "outcome": "passed",
-   "run_id": "20261230T192548Z-c306db"
+   "run_id": "20261230T205758Z-249432"
   },
   "tests/unit/test_packaging_render.py::test_chart_refuses_managed_services_it_could_not_reach": {
    "acceptance": null,
-   "at": "2026-12-30T19:26:21+00:00",
-   "duration_s": 2.798,
+   "at": "2026-12-30T20:58:57+00:00",
+   "duration_s": 3.068,
    "evidence": "local",
    "nodeid": "tests/unit/test_packaging_render.py::test_chart_refuses_managed_services_it_could_not_reach",
    "outcome": "passed",
-   "run_id": "20261230T192548Z-c306db"
+   "run_id": "20261230T205758Z-249432"
   },
   "tests/unit/test_packaging_render.py::test_chart_starts_the_containers_the_way_the_tested_stack_does": {
    "acceptance": null,
-   "at": "2026-12-30T19:26:22+00:00",
-   "duration_s": 1.043,
+   "at": "2026-12-30T20:58:58+00:00",
+   "duration_s": 0.968,
    "evidence": "local",
    "nodeid": "tests/unit/test_packaging_render.py::test_chart_starts_the_containers_the_way_the_tested_stack_does",
    "outcome": "passed",
-   "run_id": "20261230T192548Z-c306db"
+   "run_id": "20261230T205758Z-249432"
   },
   "tests/unit/test_packaging_render.py::test_plain_manifests_build_with_kubectl_and_agree_with_the_chart": {
    "acceptance": null,

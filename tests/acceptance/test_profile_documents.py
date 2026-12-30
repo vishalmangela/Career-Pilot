@@ -507,14 +507,14 @@ async def test_a_model_may_reword_a_resume_and_a_letter_but_adds_nothing(api, sa
     async def model(ctx, agent_key, prompt_key, variables, **kw):
         assert kw["sensitive"] is True
         lines = variables["draft"].split("\n")
-        lines[0] = "- " + lines[0].rstrip(".") + ", as recorded."
+        lines[0] = "- " + lines[0].rstrip(".") + ", in this role."
         lines[1] = lines[1].rstrip(".") + ", winning 97% praise from Contoso."
         return gateway.ModelOutcome(used=True, text="\n".join(lines), provider="public", prompt_version=prompt_key)
 
     monkeypatch.setattr(gateway, "model_call", model)
     r = (await api.post("/studio/resumes", {"variant_key": "cloud_ops_head"}))["revision"]
     before, after = ([c["text"] for c in [*x["highlights"], *[b for role in x["experience"] for b in role["bullets"]]]] for x in (plain, r["content"]))
-    assert after[0] == before[0].rstrip(".") + ", as recorded." and after[1:] == before[1:] and r["export_status"] == "ok"
+    assert after[0] == before[0].rstrip(".") + ", in this role." and after[1:] == before[1:] and r["export_status"] == "ok"
     letter = (await api.post("/studio/letters", {"job_id": job["id"]}))["revision"]["content"]
     was, now = ([p["text"] for p in x["paragraphs"]] for x in (plain_letter, letter))
     assert sum(a != b for a, b in zip(was, now, strict=True)) == 1 and "Contoso" not in str(now)
