@@ -3,6 +3,8 @@
 # CP_SITE_ADDRESS decides how TLS is handled:
 #   :80                      plain HTTP. For a single machine (published on 127.0.0.1) or behind a load balancer
 #                            that already terminates TLS.
+#   192.168.1.20             a private address: Caddy issues the certificate itself, so every browser warns until the
+#                            person accepts it or trusts Caddy's local authority.
 #   careerpilot.example.com  Caddy obtains and renews a certificate for that name and redirects HTTP to HTTPS.
 #                            Ports 80 and 443 must be reachable from the internet and the DNS record must point
 #                            at this host. Use it together with compose.tls.yml, which publishes port 443.
@@ -12,6 +14,8 @@
 # client cannot choose the address the API rate-limits and audits.
 {
 	admin 127.0.0.1:2019
+	# browsers send no server name for a bare IP address, so the certificate is chosen by this name
+	default_sni {$CP_SITE_ADDRESS:localhost}
 	servers {
 		trusted_proxies static {$CP_TRUSTED_PROXIES:127.0.0.1/32}
 	}

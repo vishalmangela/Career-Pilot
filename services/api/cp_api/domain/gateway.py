@@ -47,6 +47,7 @@ from .runs import agent_settings
 PRIVACY = ("local", "private_cloud", "public_cloud")
 AUTH_TYPES = ("bearer", "api_key", "none", "sigv4", "oauth")
 # changing any of these changes where data goes, so an earlier destination approval no longer applies
+SENSITIVE_KEY = "sensitive_approved"  # kept in ``extra``; only approve_destination may write it
 DESTINATION_FIELDS = ("kind", "endpoint", "region", "privacy", "deployment", "extra")
 BUILTIN_NAME = "built-in"
 RESERVATION_TTL = timedelta(minutes=10)
@@ -145,7 +146,8 @@ def to_config(row: m.Provider, credential: str | None = None) -> ProviderConfig:
         rate_limit_rpm=row.rate_limit_rpm, price_in_per_mtok=row.price_in_per_mtok,
         price_out_per_mtok=row.price_out_per_mtok, currency=row.currency, budget_daily=row.budget_daily,
         budget_monthly=row.budget_monthly, privacy=row.privacy,  # type: ignore[arg-type]
-        destination_approved=row.data_destination_approved, enabled=row.enabled, priority=row.priority,
+        destination_approved=row.data_destination_approved,
+        sensitive_approved=row.data_destination_approved and (row.extra or {}).get(SENSITIVE_KEY) is True, enabled=row.enabled, priority=row.priority,
         routes=list(row.routes or []), quality_tier=row.quality_tier, latency_tier=row.latency_tier,
         extra=dict(row.extra or {}))
 
@@ -160,6 +162,11 @@ def _origin(url: str | None) -> str:
 # setting names that carry a credential ("input_tokens" in a REST mapping is not one)
 _CREDENTIAL_KEY = re.compile(r"(?i)(^|[_\-. ])(api[_-]?key|secret|password|passwd|authorization|bearer|credentials?|"
                              r"private[_-]?key|access[_-]?key|token|cookie)$")
+
+
+def _no_self_approval(extra: dict[str, Any] | None) -> None:
+    if SENSITIVE_KEY in (extra or {}):
+        raise Unprocessable("sending personal data is allowed through the destination approval only")
 
 
 def _secretish(value: Any, path: str = "extra") -> list[str]:
@@ -310,7 +317,8 @@ def provider_view(row: m.Provider) -> dict[str, Any]:
         "rate_limit_rpm": row.rate_limit_rpm, "price_in_per_mtok": row.price_in_per_mtok,
         "price_out_per_mtok": row.price_out_per_mtok, "currency": row.currency, "budget_daily": row.budget_daily,
         "budget_monthly": row.budget_monthly, "privacy": row.privacy,
-        "data_destination_approved": row.data_destination_approved, "enabled": row.enabled, "priority": row.priority,
+        "data_destination_approved": row.data_destination_approved,
+        "sensitive_approved": row.data_destination_approved and (row.extra or {}).get(SENSITIVE_KEY) is True, "enabled": row.enabled, "priority": row.priority,
         "routes": list(row.routes or []), "quality_tier": row.quality_tier, "latency_tier": row.latency_tier,
         "extra": row.extra or {}, "capabilities": cls.capabilities.as_dict() if cls else {},
         "docs": cls.docs if cls else None, "last_health": health,
@@ -338,6 +346,7 @@ async def list_providers(ctx: Ctx) -> list[dict[str, Any]]:
 async def create_provider(ctx: Ctx, body: ProviderIn) -> dict[str, Any]:
     ctx.require(Role.ADMIN)
     data = body.model_dump()
+    _no_self_approval(data["extra"])
     await _validate(data)
     await _check_secret(ctx, body.secret_ref_id)
     exists = (await ctx.db.execute(select(m.Provider.id).where(m.Provider.tenant_id == ctx.tenant_id,
@@ -359,6 +368,7 @@ async def update_provider(ctx: Ctx, provider_id: uuid.UUID | str, body: Provider
     ctx.require(Role.ADMIN)
     row = await _row(ctx, provider_id, lock=True)
     changes = body.model_dump(exclude_unset=True)
+    _no_self_approval(changes.get("extra"))
     if "name" in changes and changes["name"] != row.name:
         clash = (await ctx.db.execute(select(m.Provider.id).where(
             m.Provider.tenant_id == ctx.tenant_id, m.Provider.name == changes["name"]))).scalar_one_or_none()
@@ -376,6 +386,7 @@ async def update_provider(ctx: Ctx, provider_id: uuid.UUID | str, body: Provider
         row.data_destination_approved = False  # the approval was for the previous destination
     if moved:
         row.last_health = {}
+        row.extra = {k: v for k, v in (row.extra or {}).items() if k != SENSITIVE_KEY}
     await ctx.db.flush()
     await audit(ctx, "provider.updated", "provider", row.id,
                 {"fields": sorted(changes), "destination_approval_voided": bool(moved)})
@@ -391,16 +402,19 @@ async def delete_provider(ctx: Ctx, provider_id: uuid.UUID | str) -> None:
     await ctx.db.flush()
 
 
-async def approve_destination(ctx: Ctx, provider_id: uuid.UUID | str, approved: bool) -> dict[str, Any]:
-    """Record a human administrator's decision that candidate data may be sent to this destination."""
+async def approve_destination(ctx: Ctx, provider_id: uuid.UUID | str, approved: bool, sensitive: bool = False) -> dict[str, Any]:
+    """Record a human administrator's decision that candidate data may be sent to this destination.
+
+    ``sensitive`` is a second, separate decision: whether personal career data may go to a public service."""
     ctx.require(Role.ADMIN)
     if not ctx.human:
         raise Forbidden("only a signed-in administrator can approve a data destination")
     row = await _row(ctx, provider_id, lock=True)
     row.data_destination_approved = bool(approved)
+    row.extra = {**{k: v for k, v in (row.extra or {}).items() if k != SENSITIVE_KEY}, **({SENSITIVE_KEY: True} if approved and sensitive else {})}
     await ctx.db.flush()
     await audit(ctx, "provider.destination_approved" if approved else "provider.destination_revoked", "provider", row.id,
-                {"name": row.name, "privacy": row.privacy, "endpoint": endpoint_of(to_config(row)),
+                {"name": row.name, "privacy": row.privacy, "sensitive": bool(approved and sensitive), "endpoint": endpoint_of(to_config(row)),
                  "origins": origins_of(to_config(row))})
     await ctx.db.refresh(row)
     return provider_view(row)

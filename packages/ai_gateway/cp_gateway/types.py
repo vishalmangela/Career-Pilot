@@ -142,6 +142,7 @@ class ProviderConfig:
     budget_monthly: float | None = None
     privacy: Privacy = "public_cloud"
     destination_approved: bool = False
+    sensitive_approved: bool = False  # a person also allowed personal career data at this public destination
     enabled: bool = True
     priority: int = 100
     routes: list[str] = field(default_factory=list)  # empty = any route

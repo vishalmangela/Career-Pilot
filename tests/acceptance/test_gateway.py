@@ -264,3 +264,18 @@ async def test_provider_settings_are_tenant_scoped_and_role_checked(api, make_us
     r = await other.request("POST", "/providers", json={"name": "x", "kind": "openai", "model": "m", "secret_ref_id": mine["secret_ref_id"]})
     assert r.status_code == 422  # a secret reference of another tenant cannot be attached
     assert helpers.SANDBOX_CREDENTIAL not in str(await other.get("/providers"))
+
+
+async def test_personal_data_reaches_a_public_service_only_after_its_own_approval(api, sandbox):
+    p = await add_provider(api, sandbox, "primary")
+    ask = {"prompt": "Summarise my notice period.", "sensitive": True}
+    where = f"/providers/{p['id']}"
+    assert (await api.request("POST", "/providers/generate", json=ask)).status_code == 503  # approved, but not for this
+    # the decision cannot be slipped in through the settings
+    assert (await api.request("PATCH", where, json={"extra": {"sensitive_approved": True}})).status_code == 422
+    assert (await api.post(f"{where}/destination", {"approved": True, "sensitive": True}))["sensitive_approved"] is True
+    assert (await api.post("/providers/generate", ask))["provider"] == "primary"
+    # another region is another destination: both approvals end
+    assert (await api.patch(where, {"region": "elsewhere"}))["sensitive_approved"] is False
+    assert (await api.post(f"{where}/destination", {"approved": True}))["sensitive_approved"] is False
+    assert (await api.request("POST", "/providers/generate", json=ask)).status_code == 503

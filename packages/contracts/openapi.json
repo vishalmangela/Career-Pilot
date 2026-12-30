@@ -4374,6 +4374,11 @@
      "approved": {
       "title": "Approved",
       "type": "boolean"
+     },
+     "sensitive": {
+      "default": false,
+      "title": "Sensitive",
+      "type": "boolean"
      }
     },
     "required": [

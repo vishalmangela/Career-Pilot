@@ -118,6 +118,7 @@ never commit it.
 | --- | --- |
 | Use on this machine only (default) | nothing: plain HTTP on `127.0.0.1:4100` |
 | Public host, certificates handled by the stack | `CP_SITE_ADDRESS=cp.example.com`, `CP_PUBLIC_URL=https://cp.example.com`; DNS record pointing at the host; ports 80 and 443 open. The scripts add `compose.tls.yml`: Caddy obtains and renews a Let's Encrypt certificate, redirects HTTP to HTTPS, and the session cookie becomes HTTPS-only. |
+| A private address on the local network | `CP_SITE_ADDRESS=192.168.1.20`, `CP_PUBLIC_URL=https://192.168.1.20`, `CP_COOKIE_SECURE=true`, `CP_HTTPS_BIND=192.168.1.20:443`. Caddy issues the certificate itself: the connection is encrypted, but browsers warn until its local authority is trusted. |
 | TLS terminated in front (cloud load balancer, existing reverse proxy) | `CP_HTTP_BIND=0.0.0.0:4100` (or a private address), `CP_PUBLIC_URL=https://...`, `CP_COOKIE_SECURE=true`, `CP_TRUSTED_PROXIES=<the proxy's network>` so the client address in rate limits and the audit trail is the real one |
 
 `CP_PUBLIC_URL` must equal the address in the browser exactly; sign-in callbacks and the cross-origin check

@@ -9,6 +9,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Badge, EmptyState, Evidence, Notice, QueryState } from "@/components/ui/feedback";
 import { Checkbox, Field, Input, Select } from "@/components/ui/form";
 import { KeyValue, Section, Strip } from "@/components/ui/layout";
+import { QuickConnect } from "./quick-connect";
 import { fmtDateTime, fmtMs, humanize, type Rec } from "@/lib/utils";
 
 const PRIVACY_TEXT: Record<string, string> = { local: "Stays on this machine", private_cloud: "Private cloud you control", public_cloud: "Public cloud service" };
@@ -187,7 +188,7 @@ function ProviderRow({ p, onEdit }: { p: Rec; onEdit: () => void }) {
             {p.model ? `, model ${p.model}` : ""}, {PRIVACY_TEXT[p.privacy] ?? humanize(p.privacy)}. Sends to {p.effective_endpoint ?? "no address set"}.
           </p>
           <p className="text-sm text-ink-2">
-            Credential {p.has_credential ? "set" : "not set"}. {local ? "Local destination: no approval needed." : p.data_destination_approved ? "Destination approved." : "Destination not approved: no candidate data is sent there."}
+            Credential {p.has_credential ? "set" : "not set"}. {local ? "Local destination: no approval needed." : p.data_destination_approved ? `Destination approved${p.sensitive_approved || p.privacy !== "public_cloud" ? "" : ", but not for personal career details"}.` : "Destination not approved: no candidate data is sent there."}
           </p>
           {health.checked_at || health.ok !== undefined ? (
             <p className="text-sm" data-testid="provider-health">
@@ -303,9 +304,9 @@ export function Providers() {
           {catalog.data.model_calls === "sandbox" ? "Calls go to the bundled simulator only. No real provider is contacted and nothing is charged." : catalog.data.model_calls === "disabled" ? "No model is called. Everything is composed by the built-in rules." : "Calls reach the real providers you enable and approve below."}
         </Notice>
       ) : null}
+      <QuickConnect />
       <Section
         title="Model providers"
-        className="mt-0"
         lead={
           <>
             A provider is used only when it is switched on, has what it needs, and (outside this machine) its data destination is approved. Credentials are kept as secret references under <Link href="/settings?tab=secrets">Settings</Link>.

@@ -5027,6 +5027,11 @@ export interface components {
         cp_api__routers__gateway__ApprovalIn: {
             /** Approved */
             approved: boolean;
+            /**
+             * Sensitive
+             * @default false
+             */
+            sensitive: boolean;
         };
         /** CompareIn */
         cp_api__routers__gateway__CompareIn: {

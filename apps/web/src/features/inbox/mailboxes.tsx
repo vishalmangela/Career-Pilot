@@ -25,13 +25,15 @@ function SmtpDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: b
       },
     },
   );
+  const setAddress = (address: string) =>
+    setF((v) => ({ ...v, address, username: address, ...(/@(gmail|googlemail)\.com$/i.test(address) ? { smtp_host: "smtp.gmail.com", imap_host: "imap.gmail.com" } : {}) }));
   const set = (k: keyof typeof blank) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
       title="Connect a mailbox with SMTP and IMAP"
-      description="The password is stored encrypted and is never shown again or written to logs. Use an app password if your provider offers one."
+      description="The password is stored encrypted and is never shown again or written to logs. For Gmail, enter your address and an app password from your Google Account; the servers fill in by themselves. Mail of the last 14 days and new mail in the inbox is read."
       footer={
         <>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
@@ -44,7 +46,7 @@ function SmtpDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: b
       }
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Email address" className="sm:col-span-2">{(p) => <Input {...p} type="email" value={f.address} onChange={set("address")} autoComplete="off" />}</Field>
+        <Field label="Email address" className="sm:col-span-2">{(p) => <Input {...p} type="email" value={f.address} onChange={(e) => setAddress(e.target.value)} autoComplete="off" />}</Field>
         <Field label="Outgoing server (SMTP)">{(p) => <Input {...p} value={f.smtp_host} onChange={set("smtp_host")} />}</Field>
         <Field label="Port">{(p) => <Input {...p} inputMode="numeric" value={f.smtp_port} onChange={set("smtp_port")} />}</Field>
         <Field label="Encryption">

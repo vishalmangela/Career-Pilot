@@ -122,6 +122,8 @@ async def test_accepting_a_resume_fills_the_profile_in_one_step(api, make_user):
     assert (await other.get("/profile/preferences"))["target_roles"] == ["My own choice"]
 
     # verified facts outlive the deleted file; the stricter label of the new upload still reaches them
+    kept = next(f for f in await other.get("/profile/facts") if f["status"] == "verified")
+    await other.patch(f"/profile/facts/{kept['id']}", {"confidentiality": "public"})  # an edit changes the stored hash
     await other.delete(f"/profile/documents/{first['document']['id']}")
     await send(other, confidentiality="confidential")
     facts = await other.get("/profile/facts")

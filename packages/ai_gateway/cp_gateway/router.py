@@ -207,7 +207,7 @@ class Gateway:
             return "local_host_not_allowed"
         if not p.is_local and not p.destination_approved:
             return "destination_not_approved"
-        if sensitive and p.privacy == "public_cloud":
+        if sensitive and p.privacy == "public_cloud" and not p.sensitive_approved:
             return "sensitive_data_public_destination"
         if self.external_mode != "live" and p.kind != "builtin":
             if self.external_mode == "disabled" and not p.is_local:

@@ -1,22 +1,6 @@
 {
  "runs": [
   {
-   "at": "2026-12-24T20:17:42+00:00",
-   "command": "pytest tests/acceptance/test_live_audio.py tests/acceptance/test_profile_documents.py tests/acceptance/test_applications.py tests/acceptance/test_interview.py tests/acceptance/test_latency.py tests/acceptance/test_security_privacy.py tests/acceptance/test_end_to_end.py tests/load -k test_34_ or test_44_ or test_45_ or test_03_ or test_05_ or test_12_ or test_13_ or test_16_ or test_interview or test_latency or test_security_privacy or test_end_to_end or test_load -q -p no:cacheprovider --durations=25 -rs",
-   "counts": {
-    "failed": 23,
-    "passed": 10
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "revision": "faec0d3+changes",
-   "run_id": "20261224T195746Z-7970a2",
-   "scope": "partial",
-   "venue": "host"
-  },
-  {
    "at": "2026-12-24T21:08:02+00:00",
    "command": "pytest tests/unit/test_claims.py tests/acceptance/test_live_audio.py tests/acceptance/test_profile_documents.py tests/acceptance/test_applications.py tests/acceptance/test_interview.py tests/acceptance/test_latency.py tests/acceptance/test_security_privacy.py tests/acceptance/test_end_to_end.py -k test_claims or test_44_ or test_45_ or test_03_ or test_05_ or test_12_ or test_13_ or test_16_ or test_32_ or test_40_ or test_41_ or test_17_ or test_49_ or test_50_ or test_51_ or test_52_ or test_54_ or test_18_ or test_46_ or test_security_privacy or test_end_to_end -q -p no:cacheprovider --durations=10 -rs",
    "counts": {
@@ -650,6 +634,22 @@
    "run_id": "20261230T183731Z-24409f",
    "scope": "partial",
    "venue": "host"
+  },
+  {
+   "at": "2026-12-30T19:03:32+00:00",
+   "command": "pytest tests/unit/test_mail_fetch.py tests/unit/test_gateway_router.py tests/acceptance/test_gateway.py tests/acceptance/test_profile_documents.py -q -p no:cacheprovider",
+   "counts": {
+    "passed": 22
+   },
+   "exit_status": 0,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "results_of_removed_tests_dropped": 0,
+   "revision": "2b4265e+changes",
+   "run_id": "20261230T185756Z-615205",
+   "scope": "partial",
+   "venue": "host"
   }
  ],
  "tests": {
@@ -1045,8 +1045,8 @@
   },
   "tests/acceptance/test_gateway.py::test_07_provider_capabilities_and_connection_checks": {
    "acceptance": 7,
-   "at": "2026-12-25T18:48:53+00:00",
-   "duration_s": 17.561,
+   "at": "2026-12-30T19:00:38+00:00",
+   "duration_s": 101.682,
    "evidence": "sandbox",
    "nodeid": "tests/acceptance/test_gateway.py::test_07_provider_capabilities_and_connection_checks",
    "notes": {
@@ -1054,44 +1054,44 @@
     "connection_checks": {
      "p-claude": {
       "evidence": "sandbox",
-      "latency_ms": 29,
+      "latency_ms": 14,
       "via": "model_discovery"
      },
      "p-cohere": {
       "evidence": "sandbox",
-      "latency_ms": 11,
+      "latency_ms": 5,
       "via": "generate"
      },
      "p-gemini": {
       "evidence": "sandbox",
-      "latency_ms": 11,
+      "latency_ms": 5,
       "via": "model_discovery"
      },
      "p-ollama": {
       "evidence": "sandbox",
-      "latency_ms": 12,
+      "latency_ms": 8,
       "via": "model_discovery"
      },
      "p-openai": {
       "evidence": "sandbox",
-      "latency_ms": 9,
+      "latency_ms": 10,
       "via": "model_discovery"
      },
      "p-rest": {
       "evidence": "sandbox",
-      "latency_ms": 11,
+      "latency_ms": 5,
       "via": "model_discovery"
      }
     },
     "kinds": 20
    },
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T185756Z-615205"
   },
   "tests/acceptance/test_gateway.py::test_08_failover_only_to_permitted_providers": {
    "acceptance": 8,
-   "at": "2026-12-25T18:49:01+00:00",
-   "duration_s": 7.547,
+   "at": "2026-12-30T19:00:57+00:00",
+   "duration_s": 18.508,
    "evidence": "sandbox",
    "nodeid": "tests/acceptance/test_gateway.py::test_08_failover_only_to_permitted_providers",
    "notes": {
@@ -1099,12 +1099,12 @@
     "usage_rows": 22
    },
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T185756Z-615205"
   },
   "tests/acceptance/test_gateway.py::test_09_local_only_blocks_cloud_requests": {
    "acceptance": 9,
-   "at": "2026-12-25T18:49:02+00:00",
-   "duration_s": 0.853,
+   "at": "2026-12-30T19:01:02+00:00",
+   "duration_s": 4.278,
    "evidence": "sandbox",
    "nodeid": "tests/acceptance/test_gateway.py::test_09_local_only_blocks_cloud_requests",
    "notes": {
@@ -1112,16 +1112,25 @@
     "cloud_requests_while_local_only": 0
    },
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T185756Z-615205"
+  },
+  "tests/acceptance/test_gateway.py::test_personal_data_reaches_a_public_service_only_after_its_own_approval": {
+   "acceptance": null,
+   "at": "2026-12-30T19:01:07+00:00",
+   "duration_s": 1.349,
+   "evidence": "local",
+   "nodeid": "tests/acceptance/test_gateway.py::test_personal_data_reaches_a_public_service_only_after_its_own_approval",
+   "outcome": "passed",
+   "run_id": "20261230T185756Z-615205"
   },
   "tests/acceptance/test_gateway.py::test_provider_settings_are_tenant_scoped_and_role_checked": {
    "acceptance": null,
-   "at": "2026-12-25T18:49:03+00:00",
-   "duration_s": 0.518,
+   "at": "2026-12-30T19:01:05+00:00",
+   "duration_s": 1.966,
    "evidence": "sandbox",
    "nodeid": "tests/acceptance/test_gateway.py::test_provider_settings_are_tenant_scoped_and_role_checked",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T185756Z-615205"
   },
   "tests/acceptance/test_interview.py::test_17_mock_interview_with_coaching_feedback": {
    "acceptance": 17,
@@ -2194,8 +2203,8 @@
   },
   "tests/acceptance/test_profile_documents.py::test_01_resume_facts_trace_to_their_source_pages": {
    "acceptance": 1,
-   "at": "2026-12-30T18:38:33+00:00",
-   "duration_s": 9.588,
+   "at": "2026-12-30T19:01:33+00:00",
+   "duration_s": 26.096,
    "evidence": "local",
    "nodeid": "tests/acceptance/test_profile_documents.py::test_01_resume_facts_trace_to_their_source_pages",
    "notes": {
@@ -2208,12 +2217,12 @@
     "pages": 2
    },
    "outcome": "passed",
-   "run_id": "20261230T183731Z-24409f"
+   "run_id": "20261230T185756Z-615205"
   },
   "tests/acceptance/test_profile_documents.py::test_02_conflicting_employment_dates_are_flagged": {
    "acceptance": 2,
-   "at": "2026-12-30T18:38:54+00:00",
-   "duration_s": 8.115,
+   "at": "2026-12-30T19:02:12+00:00",
+   "duration_s": 12.247,
    "evidence": "local",
    "nodeid": "tests/acceptance/test_profile_documents.py::test_02_conflicting_employment_dates_are_flagged",
    "notes": {
@@ -2230,12 +2239,12 @@
     "open_before": 5
    },
    "outcome": "passed",
-   "run_id": "20261230T183731Z-24409f"
+   "run_id": "20261230T185756Z-615205"
   },
   "tests/acceptance/test_profile_documents.py::test_03_jd_scores_are_reproducible_including_unknown_and_hard_gate_cases": {
    "acceptance": 3,
-   "at": "2026-12-30T18:39:13+00:00",
-   "duration_s": 18.619,
+   "at": "2026-12-30T19:02:34+00:00",
+   "duration_s": 20.317,
    "evidence": "local",
    "nodeid": "tests/acceptance/test_profile_documents.py::test_03_jd_scores_are_reproducible_including_unknown_and_hard_gate_cases",
    "notes": {
@@ -2260,12 +2269,12 @@
     }
    },
    "outcome": "passed",
-   "run_id": "20261230T183731Z-24409f"
+   "run_id": "20261230T185756Z-615205"
   },
   "tests/acceptance/test_profile_documents.py::test_04_five_distinct_role_variants_from_one_profile": {
    "acceptance": 4,
-   "at": "2026-12-30T18:39:33+00:00",
-   "duration_s": 19.629,
+   "at": "2026-12-30T19:02:50+00:00",
+   "duration_s": 15.503,
    "evidence": "local",
    "nodeid": "tests/acceptance/test_profile_documents.py::test_04_five_distinct_role_variants_from_one_profile",
    "notes": {
@@ -2290,12 +2299,12 @@
     ]
    },
    "outcome": "passed",
-   "run_id": "20261230T183731Z-24409f"
+   "run_id": "20261230T185756Z-615205"
   },
   "tests/acceptance/test_profile_documents.py::test_05_unsupported_personal_claims_are_rejected": {
    "acceptance": 5,
-   "at": "2026-12-30T18:39:47+00:00",
-   "duration_s": 13.293,
+   "at": "2026-12-30T19:03:04+00:00",
+   "duration_s": 13.071,
    "evidence": "local",
    "nodeid": "tests/acceptance/test_profile_documents.py::test_05_unsupported_personal_claims_are_rejected",
    "notes": {
@@ -2310,12 +2319,12 @@
     ]
    },
    "outcome": "passed",
-   "run_id": "20261230T183731Z-24409f"
+   "run_id": "20261230T185756Z-615205"
   },
   "tests/acceptance/test_profile_documents.py::test_06_pdf_and_docx_extraction_and_layout_are_compared": {
    "acceptance": 6,
-   "at": "2026-12-30T18:39:57+00:00",
-   "duration_s": 9.683,
+   "at": "2026-12-30T19:03:32+00:00",
+   "duration_s": 27.725,
    "evidence": "local",
    "nodeid": "tests/acceptance/test_profile_documents.py::test_06_pdf_and_docx_extraction_and_layout_are_compared",
    "notes": {
@@ -2326,16 +2335,16 @@
     "uploaded_formats_agree": 9
    },
    "outcome": "passed",
-   "run_id": "20261230T183731Z-24409f"
+   "run_id": "20261230T185756Z-615205"
   },
   "tests/acceptance/test_profile_documents.py::test_accepting_a_resume_fills_the_profile_in_one_step": {
    "acceptance": null,
-   "at": "2026-12-30T18:38:45+00:00",
-   "duration_s": 12.095,
+   "at": "2026-12-30T19:01:59+00:00",
+   "duration_s": 25.104,
    "evidence": "local",
    "nodeid": "tests/acceptance/test_profile_documents.py::test_accepting_a_resume_fills_the_profile_in_one_step",
    "outcome": "passed",
-   "run_id": "20261230T183731Z-24409f"
+   "run_id": "20261230T185756Z-615205"
   },
   "tests/acceptance/test_security_privacy.py::test_21_cross_user_and_cross_tenant_access_is_denied": {
    "acceptance": 21,
@@ -3130,84 +3139,93 @@
   },
   "tests/unit/test_gateway_router.py::test_breaker_opens_and_recovers": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:03+00:00",
-   "duration_s": 0.007,
+   "at": "2026-12-30T18:58:35+00:00",
+   "duration_s": 0.005,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_breaker_opens_and_recovers",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T185756Z-615205"
   },
   "tests/unit/test_gateway_router.py::test_budget_reservation_settles_or_is_released": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:03+00:00",
-   "duration_s": 0.005,
+   "at": "2026-12-30T18:58:35+00:00",
+   "duration_s": 0.004,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_budget_reservation_settles_or_is_released",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T185756Z-615205"
   },
   "tests/unit/test_gateway_router.py::test_cancellation_releases_the_reservation": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:03+00:00",
-   "duration_s": 0.007,
+   "at": "2026-12-30T18:58:35+00:00",
+   "duration_s": 0.002,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_cancellation_releases_the_reservation",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T185756Z-615205"
   },
   "tests/unit/test_gateway_router.py::test_local_rate_limit_and_stream_failover_rules": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:03+00:00",
-   "duration_s": 0.009,
+   "at": "2026-12-30T18:58:35+00:00",
+   "duration_s": 0.005,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_local_rate_limit_and_stream_failover_rules",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T185756Z-615205"
   },
   "tests/unit/test_gateway_router.py::test_outbound_redaction_only_for_non_local_destinations": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:03+00:00",
-   "duration_s": 0.003,
+   "at": "2026-12-30T18:58:35+00:00",
+   "duration_s": 0.005,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_outbound_redaction_only_for_non_local_destinations",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T185756Z-615205"
   },
   "tests/unit/test_gateway_router.py::test_prompt_values_cannot_escape_their_data_tag": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:04+00:00",
+   "at": "2026-12-30T18:58:35+00:00",
    "duration_s": 0.0,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_prompt_values_cannot_escape_their_data_tag",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T185756Z-615205"
   },
   "tests/unit/test_gateway_router.py::test_retry_then_success_and_no_retry_on_auth": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:03+00:00",
-   "duration_s": 0.019,
+   "at": "2026-12-30T18:58:35+00:00",
+   "duration_s": 0.007,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_retry_then_success_and_no_retry_on_auth",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T185756Z-615205"
   },
   "tests/unit/test_gateway_router.py::test_route_ordering": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:03+00:00",
+   "at": "2026-12-30T18:58:35+00:00",
    "duration_s": 0.0,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_route_ordering",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T185756Z-615205"
   },
   "tests/unit/test_gateway_router.py::test_timeout_and_deadline": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:03+00:00",
-   "duration_s": 0.004,
+   "at": "2026-12-30T18:58:35+00:00",
+   "duration_s": 0.005,
    "evidence": "mock",
    "nodeid": "tests/unit/test_gateway_router.py::test_timeout_and_deadline",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T185756Z-615205"
+  },
+  "tests/unit/test_mail_fetch.py::test_a_new_imap_connection_never_reads_the_whole_history": {
+   "acceptance": null,
+   "at": "2026-12-30T18:58:35+00:00",
+   "duration_s": 0.006,
+   "evidence": "mock",
+   "nodeid": "tests/unit/test_mail_fetch.py::test_a_new_imap_connection_never_reads_the_whole_history",
+   "outcome": "passed",
+   "run_id": "20261230T185756Z-615205"
   },
   "tests/unit/test_packaging_render.py::test_cargo_accepts_the_committed_rust_lockfile": {
    "acceptance": null,

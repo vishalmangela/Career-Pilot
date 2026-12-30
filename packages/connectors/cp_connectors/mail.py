@@ -21,7 +21,7 @@ import imaplib
 import socket
 import ssl
 from collections.abc import Awaitable, Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from email.message import EmailMessage as MimeMessage
 from email.utils import format_datetime, make_msgid, parseaddr, parsedate_to_datetime
 from typing import Any, Literal, Protocol
@@ -288,7 +288,10 @@ class SmtpImapProvider:
             validity = (box.response("UIDVALIDITY")[1] or [b""])[0]
             validity = validity.decode() if isinstance(validity, bytes) else str(validity or "")
             last = int(cursor.get("uid", 0)) if cursor.get("uidvalidity") == validity else 0
-            typ, found = box.uid("SEARCH", None, f"UID {last + 1}:*")
+            # a new connection starts with the last 14 days, as for Gmail: never the whole history of a mailbox
+            since = datetime.now(UTC) - timedelta(days=14)
+            month = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")[since.month - 1]
+            typ, found = box.uid("SEARCH", None, f"UID {last + 1}:*" if last else f"SINCE {since.day}-{month}-{since.year}")
             uids = [int(u) for u in (found[0] or b"").split() if int(u) > last][:200]
             out: list[InMessage] = []
             for uid in uids:

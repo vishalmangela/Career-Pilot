@@ -1091,3 +1091,10 @@ changelog:
       - "Found by importing real postings into a test database: a payroll role outranked the target roles, because the score rates requirements and not the field. The relevance order now puts target roles first, then the same field, and other fields are labelled. Scores and weights are unchanged."
       - "Found in review: a file stored before and uploaded again under a stricter label kept the old one, and verified facts kept it even after the file was deleted. The upload is now refused, and a stricter label reaches facts already stored and withdraws their approval where it is confidential."
       - "Found by the tests: they read the installed application's .env. With job feeds switched on there, four discovery tests sent read-only requests to the public job boards on 2026-12-31. Tests no longer read .env, and a test checks it."
+  - date: 2026-12-31
+    title: "One-step AI connection, a separate approval for personal data, HTTPS on a private address"
+    changes:
+      - "Providers has a short form: choose OpenAI or Claude, paste the key, connect. It stores the key, sets the provider and its daily limit up, approves the destination, lets the agents use it, tests it and, for OpenAI, connects speech recognition."
+      - "Personal career data still never goes to a public AI service by default. A signed-in administrator can now allow it for one provider as a separate decision; it cannot be set through the provider's settings or by an API token, and it ends when the destination changes."
+      - "A new IMAP mailbox is read from the last 14 days on. Before, the first reads started with the oldest message and would have copied the whole history. Gmail's server names fill in by themselves."
+      - "HTTPS works on a bare private address: browsers send no server name for one, so the proxy now has a default. Tried with the real proxy image; browsers warn, because the certificate comes from the proxy's own authority."

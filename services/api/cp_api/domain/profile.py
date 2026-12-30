@@ -233,19 +233,20 @@ async def extract_document(ctx: Ctx, doc_id: uuid.UUID) -> dict[str, Any]:
     async with agent_run(ctx, "profile_extraction", input={"document_id": str(doc.id), "pages": len(pages)}) as run:
         extracted = await asyncio.to_thread(
             extract_facts, [Page(p.page_no, p.text, p.ocr) for p in pages], doc_kind=doc.kind)
-        stored = {f.content_hash: f for f in (await ctx.db.execute(scoped(ctx, m.CareerFact))).scalars()}
-        existing = set(stored)
+        stored = list((await ctx.db.execute(scoped(ctx, m.CareerFact))).scalars())
+        existing = {f.content_hash for f in stored}
         order = list(Confidentiality)  # public, restricted, confidential
         created: list[m.CareerFact] = []
         for ef in extracted:
             h = hashlib.sha256(ef.content_key().encode()).hexdigest()
-            if h in existing:
-                # the stricter label wins: a fact outlives the document it was first read from
-                old = stored.get(h)
-                if old is not None and order.index(Confidentiality(old.confidentiality)) < order.index(Confidentiality(doc.confidentiality)):
+            for old in stored:
+                # the stricter label wins, also on a fact that outlived its document or whose hash changed in an edit
+                same = old.content_hash == h or (old.fact_type, old.title, old.statement) == (ef.fact_type, ef.title[:300], ef.statement)
+                if same and order.index(Confidentiality(old.confidentiality)) < order.index(Confidentiality(doc.confidentiality)):
                     await _revise(ctx, old, "read again from a document with a stricter label")
                     old.confidentiality = doc.confidentiality
                     old.disclosure_approved = old.disclosure_approved and doc.confidentiality != Confidentiality.CONFIDENTIAL
+            if h in existing:
                 continue
             existing.add(h)
             fact = m.CareerFact(

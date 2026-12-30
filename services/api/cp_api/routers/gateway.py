@@ -46,11 +46,12 @@ async def delete_provider(provider_id: uuid.UUID, ctx: Ctx = Depends(get_ctx)) -
 
 class ApprovalIn(BaseModel):
     approved: bool
+    sensitive: bool = False  # also allow personal career data at a public service
 
 
 @router.post("/providers/{provider_id}/destination")
 async def approve_destination(provider_id: uuid.UUID, body: ApprovalIn, ctx: Ctx = Depends(get_ctx)) -> dict[str, Any]:
-    return await gateway.approve_destination(ctx, provider_id, body.approved)
+    return await gateway.approve_destination(ctx, provider_id, body.approved, body.sensitive)
 
 
 @router.post("/providers/{provider_id}/test")
