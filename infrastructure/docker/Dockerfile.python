@@ -79,7 +79,7 @@ ARG CP_REVISION=unknown
 LABEL org.opencontainers.image.title="CareerPilot AI" \
       org.opencontainers.image.version="${CP_VERSION}" \
       org.opencontainers.image.revision="${CP_REVISION}" \
-      org.opencontainers.image.licenses="proprietary"
+      org.opencontainers.image.licenses="MIT"
 # HOME points at the tmpfs so libraries that want a cache directory work with a read-only root filesystem
 ENV PYTHONPATH=/app CP_DATA_DIR=/data CP_ENV=production HOME=/tmp
 USER 10001:10001
