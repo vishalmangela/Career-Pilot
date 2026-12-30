@@ -4234,6 +4234,55 @@
     "title": "Weights",
     "type": "object"
    },
+   "WordingIn": {
+    "properties": {
+     "kind": {
+      "enum": [
+       "resume",
+       "letter"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/WordingLine"
+      },
+      "maxItems": 80,
+      "minItems": 1,
+      "title": "Lines",
+      "type": "array"
+     }
+    },
+    "required": [
+     "kind",
+     "lines"
+    ],
+    "title": "WordingIn",
+    "type": "object"
+   },
+   "WordingLine": {
+    "properties": {
+     "fact_ids": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 50,
+      "title": "Fact Ids",
+      "type": "array"
+     },
+     "text": {
+      "maxLength": 2000,
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "title": "WordingLine",
+    "type": "object"
+   },
    "WorkspacePatch": {
     "properties": {
      "library_config": {
@@ -15726,6 +15775,50 @@
      }
     },
     "summary": "Variants",
+    "tags": [
+     "studio"
+    ]
+   }
+  },
+  "/api/studio/wording": {
+   "post": {
+    "description": "Suggestions for better wording from the approved AI service. Stores nothing.",
+    "operationId": "wording_api_studio_wording_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WordingIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Wording Api Studio Wording Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Wording",
     "tags": [
      "studio"
     ]

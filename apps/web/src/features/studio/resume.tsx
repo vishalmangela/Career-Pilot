@@ -8,6 +8,7 @@ import { Tabs } from "@/components/ui/dialog";
 import { Badge, Notice, QueryState, Status } from "@/components/ui/feedback";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { KeyValue, Meter, Panel } from "@/components/ui/layout";
+import { SuggestWording } from "./suggest";
 import { DocLinks } from "@/features/applications/parts";
 import { cn, fmtDate, fmtDateTime, fmtNumber, fmtPct, humanize, plural, type Rec } from "@/lib/utils";
 
@@ -274,6 +275,10 @@ export function ResumeEditor({ resumeId, content, onDone }: { resumeId: string; 
   const setLine = (key: string, i: number, text: string) => setDraft((d) => ({ ...d, [key]: (d[key] as Line[]).map((l, j) => (j === i ? { ...l, text } : l)) }));
   const setBullet = (ei: number, bi: number, text: string) =>
     setDraft((d) => ({ ...d, experience: (d.experience as Rec[]).map((e, j) => (j === ei ? { ...e, bullets: (e.bullets as Line[]).map((b, k) => (k === bi ? { ...b, text } : b)) } : e)) }));
+  const wording = [
+    ...((draft.summary ?? []) as Line[]).map((line, i) => ({ line, set: (t: string) => setLine("summary", i, t) })),
+    ...((draft.experience ?? []) as Rec[]).flatMap((e, ei) => ((e.bullets ?? []) as Line[]).map((line, bi) => ({ line, set: (t: string) => setBullet(ei, bi, t) }))),
+  ];
   return (
     <form
       className="flex flex-col gap-4"
@@ -286,6 +291,7 @@ export function ResumeEditor({ resumeId, content, onDone }: { resumeId: string; 
     >
       <Notice title="You are editing wording, not facts">Numbers, employers and dates come from your verified facts. A line that states something no verified fact supports is refused when you save.</Notice>
       {problem ? <Notice tone="alert" title={problem} /> : null}
+      <SuggestWording kind="resume" lines={wording.map((w) => w.line)} apply={(i, text) => wording[i]?.set(text)} />
       <Field label="Headline">{(p) => <Input {...p} value={draft.headline ?? ""} onChange={(e) => setDraft({ ...draft, headline: e.target.value })} data-testid="edit-headline" />}</Field>
       {((draft.summary ?? []) as Line[]).map((l, i) => (
         <Field key={i} label={`Summary line ${i + 1}`}>

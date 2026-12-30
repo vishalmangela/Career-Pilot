@@ -5,11 +5,12 @@ from __future__ import annotations
 import uuid
 from typing import Any, Literal
 
+from cp_docs.resume import Claim
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from ..core import Ctx
-from ..deps import get_ctx
+from ..deps import get_ctx, rate_limit
 from ..domain import studio
 
 router = APIRouter(prefix="/studio", tags=["studio"])
@@ -32,6 +33,23 @@ class LetterIn(BaseModel):
     job_id: uuid.UUID
     recipient_name: str | None = Field(default=None, max_length=120)
     letter_id: uuid.UUID | None = None
+
+
+class WordingLine(BaseModel):
+    text: str = Field(max_length=2000)
+    fact_ids: list[str] = Field(default_factory=list, max_length=50)
+
+
+class WordingIn(BaseModel):
+    kind: Literal["resume", "letter"]
+    lines: list[WordingLine] = Field(min_length=1, max_length=80)
+
+
+@router.post("/wording")
+async def wording(body: WordingIn, ctx: Ctx = Depends(get_ctx)) -> dict[str, Any]:
+    """Suggestions for better wording from the approved AI service. Stores nothing."""
+    await rate_limit(f"wording:{ctx.user_id}", 10, 60)
+    return await studio.suggest_wording(ctx, body.kind, [Claim(text=x.text, fact_ids=x.fact_ids) for x in body.lines])
 
 
 @router.get("/variants", dependencies=[Depends(get_ctx)])  # a catalogue, but only for people who are signed in

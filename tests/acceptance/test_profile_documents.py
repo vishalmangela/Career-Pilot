@@ -483,40 +483,31 @@ async def test_06_pdf_and_docx_extraction_and_layout_are_compared(api, make_user
                   uploaded_formats_agree=len(essentials(fa)))
 
 
-async def test_a_model_may_reword_a_resume_and_a_letter_but_adds_nothing(api, sandbox, monkeypatch):
+async def test_wording_suggestions_are_checked_and_never_stored(api, sandbox, monkeypatch):
     from cp_api.domain import gateway
 
     await h.onboard(api)
-    job = await h.import_jd(api)
-    plain = (await api.post("/studio/resumes", {"variant_key": "cloud_ops_head"}))["revision"]["content"]
-    plain_letter = (await api.post("/studio/letters", {"job_id": job["id"]}))["revision"]["content"]
+    resume = await api.post("/studio/resumes", {"variant_key": "cloud_ops_head"})
+    bullets = [b for role in resume["revision"]["content"]["experience"] for b in role["bullets"]][:2]
+    body = {"kind": "resume", "lines": [*bullets, {"text": "Speaks fluent Klingon.", "fact_ids": []}]}
 
     # a public service that may not receive personal data is not asked at all
     public = await h.add_provider(api, sandbox, "public")
-    r = await api.post("/studio/resumes", {"variant_key": "cloud_ops_head"})
-    assert r["revision"]["content"]["experience"] == plain["experience"] and await sandbox.llm_requests("public") == []
+    r = await api.post("/studio/wording", body)
+    assert r == {"suggestions": [None, None, None], "reason": "no_permitted_provider"} and await sandbox.llm_requests("public") == []
 
-    # approved for it, the simulator invents achievements: none of them is stored
+    # once allowed it is asked, for the lines with evidence only; what it invents is not even shown
     await api.post(f"/providers/{public['id']}/destination", {"approved": True, "sensitive": True})
-    await sandbox.llm("public", behaviour="invent")
-    r = await api.post("/studio/resumes", {"variant_key": "cloud_ops_head"})
-    assert len(await sandbox.llm_requests("public")) >= 1
-    assert r["revision"]["content"]["experience"] == plain["experience"] and r["revision"]["export_status"] == "ok"
+    assert (await api.post("/studio/wording", body))["reason"] is None
+    sent = str(await sandbox.llm_requests("public"))
+    assert len(await sandbox.llm_requests("public")) == 1 and "Klingon" not in sent
 
-    # one harmless rewording and one inflated line: the first is used, the second keeps its draft
     async def model(ctx, agent_key, prompt_key, variables, **kw):
         assert kw["sensitive"] is True
-        lines = variables["draft"].split("\n")
-        lines[0] = "- And " + lines[0]
-        lines[1] = lines[1].rstrip(".") + ", winning 97% praise from Contoso."
-        return gateway.ModelOutcome(used=True, text="\n".join(lines), provider="public", prompt_version=prompt_key)
+        a, b = variables["draft"].split("\n")
+        return gateway.ModelOutcome(used=True, text=f"- In this role: {a}\n{b.rstrip('.')}, winning 97% praise.", provider="public")
 
     monkeypatch.setattr(gateway, "model_call", model)
-    r = (await api.post("/studio/resumes", {"variant_key": "cloud_ops_head"}))["revision"]
-    before, after = ([c["text"] for c in [*x["highlights"], *[b for role in x["experience"] for b in role["bullets"]]]] for x in (plain, r["content"]))
-    assert after[0] == "And " + before[0] and after[1:] == before[1:] and r["export_status"] == "ok"
-    letter = (await api.post("/studio/letters", {"job_id": job["id"]}))["revision"]["content"]
-    was, now = ([p["text"] for p in x["paragraphs"]] for x in (plain_letter, letter))
-    assert sum(a != b for a, b in zip(was, now, strict=True)) == 1 and "Contoso" not in str(now)
-    runs = await api.get("/agents/resume_writing/runs")
-    assert any((x.get("output_redacted") or {}).get("wording", {}).get("reworded") == 1 for x in runs), runs[:1]
+    r = await api.post("/studio/wording", body)
+    assert r["suggestions"] == ["In this role: " + bullets[0]["text"], None, None]
+    assert len(await api.get(f"/studio/resumes/{resume['id']}/revisions")) == 1  # nothing was stored

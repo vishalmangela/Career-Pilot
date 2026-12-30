@@ -18,12 +18,12 @@ Status comes from the recorded runs below, never from this file's source. Eviden
 
 | Test | What it proves | Owner module | Automated test | Evidence | Status | Last run (UTC) | Duration | Notes |
 |---|---|---|---|---|---|---|---|---|
-| AT-01 | Parse resume and trace extracted facts to source pages | Profile and evidence | `tests/acceptance/test_profile_documents.py::test_01_resume_facts_trace_to_their_source_pages` | local | TESTED | 2026-12-30T20:46:52 | 10 s | - |
-| AT-02 | Flag conflicting employment dates | Profile and evidence | `tests/acceptance/test_profile_documents.py::test_02_conflicting_employment_dates_are_flagged` | local | TESTED | 2026-12-30T20:47:03 | 2 s | - |
-| AT-03 | Reproduce JD scores including unknown and hard-gate cases | Scoring and policies | `tests/acceptance/test_profile_documents.py::test_03_jd_scores_are_reproducible_including_unknown_and_hard_gate_cases` | local | TESTED | 2026-12-30T20:47:06 | 3 s | - |
-| AT-04 | Export five distinct role variants from one profile | Resume studio | `tests/acceptance/test_profile_documents.py::test_04_five_distinct_role_variants_from_one_profile` | local | TESTED | 2026-12-30T20:47:15 | 9 s | - |
-| AT-05 | Reject unsupported personal claims | Document engine | `tests/acceptance/test_profile_documents.py::test_05_unsupported_personal_claims_are_rejected` | local | TESTED | 2026-12-30T21:06:40 | 26 s | - |
-| AT-06 | Compare PDF and DOCX extraction and visual layout | Document engine | `tests/acceptance/test_operations.py::test_at06_installed_stack_renders_the_docx_and_compares_it_with_the_pdf`<br>`tests/acceptance/test_profile_documents.py::test_06_pdf_and_docx_extraction_and_layout_are_compared` | local | TESTED | 2026-12-30T20:47:25 | 16 s | Two parts. On the host: PDF pages rendered and compared, DOCX compared by re-extraction. In the installed stack (needs CP_RUN_DOCKER_TESTS=1): the DOCX rendered by LibreOffice in the converter container and compared with the PDF. |
+| AT-01 | Parse resume and trace extracted facts to source pages | Profile and evidence | `tests/acceptance/test_profile_documents.py::test_01_resume_facts_trace_to_their_source_pages` | local | TESTED | 2026-12-30T21:15:09 | 5 s | - |
+| AT-02 | Flag conflicting employment dates | Profile and evidence | `tests/acceptance/test_profile_documents.py::test_02_conflicting_employment_dates_are_flagged` | local | TESTED | 2026-12-30T21:15:15 | 1 s | - |
+| AT-03 | Reproduce JD scores including unknown and hard-gate cases | Scoring and policies | `tests/acceptance/test_profile_documents.py::test_03_jd_scores_are_reproducible_including_unknown_and_hard_gate_cases` | local | TESTED | 2026-12-30T21:15:17 | 2 s | - |
+| AT-04 | Export five distinct role variants from one profile | Resume studio | `tests/acceptance/test_profile_documents.py::test_04_five_distinct_role_variants_from_one_profile` | local | TESTED | 2026-12-30T21:15:24 | 7 s | - |
+| AT-05 | Reject unsupported personal claims | Document engine | `tests/acceptance/test_profile_documents.py::test_05_unsupported_personal_claims_are_rejected` | local | TESTED | 2026-12-30T21:15:35 | 11 s | - |
+| AT-06 | Compare PDF and DOCX extraction and visual layout | Document engine | `tests/acceptance/test_operations.py::test_at06_installed_stack_renders_the_docx_and_compares_it_with_the_pdf`<br>`tests/acceptance/test_profile_documents.py::test_06_pdf_and_docx_extraction_and_layout_are_compared` | local | TESTED | 2026-12-30T21:15:39 | 16 s | Two parts. On the host: PDF pages rendered and compared, DOCX compared by re-extraction. In the installed stack (needs CP_RUN_DOCKER_TESTS=1): the DOCX rendered by LibreOffice in the converter container and compared with the PDF. |
 | AT-07 | Exercise provider capabilities and configured connection checks | Model gateway | `tests/acceptance/test_gateway.py::test_07_provider_capabilities_and_connection_checks` | sandbox | TESTED | 2026-12-30T20:25:19 | 28 s | - |
 | AT-08 | Fail over only to permitted providers | Model gateway | `tests/acceptance/test_gateway.py::test_08_failover_only_to_permitted_providers` | sandbox | TESTED | 2026-12-30T20:25:27 | 8 s | - |
 | AT-09 | Prove local-only mode blocks cloud requests | Model gateway | `tests/acceptance/test_gateway.py::test_09_local_only_blocks_cloud_requests` | sandbox | TESTED | 2026-12-30T20:25:29 | 1 s | - |
@@ -78,7 +78,7 @@ Status comes from the recorded runs below, never from this file's source. Eviden
 
 | Suite | Passed | Failed | Errors | Skipped |
 |---|---|---|---|---|
-| acceptance | 24 | 0 | 0 | 0 |
+| acceptance | 25 | 0 | 0 | 0 |
 | contract | 34 | 0 | 0 | 1 |
 | load | 1 | 0 | 0 | 0 |
 | security | 15 | 0 | 0 | 0 |
@@ -96,7 +96,6 @@ Status comes from the recorded runs below, never from this file's source. Eviden
 
 | Run | When (UTC) | Suite | Scope | Revision | Exit | Counts | Where | Command |
 |---|---|---|---|---|---|---|---|---|
-| 20261225T182922Z-42022a | 2026-12-25T19:03:00 | pytest | partial | 5db8c99+changes | 0 | passed 198, skipped 1 | host | `pytest tests/unit tests/contract tests/security tests/acceptance/test_analytics.py tests/acceptance/test_applications.py tests/acceptance/test_assistant.py tests/acceptance/test_automation.py tests/acceptance/test_discovery.py tests/acceptance/test_end_to_end.py tests/acceptance/test_first_path.py tests/acceptance/test_gateway.py tests/acceptance/test_interview.py tests/acceptance/test_latency.py tests/acceptance/test_live_audio.py tests/acceptance/test_profile_documents.py tests/acceptance/test_security_privacy.py tests/acceptance/test_worker.py tests/load -q -p no:cacheprovider --durations=15 -rs` |
 | 20261230T160712Z-61e958 | 2026-12-30T16:32:54 | pytest | partial | 35ad6d2+changes | 0 | passed 8 | host | `pytest tests/acceptance/test_operations.py -q` |
 | 20261230T180901Z-de985a | 2026-12-30T18:11:31 | pytest | partial | 0ccd646+changes | 0 | passed 16 | host | `pytest tests/acceptance/test_profile_documents.py tests/unit/test_project_records.py -q -p no:cacheprovider` |
 | 20261230T181245Z-af8abf | 2026-12-30T18:17:12 | pytest | partial | 0ccd646+changes | 0 | passed 11 | host | `pytest tests/acceptance/test_discovery.py tests/acceptance/test_profile_documents.py -q -p no:cacheprovider` |
@@ -119,6 +118,7 @@ Status comes from the recorded runs below, never from this file's source. Eviden
 | 20261230T210049Z-b395c9 | 2026-12-30T21:01:45 | pytest | partial | 9d78f8f+changes | 0 | passed 20 | host | `pytest tests/unit/test_claims.py tests/acceptance/test_profile_documents.py -k claims or reword -q -p no:cacheprovider` |
 | 20261230T210508Z-9e5880 | 2026-12-30T21:07:10 | pytest | partial | 91f9fd8+changes | 0 | passed 21 | host | `pytest tests/unit/test_claims.py tests/acceptance/test_profile_documents.py -k claims or reword -q -p no:cacheprovider` |
 | 20261230T210736Z-db7466 | 2026-12-30T21:09:40 | pytest | partial | 91f9fd8+changes | 0 | passed 142, skipped 1 | host | `pytest tests/unit tests/contract -q -p no:cacheprovider` |
+| 20261230T211354Z-4ce52a | 2026-12-30T21:15:52 | pytest | partial | 35f6eeb+changes | 0 | passed 151, skipped 1 | host | `pytest tests/unit tests/contract tests/acceptance/test_profile_documents.py tests/security -q -p no:cacheprovider` |
 | vitest-20261230T181255Z-b13599 | 2026-12-30T18:12:59 | vitest | full | - | 0 | passed 105 | host | `npx vitest run --reporter=default --reporter=json (in apps/web, started by: node tests/e2e/tools/evidence.mjs vitest)` |
 | playwright-20261230T203618Z-0d905f | 2026-12-30T20:36:20 | playwright | full | - | 0 | passed 68, skipped 1 | host | `npx playwright test (in tests/e2e, started by: node tests/e2e/tools/evidence.mjs playwright)` |
 

@@ -446,23 +446,6 @@ def build_cover_letter(facts: list[PFact], jd: JDTerms, *, recipient_name: str |
     )
 
 
-# the only words a rewording may add, drop or move: they carry no achievement, name, rank, limit or negation
-_NEUTRAL = frozenset("a an and also as at but for has have i in is it its my of on that the their these this those to was were "
-                     "where which while with".split())
-
-
-def _content(text: str) -> list[str]:
-    words = (w.strip(".,;:!?()\"'\u201c\u201d\u2018\u2019\u2013\u2014-") for w in text.lower().split())
-    return [w for w in words if w and w not in _NEUTRAL]
-
-
-def faithful_rewrite(old: str, new: str) -> bool:
-    """Whether a model's wording of one line says exactly what the line it replaces says: every word, number and
-    symbol that carries meaning stays, unchanged and in its order. Only connecting words may differ.
-    ``check_claim`` still compares the result with the evidence."""
-    return len(new) <= 1.25 * len(old) + 10 and _content(new) == _content(old) != []
-
-
 def validate_letter(content: LetterContent, facts: list[PFact]) -> list[dict[str, Any]]:
     by_id = {f.id: f for f in facts}
     problems: list[dict[str, Any]] = []

@@ -58,8 +58,8 @@ _p(Prompt(
 _p(Prompt(
     key="letter.polish", version="v2", max_tokens=900,
     system=("You improve the wording of cover letter paragraphs drafted from the candidate's verified records. One "
-            "paragraph per line, same order, same count. " + NO_NEW_FACTS + " Change only small connecting "
-            "words and punctuation; keep every other word, number and symbol unchanged and in order. " + UNTRUSTED
+            "paragraph per line, same order, same count. " + NO_NEW_FACTS + " Never claim a larger role than the draft "
+            "does. Never promise an outcome. " + UNTRUSTED
             + " Return only the paragraphs, one per line."),
     user="<draft>{{draft}}</draft>",
 ))
@@ -67,14 +67,6 @@ _p(Prompt(
     key="resume.polish", version="v1", max_tokens=900,
     system=("You tighten resume bullet points drafted from verified records. One line per bullet, same order, "
             "same count. " + NO_NEW_FACTS + " " + UNTRUSTED + " Return only the bullets, one per line."),
-    user="<draft>{{draft}}</draft>",
-))
-_p(Prompt(
-    key="resume.polish", version="v2", max_tokens=900,
-    system=("You smooth the wording of resume bullet points drafted from verified records. One line per bullet, same "
-            "order, same count. " + NO_NEW_FACTS + " Change only small connecting words and punctuation; keep every "
-            "other word, number and symbol unchanged and in order. " + UNTRUSTED
-            + " Return only the bullets, one per line."),
     user="<draft>{{draft}}</draft>",
 ))
 _p(Prompt(

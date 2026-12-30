@@ -8,7 +8,7 @@ import uuid
 from typing import Any
 
 from cp_docs import ats, render
-from cp_docs.claims import PFact, check_claim
+from cp_docs.claims import check_claim
 from cp_docs.resume import (
     VARIANTS,
     Claim,
@@ -18,7 +18,6 @@ from cp_docs.resume import (
     build_cover_letter,
     build_resume,
     diff_content,
-    faithful_rewrite,
     validate_content,
     validate_letter,
 )
@@ -32,7 +31,7 @@ from ..errors import Conflict, NotFound, Unprocessable
 from ..security import content_hash
 from ..telemetry import log
 from . import gateway, profile
-from .runs import Run, agent_run
+from .runs import agent_run
 
 DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 ATS_DISCLAIMER = ats.DISCLAIMER
@@ -108,32 +107,6 @@ async def _export_resume(ctx: Ctx, resume: m.Resume, rev: m.ResumeRevision, cont
     rev.docx_document_id, rev.pdf_document_id = d1.id, d2.id
 
 
-async def _reword(ctx: Ctx, run: Run, prompt: str, claims: list[Claim], facts: list[PFact]) -> None:
-    """Let a permitted model improve the wording of drafted claims, in place.
-
-    A line is replaced only when it says no more than the draft and its linked evidence still supports it.
-    Without a permitted provider, or when the model fails, the draft stands as composed from the facts."""
-    claims = [c for c in claims if c.text.strip() and "\n" not in c.text]
-    if not claims:
-        return
-    draft = "\n".join(c.text for c in claims)
-    out = await gateway.model_call(ctx, run.agent_key, prompt, {"draft": draft}, sensitive=True,
-                                   max_tokens=min(4000, 300 + len(draft) // 2), deadline_s=45.0)
-    lines = [re.sub(r"^\s*(?:[-*\u2022]|\d+[.)])\s+", "", x).strip() for x in out.text.splitlines() if x.strip()]
-    changed = 0
-    if out.used and len(lines) == len(claims):
-        by_id = {f.id: f for f in facts}
-        for c, new in zip(claims, lines, strict=True):
-            if new != c.text and faithful_rewrite(c.text, new) and check_claim(new, [by_id[i] for i in c.fact_ids if i in by_id]) is None:
-                c.text = new
-                changed += 1
-    if changed:
-        run.engine, run.provider_name = "model", out.provider
-    run.cost = out.cost
-    reason = out.reason if not out.used else None if len(lines) == len(claims) else "line_count"
-    run.output["wording"] = {"lines": len(claims), "reworded": changed, "reason": reason, "prompt_version": out.prompt_version}
-
-
 async def _store_resume_revision(ctx: Ctx, resume: m.Resume, content: ResumeContent, jd: JDTerms | None, *,
                                  created_by: str, note: str = "") -> m.ResumeRevision:
     facts = await profile.publishable_facts(ctx)
@@ -179,7 +152,6 @@ async def generate_resume(ctx: Ctx, *, variant_key: str, length: str = "two_page
                                                        "job_id": str(job_id) if job_id else None},
                          application_id=application_id) as run:
         content = await asyncio.to_thread(build_resume, facts, variant_key=variant_key, length=length, jd=jd)
-        await _reword(ctx, run, "resume.polish", [*content.highlights, *[b for r in content.experience for b in r.bullets]], facts)
         if resume_id is not None:
             resume = await owned(ctx, m.Resume, resume_id, lock=True, what="resume")
         else:
@@ -192,8 +164,8 @@ async def generate_resume(ctx: Ctx, *, variant_key: str, length: str = "two_page
             ctx.db.add(resume)
             await ctx.db.flush()
         rev = await _store_resume_revision(ctx, resume, content, jd, created_by="agent:resume_writing")
-        run.output |= {"resume_id": str(resume.id), "revision_no": rev.revision_no, "export_status": rev.export_status,
-                       "claims": len(content.claims())}
+        run.output = {"resume_id": str(resume.id), "revision_no": rev.revision_no, "export_status": rev.export_status,
+                      "claims": len(content.claims())}
         run.decision = "every claim is linked to verified, disclosure-approved facts"
         run.evidence = [{"fact_ids": c.fact_ids[:5]} for c in content.claims()[:20]]
     async with agent_run(ctx, "ats_validation", input={"resume_revision_id": str(rev.id)},
@@ -237,6 +209,35 @@ async def rollback_resume(ctx: Ctx, resume_id: uuid.UUID, revision_no: int) -> m
                                        note=f"rollback to v{revision_no:02d}")
     await audit(ctx, "resume.rollback", "resume", resume.id, {"to": revision_no, "new": rev.revision_no})
     return rev
+
+
+async def suggest_wording(ctx: Ctx, kind: str, claims: list[Claim]) -> dict[str, Any]:
+    """Ask a permitted model for better wording of some lines. Nothing is stored: the candidate compares each
+    suggestion with the line, and saving goes through the same check as any other edit. A suggestion whose
+    details the linked evidence does not contain is not shown at all."""
+    by_id = {f.id: f for f in await profile.publishable_facts(ctx)}
+    ask = [i for i, c in enumerate(claims) if c.text.strip() and "\n" not in c.text and c.fact_ids and all(x in by_id for x in c.fact_ids)]
+    suggestions: list[str | None] = [None] * len(claims)
+    reason: str | None = "nothing_to_reword"
+    agent, prompt = {"resume": ("resume_writing", "resume.polish"), "letter": ("cover_letters", "letter.polish")}[kind]
+    async with agent_run(ctx, agent, input={"suggest_wording": len(ask)}) as run:
+        if ask:
+            draft = "\n".join(claims[i].text for i in ask)
+            out = await gateway.model_call(ctx, agent, prompt, {"draft": draft}, sensitive=True,
+                                           max_tokens=min(4000, 300 + len(draft) // 2), deadline_s=45.0)
+            lines = [re.sub(r"^\s*(?:[-*\u2022]|\d+[.)])\s+", "", x).strip() for x in out.text.splitlines() if x.strip()]
+            reason = out.reason if not out.used else None if len(lines) == len(ask) else "unusable_answer"
+            run.cost = out.cost
+            if reason is None:
+                run.engine, run.provider_name = "model", out.provider
+                for i, new in zip(ask, lines, strict=True):
+                    old = claims[i]
+                    if new != old.text and "[" not in new and len(new) <= 1.5 * len(old.text) + 20 \
+                            and check_claim(new, [by_id[x] for x in old.fact_ids]) is None:
+                        suggestions[i] = new
+        run.output = {"asked": len(ask), "suggested": sum(x is not None for x in suggestions), "reason": reason}
+        run.decision = "suggestions only: nothing was stored"
+    return {"suggestions": suggestions, "reason": reason}
 
 
 async def resume_revisions(ctx: Ctx, resume_id: uuid.UUID) -> list[m.ResumeRevision]:
@@ -363,7 +364,6 @@ async def generate_letter(ctx: Ctx, *, job_id: uuid.UUID, application_id: uuid.U
                             code="insufficient_verified_facts")
     async with agent_run(ctx, "cover_letters", input={"job_id": str(job_id)}, application_id=application_id) as run:
         content = await asyncio.to_thread(build_cover_letter, facts, jd, recipient_name=recipient_name)
-        await _reword(ctx, run, "letter.polish", [p for p in content.paragraphs if p.fact_ids], facts)
         if letter_id is not None:
             letter = await owned(ctx, m.CoverLetter, letter_id, lock=True, what="cover letter")
         else:
@@ -373,7 +373,7 @@ async def generate_letter(ctx: Ctx, *, job_id: uuid.UUID, application_id: uuid.U
             ctx.db.add(letter)
             await ctx.db.flush()
         rev = await _store_letter_revision(ctx, letter, content, created_by="agent:cover_letters")
-        run.output |= {"cover_letter_id": str(letter.id), "revision_no": rev.revision_no}
+        run.output = {"cover_letter_id": str(letter.id), "revision_no": rev.revision_no}
         run.decision = "personalised from verified facts and the job description terms"
     await audit(ctx, "letter.generated", "cover_letter", letter.id, {"revision_no": rev.revision_no})
     return letter, rev

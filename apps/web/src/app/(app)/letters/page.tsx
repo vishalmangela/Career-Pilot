@@ -9,6 +9,7 @@ import { EmptyState, Notice, QueryState, Status } from "@/components/ui/feedback
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { KeyValue, PageHeader, Panel, Strip } from "@/components/ui/layout";
 import { matches } from "@/components/ui/table";
+import { SuggestWording } from "@/features/studio/suggest";
 import { DocLinks } from "@/features/applications/parts";
 import { cn, fmtDateTime, fmtNumber, humanize, plural, relTime, type Rec } from "@/lib/utils";
 
@@ -97,6 +98,11 @@ function Editor({ letterId, content, onDone }: { letterId: string; content: Rec;
     >
       <Notice title="You are editing wording, not facts">A paragraph that states something no verified fact supports is refused when you save.</Notice>
       {problem ? <Notice tone="alert" title={problem} /> : null}
+      <SuggestWording
+        kind="letter"
+        lines={(draft.paragraphs ?? []) as Line[]}
+        apply={(i, text) => setDraft((d) => ({ ...d, paragraphs: (d.paragraphs as Line[]).map((x, j) => (j === i ? { ...x, text } : x)) }))}
+      />
       <Field label="Salutation">{(p) => <Input {...p} value={draft.salutation ?? ""} onChange={(e) => setDraft({ ...draft, salutation: e.target.value })} data-testid="letter-salutation" />}</Field>
       {((draft.paragraphs ?? []) as Line[]).map((para, i) => (
         <Field key={i} label={`Paragraph ${i + 1}`}>

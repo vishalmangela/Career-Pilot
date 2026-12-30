@@ -7,8 +7,8 @@
 | PENDING | 0 | 0 |
 | IN_PROGRESS | 1 | 0 |
 | IMPLEMENTED | 5 | 1 |
-| TESTED | 43 | 25 |
-| VERIFIED | 40 | 29 |
+| TESTED | 48 | 25 |
+| VERIFIED | 35 | 29 |
 | FAILED | 0 | 0 |
 | BLOCKED | 1 | 0 |
 
@@ -35,7 +35,7 @@
 | R-10.2 | Report of exact commands, results, skipped cases, evidence paths, connector capabilities, credential dependencies, limitations, release risks and the next unblocked task | - |
 | AT-53 | Test all desktop controls and shortcuts on a supported Windows host | - |
 
-## Tested (passing; not in the latest full regression run) (68)
+## Tested (passing; not in the latest full regression run) (73)
 
 | ID | Item | Next step |
 |---|---|---|
@@ -56,6 +56,7 @@
 | R-3.7 | Local-only mode enforced at network boundaries; never fail over beyond approved data destinations | - |
 | R-3.8 | Redaction, prompt versions, model comparison, usage reporting, quota reservations, timeouts, backoff, circuit breakers and cancellation | - |
 | R-3.9 | 30 responsibilities registered as independently configurable capabilities (ID, typed I/O, permitted tools, provider selection, budget, timeout, retries, enable switch, redacted run history) | - |
+| R-3.10 | Deterministic authorization, scoring and state changes; no chains of 30 model calls; agents cannot grant permissions or approve their own external actions | - |
 | R-4.1 | Optional editable onboarding draft that requires verification before publication; target roles and locations | - |
 | R-4.2 | Candidate-editable topics; import of resumes, letters, certificates and other evidence from PDF, DOCX, TXT, CSV and approved images | - |
 | R-4.3 | Facts carry ID, source, page, excerpt, confidence, date, confidentiality and approval; statuses unverified, verified, conflicting, expired, rejected | - |
@@ -79,8 +80,12 @@
 | R-7.12 | Stream three to five talking points, then the explanation, case and follow-ups; all answer formats; answers tailored to engineer, architect, delivery and VP/CIO personas | - |
 | R-7.13 | Warm models, precomputed embeddings, validated-answer cache with revision keys, superseded work cancelled; p50/p95/p99 on documented hardware against the five targets, with misses and fallbacks reported | - |
 | R-7.15 | Mock mode with seniority, timed rounds, probing follow-ups and scoring; evidence-based feedback; weak-area drills, spaced repetition, daily practice and readiness reports; verified facts never silently modified | - |
+| R-8.4 | Secure authentication, optional Microsoft/Google SSO, MFA, RBAC, session revocation and tenant checks | - |
+| R-8.5 | TLS, encrypted storage and backups, key rotation, secret references, redaction, export and deletion | - |
+| R-8.6 | Upload validation, outbound destination validation, sandboxed conversion, file scanning, quotas, and CSRF, XSS and SSRF protection | - |
 | R-8.7 | Documents, messages and tool results are untrusted: nothing in them grants permissions, changes facts, discloses secrets or triggers actions; only typed, authorised tools; no shell, SQL or arbitrary network for agents | - |
 | R-9.3 | Mock, sandbox and authorised live evidence labelled separately; each numbered test implemented with assertions | - |
+| R-10.1 | Regression tests for newly discovered failures | - |
 | R-10.4 | Release stage stated as DEVELOPMENT_ONLY, FUNCTIONAL_LOCAL_BUILD, STAGING_READY, PRODUCTION_CANDIDATE or PRODUCTION_VERIFIED, with nothing untested converted into a pass | - |
 | AT-01 | Parse resume and trace extracted facts to source pages | - |
 | AT-02 | Flag conflicting employment dates | - |
@@ -108,7 +113,7 @@
 | AT-54 | Recover network interruption without stale answers | - |
 | AT-55 | Run the complete flow with the same application ID and document revisions throughout | - |
 
-## Verified in the latest full regression run (69)
+## Verified in the latest full regression run (64)
 
 | ID | Item | Next step |
 |---|---|---|
@@ -118,7 +123,6 @@
 | R-2.8 | Tenant-scoped migrations for every listed entity with foreign keys, scoped uniqueness, indexes, retention and deletion | - |
 | R-2.11 | Transactional outbox, idempotent consumers, correlation IDs and replay-safe handlers | - |
 | R-2.12 | Reconcile uncertain external results before retrying; cancel scheduled actions when eligibility changes | - |
-| R-3.10 | Deterministic authorization, scoring and state changes; no chains of 30 model calls; agents cannot grant permissions or approve their own external actions | - |
 | R-4.6 | Capability matrix for the listed job boards, employer sites and ATS platforms, with discovery and submission recorded separately | - |
 | R-4.8 | Incremental sync, pagination, expiry, source IDs, canonical URLs and similarity deduplication | - |
 | R-4.9 | Filters: role synonyms, employer, industry, geography, work mode, seniority, experience, salary, notice, contract, age, skills, certifications, leadership, exclusions, prior applications | - |
@@ -140,9 +144,6 @@
 | R-8.1 | Responsive, keyboard-accessible light and dark layouts; searchable tables, filters, loading, empty, failure and recovery states; the full navigation | - |
 | R-8.2 | Live agent activity, decisions with evidence, pending approvals, risks, upcoming interviews; Kanban and table tracking with timelines | - |
 | R-8.3 | Funnel, trends, rates, resume performance, skill demand, provider costs, time saved with documented denominators and methods; sourced salary data; Excel, CSV and PDF exports from actual records | - |
-| R-8.4 | Secure authentication, optional Microsoft/Google SSO, MFA, RBAC, session revocation and tenant checks | - |
-| R-8.5 | TLS, encrypted storage and backups, key rotation, secret references, redaction, export and deletion | - |
-| R-8.6 | Upload validation, outbound destination validation, sandboxed conversion, file scanning, quotas, and CSRF, XSS and SSRF protection | - |
 | R-8.8 | Non-root multi-stage images, persistent volumes, readiness and health checks, graceful shutdown, resource limits and migrations | - |
 | R-8.9 | Backups, restore and rollback | - |
 | R-8.10 | Alerts, structured logs, OpenTelemetry, Prometheus and Grafana | - |
@@ -150,7 +151,6 @@
 | R-8.14 | docker compose up -d --build tested on a clean supported host when available | - |
 | R-9.1 | Pytest, Vitest, Playwright on the application, contract tests and load tests | - |
 | R-9.2 | Synthetic candidates and isolated sandboxes; real e-mail, applications, commitments, public deployments and paid calls disabled in automated tests | - |
-| R-10.1 | Regression tests for newly discovered failures | - |
 | R-10.3 | Start, login bootstrap, verification, backup and rollback instructions | - |
 | AT-10 | Deduplicate imported alerts and cross-postings | - |
 | AT-11 | Attach the correct employer-specific resume | - |

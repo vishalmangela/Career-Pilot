@@ -3464,6 +3464,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/studio/wording": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Wording
+         * @description Suggestions for better wording from the approved AI service. Stores nothing.
+         */
+        post: operations["wording_api_studio_wording_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/submissions/reconcile-due": {
         parameters: {
             query?: never;
@@ -4984,6 +5004,23 @@ export interface components {
              * @default 15
              */
             technical_fit: number;
+        };
+        /** WordingIn */
+        WordingIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "resume" | "letter";
+            /** Lines */
+            lines: components["schemas"]["WordingLine"][];
+        };
+        /** WordingLine */
+        WordingLine: {
+            /** Fact Ids */
+            fact_ids?: string[];
+            /** Text */
+            text: string;
         };
         /** WorkspacePatch */
         WorkspacePatch: {
@@ -12635,6 +12672,41 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    wording_api_studio_wording_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WordingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

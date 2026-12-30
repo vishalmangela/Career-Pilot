@@ -7,8 +7,8 @@
 | PENDING | 0 | 0 |
 | IN_PROGRESS | 1 | 0 |
 | IMPLEMENTED | 5 | 1 |
-| TESTED | 43 | 25 |
-| VERIFIED | 40 | 29 |
+| TESTED | 48 | 25 |
+| VERIFIED | 35 | 29 |
 | FAILED | 0 | 0 |
 | BLOCKED | 1 | 0 |
 
@@ -51,7 +51,7 @@
 | R-3.7 | Local-only mode enforced at network boundaries; never fail over beyond approved data destinations | Model gateway | packages/ai_gateway/cp_gateway/egress.py, packages/ai_gateway/cp_gateway/router.py | - | AT-08, AT-09, AT-45 | local, sandbox | TESTED | - |
 | R-3.8 | Redaction, prompt versions, model comparison, usage reporting, quota reservations, timeouts, backoff, circuit breakers and cancellation | Model gateway | packages/ai_gateway/cp_gateway | - | AT-07, AT-08, AT-44, AT-51 | local, mock, sandbox | TESTED | - |
 | R-3.9 | 30 responsibilities registered as independently configurable capabilities (ID, typed I/O, permitted tools, provider selection, budget, timeout, retries, enable switch, redacted run history) | Agents | packages/agents/cp_agents/registry.py, services/api/cp_api/domain/runs.py | - | AT-07 | sandbox | TESTED | Engines are deterministic first; a model may re-word a result only when enabled per capability, and its output is re-checked against the facts. |
-| R-3.10 | Deterministic authorization, scoring and state changes; no chains of 30 model calls; agents cannot grant permissions or approve their own external actions | Agents | services/api/cp_api/domain/assistant.py, services/api/cp_api/domain/guard.py | - | AT-12, AT-22 | local, sandbox | VERIFIED | - |
+| R-3.10 | Deterministic authorization, scoring and state changes; no chains of 30 model calls; agents cannot grant permissions or approve their own external actions | Agents | services/api/cp_api/domain/assistant.py, services/api/cp_api/domain/guard.py | - | AT-12, AT-22 | local, sandbox | TESTED | - |
 
 ## 4. Candidate memory and job search
 
@@ -123,9 +123,9 @@
 | R-8.1 | Responsive, keyboard-accessible light and dark layouts; searchable tables, filters, loading, empty, failure and recovery states; the full navigation | Web application | apps/web/src | - | AT-25 | sandbox | VERIFIED | - |
 | R-8.2 | Live agent activity, decisions with evidence, pending approvals, risks, upcoming interviews; Kanban and table tracking with timelines | Web application | apps/web/src | - | AT-25, AT-26 | sandbox | VERIFIED | - |
 | R-8.3 | Funnel, trends, rates, resume performance, skill demand, provider costs, time saved with documented denominators and methods; sourced salary data; Excel, CSV and PDF exports from actual records | Analytics and reports | services/api/cp_api/domain/analytics.py | - | AT-26 | sandbox | VERIFIED | - |
-| R-8.4 | Secure authentication, optional Microsoft/Google SSO, MFA, RBAC, session revocation and tenant checks | Identity and access | services/api/cp_api/domain/identity.py, services/api/cp_api/routers/auth.py | - | AT-21 | local, sandbox | VERIFIED | SSO follows the OpenID Connect code flow with PKCE; it has never been run against Microsoft or Google (needs an app registration, B-02). |
-| R-8.5 | TLS, encrypted storage and backups, key rotation, secret references, redaction, export and deletion | API core | services/api/cp_api/core.py, scripts/backup.py, infrastructure/docker | - | AT-23, AT-29, AT-30 | local, sandbox | VERIFIED | TLS terminates at the reverse proxy of the production Compose file or at the Helm ingress. The Compose TLS overlay is tested for the site localhost with the proxy's own local authority (TLS 1.3, redirect, Secure cookies, HSTS, D-46); it has never run with a certificate from a public authority, and the Helm ingress has never run at all. |
-| R-8.6 | Upload validation, outbound destination validation, sandboxed conversion, file scanning, quotas, and CSRF, XSS and SSRF protection | API core | services/api/cp_api/core.py, packages/ai_gateway/cp_gateway/egress.py | - | AT-21 | local, sandbox | VERIFIED | File scanning is a built-in structural check (type, size, macros, embedded scripts). An antivirus engine is not bundled. |
+| R-8.4 | Secure authentication, optional Microsoft/Google SSO, MFA, RBAC, session revocation and tenant checks | Identity and access | services/api/cp_api/domain/identity.py, services/api/cp_api/routers/auth.py | - | AT-21 | local, sandbox | TESTED | SSO follows the OpenID Connect code flow with PKCE; it has never been run against Microsoft or Google (needs an app registration, B-02). |
+| R-8.5 | TLS, encrypted storage and backups, key rotation, secret references, redaction, export and deletion | API core | services/api/cp_api/core.py, scripts/backup.py, infrastructure/docker | - | AT-23, AT-29, AT-30 | local, sandbox | TESTED | TLS terminates at the reverse proxy of the production Compose file or at the Helm ingress. The Compose TLS overlay is tested for the site localhost with the proxy's own local authority (TLS 1.3, redirect, Secure cookies, HSTS, D-46); it has never run with a certificate from a public authority, and the Helm ingress has never run at all. |
+| R-8.6 | Upload validation, outbound destination validation, sandboxed conversion, file scanning, quotas, and CSRF, XSS and SSRF protection | API core | services/api/cp_api/core.py, packages/ai_gateway/cp_gateway/egress.py | - | AT-21 | local, sandbox | TESTED | File scanning is a built-in structural check (type, size, macros, embedded scripts). An antivirus engine is not bundled. |
 | R-8.7 | Documents, messages and tool results are untrusted: nothing in them grants permissions, changes facts, discloses secrets or triggers actions; only typed, authorised tools; no shell, SQL or arbitrary network for agents | Agents | packages/agents/cp_agents/safety.py, packages/ai_gateway/cp_gateway/prompts.py | - | AT-22 | mock, sandbox | TESTED | - |
 | R-8.8 | Non-root multi-stage images, persistent volumes, readiness and health checks, graceful shutdown, resource limits and migrations | Deployment and operations | infrastructure/docker | - | AT-24, AT-28 | local | VERIFIED | Read back from the running containers: non-root users, read-only root file systems, dropped capabilities, memory and CPU limits, health checks. On stop every service ends by itself and the API and worker log a completed shutdown. Built and run for linux/arm64 only. |
 | R-8.9 | Backups, restore and rollback | Deployment and operations | scripts/backup.py, scripts/restore.py, scripts | - | AT-23 | local | VERIFIED | Encrypted backup, verification and restore into an empty database are tested, and so are the upgrade script and its rollback for a version that does not change the schema (D-44). An upgrade that changes the schema, and the way back from it through the pre-upgrade backup, are documented and not exercised. |
@@ -147,7 +147,7 @@
 
 | ID | Requirement | Owner module | Code | Depends on | Tests | Evidence | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
-| R-10.1 | Regression tests for newly discovered failures | Test suites | tests/security/test_review_fixes.py | - | - | local | VERIFIED | - |
+| R-10.1 | Regression tests for newly discovered failures | Test suites | tests/security/test_review_fixes.py | - | - | local | TESTED | - |
 | R-10.2 | Report of exact commands, results, skipped cases, evidence paths, connector capabilities, credential dependencies, limitations, release risks and the next unblocked task | Test suites | PROGRESS.md, TEST_RESULTS.md | - | - | - | IMPLEMENTED | - |
 | R-10.3 | Start, login bootstrap, verification, backup and rollback instructions | Deployment and operations | README.md, DEPLOYMENT.md, scripts | - | AT-28, AT-23 | local | VERIFIED | The documented commands are the ones the tests run: start, first-owner bootstrap (the script), verification, backup and restore, upgrade and rollback. |
 | R-10.4 | Release stage stated as DEVELOPMENT_ONLY, FUNCTIONAL_LOCAL_BUILD, STAGING_READY, PRODUCTION_CANDIDATE or PRODUCTION_VERIFIED, with nothing untested converted into a pass | Test suites | PROGRESS.md | - | - | local | TESTED | A test refuses a production stage without live evidence and anything above FUNCTIONAL_LOCAL_BUILD while every recorded run was made on the development host. |

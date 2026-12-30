@@ -39,36 +39,3 @@ def test_award_in_a_resume_bullet_is_checked_against_the_linked_fact():
 ])
 def test_ordinary_sentences_are_not_treated_as_awards(text):
     assert check_personal_claims(text, FACTS).ok, honours_in(text)
-
-
-OLD = "Managed 24x7 cloud support for 40 customers on Azure, and supported the ITIL audit."
-
-
-@pytest.mark.parametrize(("new", "ok"), [
-    ("I managed 24x7 cloud support for 40 customers on Azure, and also supported the ITIL audit.", True),
-    ("Contoso: managed 24x7 cloud support for 40 customers on Azure, and supported the ITIL audit.", False),  # a new name
-    ("Led 24x7 cloud support for 40 customers on Azure, and supported the ITIL audit.", False),  # a larger role
-    ("Supported 24x7 cloud support for 40 customers on Azure, and managed the ITIL audit.", False),  # roles swapped
-    ("Managed 24x7 cloud support for 45 customers on Azure, and supported the ITIL audit.", False),  # another number
-    ("Managed 24x7 cloud support for 40% customers on Azure, and supported the ITIL audit.", False),  # another unit
-    ("Managed 24x7 cloud support for 40 customers on Azure, and supported the entire ITIL audit.", False),  # scope
-    ("Managed 24x7 cloud support for 40 customers on Azure, and supported the [confidential] audit.", False),
-    ("Managed 24x7 cloud support for 40 customers on Azure.", False),  # something lost
-    ("", False),
-])
-def test_a_reworded_line_says_exactly_what_its_draft_says(new, ok):
-    from cp_docs.resume import faithful_rewrite
-
-    assert faithful_rewrite(OLD, new) is ok
-
-
-@pytest.mark.parametrize(("old", "new"), [
-    ("Handled incidents for the storage team.", "Led incidents for the storage team."),
-    ("Worked with solution architects on designs.", "Worked with solution architected on designed."),
-    ("Did not lead the migration.", "Did lead the migration."),
-    ("Helped reduce cost by up to 20%.", "Reduce cost by 20%."),
-])
-def test_a_negation_limit_or_noun_cannot_be_turned_into_a_claim(old, new):
-    from cp_docs.resume import faithful_rewrite
-
-    assert faithful_rewrite(old, old) and not faithful_rewrite(old, new)

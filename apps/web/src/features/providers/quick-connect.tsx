@@ -94,7 +94,7 @@ export function QuickConnect() {
         <Checkbox
           className="sm:col-span-2"
           label={`Allow my career details and interview questions to be sent to ${s.company}`}
-          hint="Needed for AI wording in interview answers, resumes, cover letters and the assistant. Without it, the built-in rules write them."
+          hint="Needed for AI wording in interview answers, the assistant, and suggestions for your resume and letters. Without it, only the built-in rules are used."
           checked={personal}
           onChange={(e) => setPersonal(e.target.checked)}
           data-testid="quick-personal"
