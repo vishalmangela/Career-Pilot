@@ -405,6 +405,20 @@ def title_matches_role(title: str, role: str) -> bool:
     return False
 
 
+# words that say how senior or how broad a role is, not which field it is in
+_ANY_FIELD = set("""head vp svp evp avp gm agm dgm chief officer director manager lead leader senior principal staff associate
+junior assistant global regional country specialist analyst engineer consultant architect administrator developer executive
+operations delivery services service management business technology technical practice program project engineering""".split())
+
+
+def role_fit(title: str, roles: list[str]) -> int:
+    """2: the title is one of the target roles; 1: it shares their field ("cloud"); 0: a different field."""
+    if any(title_matches_role(title, r) for r in roles):
+        return 2
+    field = {w for r in roles for w in normalize_title(r).split() if len(w) > 1} - _ANY_FIELD
+    return int(bool(field & set(normalize_title(title).split())))
+
+
 def normalize_employer(name: str) -> str:
     n = name.lower().strip()
     n = re.sub(r"[.,]", " ", n)

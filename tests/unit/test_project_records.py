@@ -350,3 +350,10 @@ def test_a_link_to_a_parametrised_test_stands_for_its_recorded_cases() -> None:
     assert gd.expand("a.py::test_x[two]", ev) == ["a.py::test_x[two]"]
     assert gd.expand("a.py::test_plain", ev) == ["a.py::test_plain"]
     assert gd.expand("a.py::test_never_run", ev) == ["a.py::test_never_run"]  # still reported as not run
+
+
+def test_the_installed_applications_settings_never_reach_a_test():
+    from cp_api.config import Settings
+
+    assert Settings.model_config["env_file"] is None
+    assert Settings().job_feeds == Settings().model_calls == ""

@@ -200,6 +200,7 @@ export default function JobsPage() {
                         {j.location ? `, ${j.location}` : ""}
                       </p>
                       <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-2">
+                        {j.role_fit === 2 ? <Badge tone="terrain">Your target role</Badge> : j.role_fit === 0 ? <Badge tone="caution">Different field</Badge> : null}
                         {j.work_mode ? <Badge>{humanize(j.work_mode)}</Badge> : null}
                         {j.seniority ? <Badge>{humanize(j.seniority)}</Badge> : null}
                         <Badge>Source: {humanize(j.source)}</Badge>

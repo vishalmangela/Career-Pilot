@@ -11,6 +11,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from cp_connectors import sources as feeds
+from cp_contracts.taxonomy import role_fit
 
 from tests import helpers as h
 from tests.fixtures import synthetic
@@ -139,6 +140,18 @@ async def test_starter_employers_connect_in_one_step_and_only_their_local_jobs_a
     sync = await api.post(f"/job-sources/{src['id']}/sync")
     assert (sync["listed"], sync["created"]) == (2, 1), sync
     assert [j["title"] for j in await all_jobs(api)] == ["VP Cloud"]
+
+
+async def test_target_roles_come_before_other_fields(api):
+    await h.onboard(api)
+    assert [role_fit(t, ["VP Cloud"]) for t in ("Vice President, Cloud", "Senior Cloud Engineer", "Head of Payroll")] == [2, 1, 0]
+    await api.post("/jobs/import/items", {"items": [
+        {"source_key": "custom", "title": t, "employer": e, "location": "Mumbai, India", "description": d} for t, e, d in (
+            ("Payroll Associate", "Corvane Digital", h.role_jd("Payroll Associate", "Corvane Digital", "Mumbai, India")),
+            ("VP Cloud", "Harbourline Technologies", "VP Cloud. Runs our cloud platforms from Mumbai. Fifteen years of banking expected."))]})
+    items = (await api.get("/jobs?status=active&sort=score"))["items"]
+    assert [(j["title"], j["role_fit"]) for j in items] == [("VP Cloud", 2), ("Payroll Associate", 0)]
+    assert items[0]["match"]["score"] < items[1]["match"]["score"]
 
 
 async def test_feed_sync_is_incremental_paged_and_expires_removed_postings(api, sandbox, make_user, evidence_note, monkeypatch):

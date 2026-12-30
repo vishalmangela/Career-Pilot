@@ -22,6 +22,7 @@ from cp_contracts.taxonomy import (
     find_cities,
     normalize_employer,
     normalize_title,
+    role_fit,
     title_matches_role,
 )
 from cp_policies import scoring
@@ -378,8 +379,8 @@ async def list_jobs(ctx: Ctx, f: JobFilter, now: datetime | None = None) -> dict
         stmt = stmt.where(m.Application.id.is_(None))
     rows = (await ctx.db.execute(stmt.limit(5000))).all()
     excluded = set()
+    prefs = await profile.get_prefs(ctx)
     if f.exclude_excluded_employers:
-        prefs = await profile.get_prefs(ctx)
         excluded = {normalize_employer(x) for x in prefs.excluded_employers}
     want_cities = {c for loc in f.locations for c in (find_cities(loc) or [loc.lower()])}
     out = []
@@ -407,15 +408,17 @@ async def list_jobs(ctx: Ctx, f: JobFilter, now: datetime | None = None) -> dict
         if f.leadership is not None and bool(facts.get("leadership_required")) != f.leadership:
             continue
         out.append((job, match, rev, app))
+    fit = {r[0].id: role_fit(r[0].title, prefs.target_roles) for r in out} if prefs.target_roles else {}
     key = {
-        "score": lambda r: (-(r[1].score if r[1] else -1), r[0].title),
+        # the score rates requirements, not the field: a payroll role that asks for little must not outrank a target role
+        "score": lambda r: (-fit.get(r[0].id, 0), -(r[1].score if r[1] else -1), r[0].title),
         "posted": lambda r: (-(r[0].posted_at or r[0].first_seen_at).timestamp(), r[0].title),
         "title": lambda r: (r[0].title.lower(),),
         "employer": lambda r: (r[0].employer_name.lower(), r[0].title.lower()),
     }.get(f.sort, lambda r: (-(r[1].score if r[1] else -1),))
     out.sort(key=key)
     page = out[f.offset:f.offset + f.limit]
-    return {"total": len(out), "items": [job_card(j, mt, rv, ap, now) for j, mt, rv, ap in page]}
+    return {"total": len(out), "items": [{**job_card(j, mt, rv, ap, now), "role_fit": fit.get(j.id)} for j, mt, rv, ap in page]}
 
 
 def original_link(job: m.Job) -> str | None:

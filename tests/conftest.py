@@ -62,10 +62,15 @@ os.environ.update({
     "CP_DATA_DIR": str(DATA_DIR), "CP_INLINE_RUNTIME": "false", "CP_TEMPORAL_ENABLED": "false", "CP_LOG_LEVEL": "INFO",
     "CP_MASTER_KEY": os.environ.get("CP_TEST_MASTER_KEY") or base64.b64encode(hashlib.sha256(b"careerpilot-test-only").digest()).decode(),
     "CP_PUBLIC_URL": "http://testserver", "CP_COOKIE_SECURE": "false", "CP_OTEL_ENDPOINT": "",
+    "CP_MODEL_CALLS": "", "CP_JOB_FEEDS": "",  # empty: both follow CP_EXTERNAL_ACTIONS, whatever the shell exports
 })
 for _p in (ROOT, *(ROOT / "packages").glob("*"), *(ROOT / "services").glob("*")):
     if str(_p) not in sys.path and _p.is_dir():
         sys.path.append(str(_p))
+
+from cp_api.config import Settings  # noqa: E402
+
+Settings.model_config["env_file"] = None  # .env configures the installed application, never a test
 
 RUN_ID = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + "-" + secrets.token_hex(3)
 FAILURES = ROOT / ".cache" / "tmp" / "failures.log"
