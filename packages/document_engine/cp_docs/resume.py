@@ -15,7 +15,7 @@ from typing import Any, Literal
 from cp_contracts.taxonomy import SKILL_BY_KEY, TOPICS, find_skills
 from pydantic import BaseModel, Field
 
-from .claims import PFact, check_claim, numbers_in
+from .claims import PFact, check_claim
 from .extract import fmt_month
 
 Length = Literal["one_page", "two_page", "executive"]
@@ -446,22 +446,21 @@ def build_cover_letter(facts: list[PFact], jd: JDTerms, *, recipient_name: str |
     )
 
 
-# the only words a rewording may add: they carry no achievement, name, rank or scope
-_NEUTRAL = ("""a an and also as at both but by during each for from had has have i in including into is it its my of on
-or role so such that the their them these they this those through to used using was well were when where which while with
-within work""")
+# the only words a rewording may add, drop or move: they carry no achievement, name, rank, limit or negation
+_NEUTRAL = frozenset("a an and also as at but for has have i in is it its my of on that the their these this those to was were "
+                     "where which while with".split())
 
 
-def _stems(text: str) -> set[str]:
-    return {re.sub(r"(?:'s|ing|ed|es|s|e)$", "", w) if len(w) > 4 else w for w in re.findall(r"[^\W_]+(?:['\u2019]s)?", text.lower())}
+def _content(text: str) -> list[str]:
+    words = (w.strip(".,;:!?()\"'\u201c\u201d\u2018\u2019\u2013\u2014-") for w in text.lower().split())
+    return [w for w in words if w and w not in _NEUTRAL]
 
 
 def faithful_rewrite(old: str, new: str) -> bool:
-    """Whether a model's wording of one line says no more than the line it replaces. Every word must come from
-    the draft or be neutral, so a new name, verb or superlative is refused without having to be listed.
+    """Whether a model's wording of one line says exactly what the line it replaces says: every word, number and
+    symbol that carries meaning stays, unchanged and in its order. Only connecting words may differ.
     ``check_claim`` still compares the result with the evidence."""
-    return (0.6 * len(old) <= len(new) <= 1.25 * len(old) + 10 and numbers_in(new) == numbers_in(old)
-            and _stems(new) <= _stems(f"{old} {_NEUTRAL}"))
+    return len(new) <= 1.25 * len(old) + 10 and _content(new) == _content(old) != []
 
 
 def validate_letter(content: LetterContent, facts: list[PFact]) -> list[dict[str, Any]]:
