@@ -36,6 +36,8 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=4100 \
     HOSTNAME=0.0.0.0
+# the server is one node process: package managers are not needed at run time and only add attack surface
+RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 WORKDIR /app
 # the standalone folder holds server.js and only the node_modules the server needs; static assets are copied beside it
 COPY --from=build --chown=node:node /src/.next/standalone ./

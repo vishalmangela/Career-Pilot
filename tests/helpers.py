@@ -162,7 +162,7 @@ async def add_provider(api: Any, sandbox: Any, slot: str, *, kind: str = "openai
 
 # a made-up value that only the sandbox ever receives; it is not a credential for any real service
 SANDBOX_CREDENTIAL = "sandbox-only-credential-0000"
-SANDBOX_AWS_ACCESS_KEY = "AKIASANDBOX000000000"
+SANDBOX_AWS_ACCESS_KEY = "SANDBOXACCESSKEY0001"
 
 
 # ----------------------------------------------------------------------------- audio fixtures

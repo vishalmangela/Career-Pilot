@@ -8,13 +8,18 @@
 #   docker build -f infrastructure/docker/Dockerfile.ops -t careerpilot-ops:local .
 ARG POSTGRES_IMAGE=pgvector/pgvector:1.0.0-pg16-trixie@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
 
+# Root is deliberate for this one-shot tool: it restores file ownership. compose.prod.yml drops the capabilities.
 FROM ${POSTGRES_IMAGE} AS ops
+# "upgrade" brings security fixes published after the base image was built. gosu only serves the entrypoint of the
+# database image, which this image replaces; it is removed because its Go runtime is old.
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 RUN apt-get update \
+ && apt-get upgrade -y \
  && apt-get install -y --no-install-recommends python3 python3-cryptography \
- && rm -rf /var/lib/apt/lists/*
+ && rm -rf /var/lib/apt/lists/* \
+ && rm -f /usr/local/bin/gosu
 COPY --chown=root:root scripts/backup.py scripts/restore.py /opt/ops/
 # A named volume that is first mounted by this image takes its ownership from this directory: give it to the
 # application user (uid/gid 10001 in the api and worker images) so a restore into a brand-new volume leaves a

@@ -35,7 +35,7 @@ from .timing import hold
 
 router = APIRouter()
 KEY = os.environ.get("CP_SANDBOX_STT_KEY", "sandbox-only-credential-0000")
-AWS_ACCESS_KEY = "AKIASANDBOX000000000"
+AWS_ACCESS_KEY = "SANDBOXACCESSKEY0001"
 
 fixtures: dict[str, dict[str, Any]] = {}
 requests: list[dict[str, Any]] = []
