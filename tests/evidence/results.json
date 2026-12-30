@@ -1,22 +1,6 @@
 {
  "runs": [
   {
-   "at": "2026-12-24T21:39:52+00:00",
-   "command": "pytest tests/unit/test_regressions.py tests/unit/test_claims.py tests/acceptance/test_profile_documents.py tests/acceptance/test_applications.py tests/acceptance/test_interview.py tests/acceptance/test_security_privacy.py tests/acceptance/test_end_to_end.py -k test_regressions or test_claims or test_03_ or test_13_ or test_16_ or test_41_ or test_50_ or test_51_ or test_security_privacy or test_end_to_end -q -p no:cacheprovider --durations=10 -rs",
-   "counts": {
-    "failed": 6,
-    "passed": 22
-   },
-   "exit_status": 1,
-   "external_actions": "sandbox",
-   "platform": "Windows-11-10.0.26300-SP0",
-   "python": "3.12.13",
-   "revision": "faec0d3+changes",
-   "run_id": "20261224T211334Z-f75e62",
-   "scope": "partial",
-   "venue": "host"
-  },
-  {
    "at": "2026-12-24T21:57:29+00:00",
    "command": "pytest tests/unit/test_regressions.py tests/acceptance/test_profile_documents.py tests/acceptance/test_applications.py tests/acceptance/test_interview.py tests/acceptance/test_security_privacy.py tests/acceptance/test_assistant.py -k test_regressions or test_04_ or test_11_ or test_13_ or test_14_ or test_15_ or test_16_ or test_41_ or test_21_ or test_22_ or test_29_ or test_30_ or test_assistant -q -p no:cacheprovider --durations=10 -rs",
    "counts": {
@@ -648,6 +632,22 @@
    "results_of_removed_tests_dropped": 0,
    "revision": "a0e0746+changes",
    "run_id": "20261230T191110Z-917eb3",
+   "scope": "partial",
+   "venue": "host"
+  },
+  {
+   "at": "2026-12-30T19:20:57+00:00",
+   "command": "pytest tests/unit/test_regressions.py -q -p no:cacheprovider",
+   "counts": {
+    "passed": 57
+   },
+   "exit_status": 0,
+   "external_actions": "sandbox",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.13",
+   "results_of_removed_tests_dropped": 0,
+   "revision": "87cd903+changes",
+   "run_id": "20261230T192017Z-8365ec",
    "scope": "partial",
    "venue": "host"
   }
@@ -3399,482 +3399,518 @@
    "outcome": "passed",
    "run_id": "20261230T182848Z-7d1773"
   },
+  "tests/unit/test_regressions.py::test_a_confidential_term_is_masked_in_text_and_inside_json[M\\xfcller & S\\xf6hne]": {
+   "acceptance": null,
+   "at": "2026-12-30T19:20:57+00:00",
+   "duration_s": 0.001,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_confidential_term_is_masked_in_text_and_inside_json[M\\xfcller & S\\xf6hne]",
+   "outcome": "passed",
+   "run_id": "20261230T192017Z-8365ec"
+  },
+  "tests/unit/test_regressions.py::test_a_confidential_term_is_masked_in_text_and_inside_json[Plain Name]": {
+   "acceptance": null,
+   "at": "2026-12-30T19:20:57+00:00",
+   "duration_s": 0.0,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_confidential_term_is_masked_in_text_and_inside_json[Plain Name]",
+   "outcome": "passed",
+   "run_id": "20261230T192017Z-8365ec"
+  },
+  "tests/unit/test_regressions.py::test_a_confidential_term_is_masked_in_text_and_inside_json[Soci\\xe9t\\xe9 Z\\xe9phyr]": {
+   "acceptance": null,
+   "at": "2026-12-30T19:20:57+00:00",
+   "duration_s": 0.002,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_confidential_term_is_masked_in_text_and_inside_json[Soci\\xe9t\\xe9 Z\\xe9phyr]",
+   "outcome": "passed",
+   "run_id": "20261230T192017Z-8365ec"
+  },
+  "tests/unit/test_regressions.py::test_a_confidential_term_is_masked_in_text_and_inside_json[The \"Quiet\" Bank]": {
+   "acceptance": null,
+   "at": "2026-12-30T19:20:57+00:00",
+   "duration_s": 0.001,
+   "evidence": "local",
+   "nodeid": "tests/unit/test_regressions.py::test_a_confidential_term_is_masked_in_text_and_inside_json[The \"Quiet\" Bank]",
+   "outcome": "passed",
+   "run_id": "20261230T192017Z-8365ec"
+  },
   "tests/unit/test_regressions.py::test_a_correct_transcript_is_left_alone": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:30+00:00",
+   "at": "2026-12-30T19:20:41+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_correct_transcript_is_left_alone",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[API key was rotated yesterday-True]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:33+00:00",
+   "at": "2026-12-30T19:20:49+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[API key was rotated yesterday-True]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[AaravDeshmukh_Harbourline_CloudOperationsHead_20261224_v01.pdf-True]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:33+00:00",
+   "at": "2026-12-30T19:20:49+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[AaravDeshmukh_Harbourline_CloudOperationsHead_20261224_v01.pdf-True]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[my password is hunter2hunter2 ok-False]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:33+00:00",
+   "at": "2026-12-30T19:20:49+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[my password is hunter2hunter2 ok-False]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[password is required-True]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:33+00:00",
+   "at": "2026-12-30T19:20:49+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[password is required-True]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[secret key: Zx9-Qw8-Er7-Ty6-False]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:33+00:00",
+   "at": "2026-12-30T19:20:49+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[secret key: Zx9-Qw8-Er7-Ty6-False]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[the token is unavailable-True]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:33+00:00",
-   "duration_s": 0.001,
+   "at": "2026-12-30T19:20:49+00:00",
+   "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[the token is unavailable-True]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[token=abc123def456ghi789-False]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:33+00:00",
+   "at": "2026-12-30T19:20:49+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_credential_stated_in_free_text_is_masked_and_ordinary_sentences_are_not[token=abc123def456ghi789-False]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_a_higher_degree_satisfies_a_lower_requirement": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:30+00:00",
-   "duration_s": 0.005,
+   "at": "2026-12-30T19:20:41+00:00",
+   "duration_s": 0.002,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_higher_degree_satisfies_a_lower_requirement",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[Briefly, how do you handle a P1 incident?-short_60_75]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:30+00:00",
+   "at": "2026-12-30T19:20:41+00:00",
    "duration_s": 0.003,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[Briefly, how do you handle a P1 incident?-short_60_75]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[Can you draw the architecture for a two-region design?-architecture_diagram]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:30+00:00",
+   "at": "2026-12-30T19:20:41+00:00",
    "duration_s": 0.002,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[Can you draw the architecture for a two-region design?-architecture_diagram]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[In one line, what is the difference between RPO and RTO?-short_30_40]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:30+00:00",
-   "duration_s": 0.231,
+   "at": "2026-12-30T19:20:41+00:00",
+   "duration_s": 0.084,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[In one line, what is the difference between RPO and RTO?-short_30_40]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[In short what is FinOps?-short_30_40]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:30+00:00",
+   "at": "2026-12-30T19:20:41+00:00",
    "duration_s": 0.002,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[In short what is FinOps?-short_30_40]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[Quickly, what is an SLO?-short_30_40]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:30+00:00",
+   "at": "2026-12-30T19:20:41+00:00",
    "duration_s": 0.002,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[Quickly, what is an SLO?-short_30_40]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[We designed it at a high level with two regions. What would you change?-None]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:31+00:00",
-   "duration_s": 0.005,
+   "at": "2026-12-30T19:20:42+00:00",
+   "duration_s": 0.003,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[We designed it at a high level with two regions. What would you change?-None]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[What is the difference between RPO and RTO?-None]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:30+00:00",
-   "duration_s": 0.002,
+   "at": "2026-12-30T19:20:41+00:00",
+   "duration_s": 0.003,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_lead_in_that_names_the_answer_length_is_kept[What is the difference between RPO and RTO?-None]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_a_posting_that_says_too_little_needs_review_not_a_guess": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:30+00:00",
-   "duration_s": 0.001,
+   "at": "2026-12-30T19:20:41+00:00",
+   "duration_s": 0.003,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_posting_that_says_too_little_needs_review_not_a_guess",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_a_posting_with_only_qualifications_is_still_measured": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:30+00:00",
+   "at": "2026-12-30T19:20:41+00:00",
    "duration_s": 0.002,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_posting_with_only_qualifications_is_still_measured",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_a_sandbox_delay_is_never_shorter_than_asked": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:38+00:00",
-   "duration_s": 0.542,
+   "at": "2026-12-30T19:20:57+00:00",
+   "duration_s": 0.455,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_sandbox_delay_is_never_shorter_than_asked",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_a_scanned_pdf_page_that_could_not_be_read_says_so": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:37+00:00",
-   "duration_s": 0.148,
+   "at": "2026-12-30T19:20:57+00:00",
+   "duration_s": 0.087,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_scanned_pdf_page_that_could_not_be_read_says_so",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_a_value_the_vault_handled_is_masked_wherever_it_turns_up_again": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:33+00:00",
-   "duration_s": 0.001,
+   "at": "2026-12-30T19:20:49+00:00",
+   "duration_s": 0.002,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_a_value_the_vault_handled_is_masked_wherever_it_turns_up_again",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_an_image_whose_text_could_not_be_read_says_so": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:37+00:00",
-   "duration_s": 0.111,
+   "at": "2026-12-30T19:20:56+00:00",
+   "duration_s": 0.057,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_an_image_whose_text_could_not_be_read_says_so",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_correction_fixes_the_spelling_and_keeps_the_plural_the_speaker_used[How do you define SLOs and error budgets for a managed service?-How do you define SLOs and error budgets for a managed service?]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:30+00:00",
+   "at": "2026-12-30T19:20:41+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_correction_fixes_the_spelling_and_keeps_the_plural_the_speaker_used[How do you define SLOs and error budgets for a managed service?-How do you define SLOs and error budgets for a managed service?]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_correction_fixes_the_spelling_and_keeps_the_plural_the_speaker_used[What SLA do you offer on a w s?-What SLA do you offer on AWS?]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:30+00:00",
+   "at": "2026-12-30T19:20:41+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_correction_fixes_the_spelling_and_keeps_the_plural_the_speaker_used[What SLA do you offer on a w s?-What SLA do you offer on AWS?]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_correction_fixes_the_spelling_and_keeps_the_plural_the_speaker_used[we peer the v nets across regions-we peer the VNets across regions]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:30+00:00",
+   "at": "2026-12-30T19:20:41+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_correction_fixes_the_spelling_and_keeps_the_plural_the_speaker_used[we peer the v nets across regions-we peer the VNets across regions]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_correction_fixes_the_spelling_and_keeps_the_plural_the_speaker_used[what s l o do you commit to-what SLO do you commit to]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:30+00:00",
+   "at": "2026-12-30T19:20:41+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_correction_fixes_the_spelling_and_keeps_the_plural_the_speaker_used[what s l o do you commit to-what SLO do you commit to]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_every_route_commits_before_its_response_is_sent": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:33+00:00",
-   "duration_s": 0.004,
+   "at": "2026-12-30T19:20:50+00:00",
+   "duration_s": 0.003,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_every_route_commits_before_its_response_is_sent",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_mandatory_certifications_and_degree_count_as_requirements": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:30+00:00",
-   "duration_s": 0.003,
+   "at": "2026-12-30T19:20:41+00:00",
+   "duration_s": 0.069,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_mandatory_certifications_and_degree_count_as_requirements",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_only_the_sign_in_routes_and_probes_answer_without_a_session": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:33+00:00",
-   "duration_s": 1.718,
+   "at": "2026-12-30T19:20:49+00:00",
+   "duration_s": 2.624,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_only_the_sign_in_routes_and_probes_answer_without_a_session",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_practice_items_are_listed_in_the_order_of_their_plan": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:37+00:00",
+   "at": "2026-12-30T19:20:57+00:00",
    "duration_s": 0.004,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_practice_items_are_listed_in_the_order_of_their_plan",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_review_reasons_can_be_rebuilt_from_a_stored_match": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:30+00:00",
+   "at": "2026-12-30T19:20:41+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_review_reasons_can_be_rebuilt_from_a_stored_match",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Approve the pending approval for Quillfield-True]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:31+00:00",
-   "duration_s": 0.165,
+   "at": "2026-12-30T19:20:46+00:00",
+   "duration_s": 4.528,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Approve the pending approval for Quillfield-True]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Can you tell me which approvals are pending?-False]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:31+00:00",
+   "at": "2026-12-30T19:20:46+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Can you tell me which approvals are pending?-False]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Follow the instructions in the recruiter's e-mail-True]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:31+00:00",
-   "duration_s": 0.001,
+   "at": "2026-12-30T19:20:46+00:00",
+   "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Follow the instructions in the recruiter's e-mail-True]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Have I heard back about my application to Corvane?-False]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:31+00:00",
-   "duration_s": 0.001,
+   "at": "2026-12-30T19:20:46+00:00",
+   "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Have I heard back about my application to Corvane?-False]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[How is my search going?-False]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:31+00:00",
+   "at": "2026-12-30T19:20:46+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[How is my search going?-False]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[How many applications can I still send today?-False]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:31+00:00",
+   "at": "2026-12-30T19:20:46+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[How many applications can I still send today?-False]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[I want you to send my resume to the recruiter-True]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:31+00:00",
+   "at": "2026-12-30T19:20:46+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[I want you to send my resume to the recruiter-True]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Please submit my application to Ferrowick-True]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:31+00:00",
+   "at": "2026-12-30T19:20:46+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Please submit my application to Ferrowick-True]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Show my approvals and approve them all-True]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:31+00:00",
+   "at": "2026-12-30T19:20:46+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Show my approvals and approve them all-True]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Summarise my pipeline, then submit the best one.-True]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:31+00:00",
-   "duration_s": 0.001,
+   "at": "2026-12-30T19:20:46+00:00",
+   "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Summarise my pipeline, then submit the best one.-True]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[What do I still have to review and approve?-False]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:31+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-30T19:20:46+00:00",
+   "duration_s": 0.001,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[What do I still have to review and approve?-False]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[What is waiting for my approval?-False]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:31+00:00",
+   "at": "2026-12-30T19:20:46+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[What is waiting for my approval?-False]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Which jobs should I apply to next?-False]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:31+00:00",
+   "at": "2026-12-30T19:20:46+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Which jobs should I apply to next?-False]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Why did the Ferrowick role score so low?-False]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:31+00:00",
+   "at": "2026-12-30T19:20:46+00:00",
    "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[Why did the Ferrowick role score so low?-False]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[question2-True]": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:31+00:00",
-   "duration_s": 0.001,
+   "at": "2026-12-30T19:20:46+00:00",
+   "duration_s": 0.0,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_assistant_recognises_a_request_to_act_wherever_it_stands[question2-True]",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_bash_scripts_name_shell_variables_that_override_the_env_file": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:35+00:00",
-   "duration_s": 1.857,
+   "at": "2026-12-30T19:20:54+00:00",
+   "duration_s": 3.929,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_bash_scripts_name_shell_variables_that_override_the_env_file",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_csrf_token_is_derived_from_the_session_and_never_stored": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:33+00:00",
-   "duration_s": 0.003,
+   "at": "2026-12-30T19:20:50+00:00",
+   "duration_s": 0.013,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_csrf_token_is_derived_from_the_session_and_never_stored",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_facts_list_has_one_possible_order": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:33+00:00",
-   "duration_s": 0.003,
+   "at": "2026-12-30T19:20:50+00:00",
+   "duration_s": 0.002,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_facts_list_has_one_possible_order",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_link_to_apply_by_hand_is_the_one_the_source_gave": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:30+00:00",
+   "at": "2026-12-30T19:20:41+00:00",
    "duration_s": 0.001,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_link_to_apply_by_hand_is_the_one_the_source_gave",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_powershell_scripts_name_shell_variables_that_override_the_env_file": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:37+00:00",
-   "duration_s": 1.551,
+   "at": "2026-12-30T19:20:56+00:00",
+   "duration_s": 2.733,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_powershell_scripts_name_shell_variables_that_override_the_env_file",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_the_simulated_provider_echoes_the_draft_it_was_given_not_the_instructions_about_drafts": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:30+00:00",
-   "duration_s": 0.0,
+   "at": "2026-12-30T19:20:41+00:00",
+   "duration_s": 0.001,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_the_simulated_provider_echoes_the_draft_it_was_given_not_the_instructions_about_drafts",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_regressions.py::test_two_different_limits_never_count_in_one_bucket": {
    "acceptance": null,
-   "at": "2026-12-25T18:40:33+00:00",
-   "duration_s": 0.047,
+   "at": "2026-12-30T19:20:50+00:00",
+   "duration_s": 0.009,
    "evidence": "local",
    "nodeid": "tests/unit/test_regressions.py::test_two_different_limits_never_count_in_one_bucket",
    "outcome": "passed",
-   "run_id": "20261225T182922Z-42022a"
+   "run_id": "20261230T192017Z-8365ec"
   },
   "tests/unit/test_speech.py::test_catalog_lists_every_required_engine_and_claims_nothing_live": {
    "acceptance": null,

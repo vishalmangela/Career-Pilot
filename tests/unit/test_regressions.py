@@ -424,3 +424,16 @@ async def test_a_sandbox_delay_is_never_shorter_than_asked():
         source = inspect.getsource(module)
         assert "delay_ms / 1000" in source
         assert not [ln for ln in source.splitlines() if "delay_ms / 1000" in ln and "hold(" not in ln], module.__name__
+
+
+# ----------------------------------------------------------------------------- confidential terms before a model call
+
+@pytest.mark.parametrize("term", ["Société Zéphyr", 'The "Quiet" Bank', "Müller & Söhne", "Plain Name"])
+def test_a_confidential_term_is_masked_in_text_and_inside_json(term):
+    import json
+
+    from cp_api.domain.gateway import _masker
+
+    mask = _masker([term])
+    for sent in (f"Worked for {term}.", f"Worked for {term.upper()}.", json.dumps({"c": term}), json.dumps({"c": term}, ensure_ascii=False)):
+        assert mask(sent).count("[confidential]") == 1, sent

@@ -82,7 +82,7 @@ Status comes from the recorded runs below, never from this file's source. Eviden
 | contract | 34 | 0 | 0 | 1 |
 | load | 1 | 0 | 0 | 0 |
 | security | 15 | 0 | 0 | 0 |
-| unit | 89 | 0 | 0 | 0 |
+| unit | 93 | 0 | 0 | 0 |
 | vitest | 105 | 0 | 0 | 0 |
 
 ## Skipped cases
@@ -96,7 +96,6 @@ Status comes from the recorded runs below, never from this file's source. Eviden
 
 | Run | When (UTC) | Suite | Scope | Revision | Exit | Counts | Where | Command |
 |---|---|---|---|---|---|---|---|---|
-| 20261225T011950Z-d3641e | 2026-12-25T01:26:09 | pytest | partial | 7316f9c+changes | 1 | failed 1, passed 5 | host | `pytest tests/acceptance/test_operations.py -q -p no:cacheprovider -rs` |
 | 20261225T012758Z-1e6e6d | 2026-12-25T01:30:47 | pytest | partial | 7316f9c+changes | 1 | failed 1 | host | `pytest tests/acceptance/test_operations.py -q -p no:cacheprovider -rs -k upgrade` |
 | 20261225T013550Z-595e1d | 2026-12-25T01:40:22 | pytest | partial | 7316f9c+changes | 0 | passed 2 | host | `pytest tests/acceptance/test_operations.py -q -p no:cacheprovider -rs -k upgrade or tls` |
 | 20261225T014149Z-bb3518 | 2026-12-25T01:50:02 | pytest | partial | 7316f9c+changes | 0 | passed 8 | host | `pytest tests/acceptance/test_operations.py -q -p no:cacheprovider -rs` |
@@ -119,6 +118,7 @@ Status comes from the recorded runs below, never from this file's source. Eviden
 | 20261230T183731Z-24409f | 2026-12-30T18:44:25 | pytest | partial | 66746cb+changes | 0 | passed 12 | host | `pytest tests/acceptance/test_profile_documents.py tests/acceptance/test_security_privacy.py tests/acceptance/test_first_path.py -q -p no:cacheprovider` |
 | 20261230T185756Z-615205 | 2026-12-30T19:03:32 | pytest | partial | 2b4265e+changes | 0 | passed 22 | host | `pytest tests/unit/test_mail_fetch.py tests/unit/test_gateway_router.py tests/acceptance/test_gateway.py tests/acceptance/test_profile_documents.py -q -p no:cacheprovider` |
 | 20261230T191110Z-917eb3 | 2026-12-30T19:14:36 | pytest | partial | a0e0746+changes | 0 | passed 8 | host | `pytest tests/acceptance/test_assistant.py tests/acceptance/test_gateway.py -q -p no:cacheprovider` |
+| 20261230T192017Z-8365ec | 2026-12-30T19:20:57 | pytest | partial | 87cd903+changes | 0 | passed 57 | host | `pytest tests/unit/test_regressions.py -q -p no:cacheprovider` |
 | vitest-20261230T181255Z-b13599 | 2026-12-30T18:12:59 | vitest | full | - | 0 | passed 105 | host | `npx vitest run --reporter=default --reporter=json (in apps/web, started by: node tests/e2e/tools/evidence.mjs vitest)` |
 | playwright-20261225T190346Z-d7a08f | 2026-12-25T19:03:47 | playwright | full | - | 0 | passed 68, skipped 1 | host | `npx playwright test (in tests/e2e, started by: node tests/e2e/tools/evidence.mjs playwright)` |
 

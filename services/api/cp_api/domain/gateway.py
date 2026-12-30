@@ -500,18 +500,14 @@ def _usage_recorder(ctx: Ctx):  # type: ignore[no-untyped-def]
 def _masker(terms: list[str] | None):  # type: ignore[no-untyped-def]
     """Outbound redaction for destinations that are not local: secrets, e-mail addresses, phone numbers
     and any term the caller marked confidential."""
-    terms = sorted({t.strip() for t in (terms or []) if t and len(t.strip()) >= 3}, key=len, reverse=True)
+    plain = {t.strip() for t in (terms or []) if t and len(t.strip()) >= 3}
+    # structured records are sent as JSON, where quotes and accented letters are written differently
+    forms = plain | {json.dumps(t, ensure_ascii=a)[1:-1] for t in plain for a in (True, False)}
+    pat = re.compile("|".join(re.escape(t) for t in sorted(forms, key=len, reverse=True)), re.IGNORECASE) if forms else None
 
     def mask(text: str) -> str:
         out = redact_text(text, pii=True, limit=None)
-        low = out.lower()
-        for t in terms:
-            i = low.find(t.lower())
-            while i != -1:
-                out = out[:i] + "[confidential]" + out[i + len(t):]
-                low = out.lower()
-                i = low.find(t.lower(), i + len("[confidential]"))
-        return out
+        return pat.sub("[confidential]", out) if pat else out
 
     return mask
 

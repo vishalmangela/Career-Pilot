@@ -451,7 +451,7 @@ async def ask(ctx: Ctx, body: AskIn) -> dict[str, Any]:
             model["reason"] = "private_facts"  # shown to their owner, never sent to a model
         elif body.phrase_with_model and steps and not wants_action and d.facts:
             out = await gateway.model_call(ctx, ORCHESTRATOR, "assistant.answer", {
-                "facts": json.dumps(d.facts, default=str)[:6000], "question": question, "draft": answer}, sensitive=True)
+                "facts": json.dumps(d.facts, default=str, ensure_ascii=False)[:6000], "question": question, "draft": answer}, sensitive=True)
             model = {"used": False, "reason": out.reason, "provider": out.provider, "prompt_version": out.prompt_version,
                      "evidence": out.evidence}
             if out.used:
