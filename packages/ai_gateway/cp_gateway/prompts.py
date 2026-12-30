@@ -56,6 +56,13 @@ _p(Prompt(
     user="<facts>{{facts}}</facts>\n<draft>{{draft}}</draft>\nTone: {{tone}}.",
 ))
 _p(Prompt(
+    key="letter.polish", version="v2", max_tokens=900,
+    system=("You improve the wording of cover letter paragraphs drafted from the candidate's verified records. One "
+            "paragraph per line, same order, same count. " + NO_NEW_FACTS + " Never claim a larger role than the draft "
+            "does. Never promise an outcome. " + UNTRUSTED + " Return only the paragraphs, one per line."),
+    user="<draft>{{draft}}</draft>",
+))
+_p(Prompt(
     key="resume.polish", version="v1", max_tokens=900,
     system=("You tighten resume bullet points drafted from verified records. One line per bullet, same order, "
             "same count. " + NO_NEW_FACTS + " " + UNTRUSTED + " Return only the bullets, one per line."),

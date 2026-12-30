@@ -1,6 +1,6 @@
 {
-  "run_id": "playwright-20261225T190346Z-d7a08f",
-  "at": "2026-12-25T19:03:47.827Z",
+  "run_id": "playwright-20261230T203618Z-0d905f",
+  "at": "2026-12-30T20:36:20.761Z",
   "command": "npx playwright test (in tests/e2e, started by: node tests/e2e/tools/evidence.mjs playwright)",
   "exit_status": 0,
   "scope": "full",
@@ -10,21 +10,33 @@
       "file": "tests/e2e/specs/bundle.spec.ts",
       "title": "AT-29 the built web bundle under .next/static contains no secret",
       "outcome": "passed",
-      "duration_s": 2.149,
+      "duration_s": 1.166,
       "evidence": "local",
       "acceptance": [
         29
       ],
       "notes": {
         "files_scanned": 64,
-        "bytes_scanned": 2783813,
+        "bytes_scanned": 2790182,
         "secret_values_compared": [
           "API token created for this run",
           "CSRF token of the signed-in session",
           "cookie cp_session",
           "master key of the e2e stack",
           "seeded account password",
-          "seeded provider credential"
+          "seeded provider credential",
+          "value of CP_BOOTSTRAP_TOKEN",
+          "value of CP_BOOTSTRAP_TOKEN",
+          "value of CP_GRAFANA_ADMIN_PASSWORD",
+          "value of CP_GRAFANA_ADMIN_PASSWORD",
+          "value of CP_MASTER_KEY",
+          "value of CP_MASTER_KEY",
+          "value of CP_POSTGRES_PASSWORD",
+          "value of CP_POSTGRES_PASSWORD",
+          "value of CP_REDIS_PASSWORD",
+          "value of CP_REDIS_PASSWORD",
+          "value of CP_TEMPORAL_DB_PASSWORD",
+          "value of CP_TEMPORAL_DB_PASSWORD"
         ],
         "setting_names_checked": 18,
         "credential_shapes_checked": [
@@ -44,7 +56,7 @@
       "file": "tests/e2e/specs/bundle.spec.ts",
       "title": "AT-29 the built frontend of the desktop companion (apps/desktop/dist) contains no secret",
       "outcome": "passed",
-      "duration_s": 0.687,
+      "duration_s": 0.467,
       "evidence": "local",
       "acceptance": [
         29
@@ -58,14 +70,14 @@
       "file": "tests/e2e/specs/bundle.spec.ts",
       "title": "AT-29 scripts and styles the browser actually loads, and the page source, contain no secret",
       "outcome": "passed",
-      "duration_s": 8.249,
+      "duration_s": 4.712,
       "evidence": "sandbox",
       "acceptance": [
         29
       ],
       "notes": {
         "assets_scanned": 21,
-        "bytes_scanned": 1002159,
+        "bytes_scanned": 1006451,
         "documents_scanned": [
           "/",
           "/settings?tab=security",
@@ -79,14 +91,14 @@
       "file": "tests/e2e/specs/controls.spec.ts",
       "title": "AT-26 the data export downloads a ZIP archive",
       "outcome": "passed",
-      "duration_s": 3.991,
+      "duration_s": 6.13,
       "evidence": "sandbox",
       "acceptance": [
         26
       ],
       "notes": {
         "file": {
-          "careerpilot-export.zip": 806186
+          "careerpilot-export.zip": 805515
         }
       }
     },
@@ -94,21 +106,21 @@
       "file": "tests/e2e/specs/controls.spec.ts",
       "title": "AT-26 every report downloads as CSV with the right type and real content",
       "outcome": "passed",
-      "duration_s": 5.891,
+      "duration_s": 4.133,
       "evidence": "sandbox",
       "acceptance": [
         26
       ],
       "notes": {
         "files": {
-          "careerpilot_applications_20261225.csv": 633,
-          "careerpilot_jobs_20261225.csv": 1176,
-          "careerpilot_funnel_20261225.csv": 1000,
-          "careerpilot_sources_20261225.csv": 383,
-          "careerpilot_skills_20261225.csv": 1119,
-          "careerpilot_salary_20261225.csv": 867,
-          "careerpilot_costs_20261225.csv": 88,
-          "careerpilot_time_saved_20261225.csv": 461
+          "careerpilot_applications_20261230.csv": 633,
+          "careerpilot_jobs_20261230.csv": 1176,
+          "careerpilot_funnel_20261230.csv": 1000,
+          "careerpilot_sources_20261230.csv": 383,
+          "careerpilot_skills_20261230.csv": 1119,
+          "careerpilot_salary_20261230.csv": 867,
+          "careerpilot_costs_20261230.csv": 88,
+          "careerpilot_time_saved_20261230.csv": 461
         }
       }
     },
@@ -116,21 +128,21 @@
       "file": "tests/e2e/specs/controls.spec.ts",
       "title": "AT-26 every report downloads as XLSX with the right type and real content",
       "outcome": "passed",
-      "duration_s": 11.315,
+      "duration_s": 9.111,
       "evidence": "sandbox",
       "acceptance": [
         26
       ],
       "notes": {
         "files": {
-          "careerpilot_applications_20261225.xlsx": 6255,
-          "careerpilot_jobs_20261225.xlsx": 6516,
-          "careerpilot_funnel_20261225.xlsx": 6586,
-          "careerpilot_sources_20261225.xlsx": 6225,
-          "careerpilot_skills_20261225.xlsx": 6779,
-          "careerpilot_salary_20261225.xlsx": 6373,
-          "careerpilot_costs_20261225.xlsx": 5792,
-          "careerpilot_time_saved_20261225.xlsx": 6113
+          "careerpilot_applications_20261230.xlsx": 6253,
+          "careerpilot_jobs_20261230.xlsx": 6517,
+          "careerpilot_funnel_20261230.xlsx": 6587,
+          "careerpilot_sources_20261230.xlsx": 6222,
+          "careerpilot_skills_20261230.xlsx": 6777,
+          "careerpilot_salary_20261230.xlsx": 6372,
+          "careerpilot_costs_20261230.xlsx": 5789,
+          "careerpilot_time_saved_20261230.xlsx": 6113
         }
       }
     },
@@ -138,21 +150,21 @@
       "file": "tests/e2e/specs/controls.spec.ts",
       "title": "AT-26 every report downloads as PDF with the right type and real content",
       "outcome": "passed",
-      "duration_s": 8.337,
+      "duration_s": 5.109,
       "evidence": "sandbox",
       "acceptance": [
         26
       ],
       "notes": {
         "files": {
-          "careerpilot_applications_20261225.pdf": 67797,
-          "careerpilot_jobs_20261225.pdf": 67956,
-          "careerpilot_funnel_20261225.pdf": 68009,
-          "careerpilot_sources_20261225.pdf": 67706,
-          "careerpilot_skills_20261225.pdf": 67943,
-          "careerpilot_salary_20261225.pdf": 67909,
-          "careerpilot_costs_20261225.pdf": 67498,
-          "careerpilot_time_saved_20261225.pdf": 67797
+          "careerpilot_applications_20261230.pdf": 67791,
+          "careerpilot_jobs_20261230.pdf": 67953,
+          "careerpilot_funnel_20261230.pdf": 68006,
+          "careerpilot_sources_20261230.pdf": 67702,
+          "careerpilot_skills_20261230.pdf": 67937,
+          "careerpilot_salary_20261230.pdf": 67914,
+          "careerpilot_costs_20261230.pdf": 67496,
+          "careerpilot_time_saved_20261230.pdf": 67794
         }
       }
     },
@@ -160,7 +172,7 @@
       "file": "tests/e2e/specs/controls.spec.ts",
       "title": "AT-26 the applications export holds the actual records and respects the period filter",
       "outcome": "passed",
-      "duration_s": 3.69,
+      "duration_s": 1.906,
       "evidence": "sandbox",
       "acceptance": [
         26
@@ -173,15 +185,15 @@
       "file": "tests/e2e/specs/controls.spec.ts",
       "title": "AT-26 costs and applications pages export CSV from their own buttons",
       "outcome": "passed",
-      "duration_s": 6.134,
+      "duration_s": 4.083,
       "evidence": "sandbox",
       "acceptance": [
         26
       ],
       "notes": {
         "files": {
-          "careerpilot_costs_20261225.csv": 88,
-          "careerpilot_applications_20261225.csv": 633
+          "careerpilot_costs_20261230.csv": 88,
+          "careerpilot_applications_20261230.csv": 633
         }
       }
     },
@@ -189,15 +201,15 @@
       "file": "tests/e2e/specs/controls.spec.ts",
       "title": "AT-26 the pinned resume of an application downloads as PDF and Word",
       "outcome": "passed",
-      "duration_s": 3.946,
+      "duration_s": 2.496,
       "evidence": "sandbox",
       "acceptance": [
         26
       ],
       "notes": {
         "files": {
-          "AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CloudOperationsHead_20261225_v01.pdf": 107350,
-          "AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CloudOperationsHead_20261225_v01.docx": 38091
+          "AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CloudOperationsHead_20261230_v01.pdf": 107351,
+          "AaravDeshmukh_HarbourlineTechnologiesPvtLtd_CloudOperationsHead_20261230_v01.docx": 38091
         }
       }
     },
@@ -205,14 +217,14 @@
       "file": "tests/e2e/specs/controls.spec.ts",
       "title": "AT-26 a calendar event can be added, exported as a calendar file and cancelled",
       "outcome": "passed",
-      "duration_s": 3.92,
+      "duration_s": 2.791,
       "evidence": "sandbox",
       "acceptance": [
         26
       ],
       "notes": {
         "file": {
-          "interview-c80a0a49-b7fe-489d-b2fc-59bb29c6c792.ics": 306
+          "interview-1505dbc3-baa1-4d2b-8b92-b077c1f47f87.ics": 306
         }
       }
     },
@@ -220,7 +232,7 @@
       "file": "tests/e2e/specs/controls.spec.ts",
       "title": "AT-26 job filters and search narrow the list",
       "outcome": "passed",
-      "duration_s": 6.039,
+      "duration_s": 5.176,
       "evidence": "sandbox",
       "acceptance": [
         26
@@ -240,7 +252,7 @@
       "file": "tests/e2e/specs/controls.spec.ts",
       "title": "AT-26 audit: filter by action, open an entry, check the chain",
       "outcome": "passed",
-      "duration_s": 3.67,
+      "duration_s": 2.491,
       "evidence": "sandbox",
       "acceptance": [
         26
@@ -253,7 +265,7 @@
       "file": "tests/e2e/specs/controls.spec.ts",
       "title": "AT-26 settings: a secret is stored without ever being shown, then removed",
       "outcome": "passed",
-      "duration_s": 4.176,
+      "duration_s": 1.982,
       "evidence": "sandbox",
       "acceptance": [
         26
@@ -263,7 +275,7 @@
       "file": "tests/e2e/specs/controls.spec.ts",
       "title": "AT-26 settings: an access token is shown once, listed, and revoked",
       "outcome": "passed",
-      "duration_s": 5.281,
+      "duration_s": 2.86,
       "evidence": "sandbox",
       "acceptance": [
         26
@@ -273,7 +285,7 @@
       "file": "tests/e2e/specs/controls.spec.ts",
       "title": "AT-26 providers: connection test, routing preview, comparison, and a speech engine added and removed",
       "outcome": "passed",
-      "duration_s": 7.923,
+      "duration_s": 5.436,
       "evidence": "sandbox",
       "acceptance": [
         26
@@ -283,7 +295,7 @@
       "file": "tests/e2e/specs/controls.spec.ts",
       "title": "AT-26 integrations: the capability matrix filters, and a feed can be added, paused and removed",
       "outcome": "passed",
-      "duration_s": 5.708,
+      "duration_s": 3.174,
       "evidence": "sandbox",
       "acceptance": [
         26
@@ -296,7 +308,7 @@
       "file": "tests/e2e/specs/controls.spec.ts",
       "title": "AT-26 reports: the time-saved assumptions can be changed and are used",
       "outcome": "passed",
-      "duration_s": 5.315,
+      "duration_s": 3.812,
       "evidence": "sandbox",
       "acceptance": [
         26
@@ -309,7 +321,7 @@
       "file": "tests/e2e/specs/controls.spec.ts",
       "title": "AT-26 workflows: a run opens with its steps, and the due checks can be started",
       "outcome": "passed",
-      "duration_s": 2.935,
+      "duration_s": 3.012,
       "evidence": "sandbox",
       "acceptance": [
         26
@@ -322,7 +334,7 @@
       "file": "tests/e2e/specs/controls.spec.ts",
       "title": "AT-26 the emergency stop halts automation and can be released",
       "outcome": "passed",
-      "duration_s": 7.333,
+      "duration_s": 4.841,
       "evidence": "sandbox",
       "acceptance": [
         26
@@ -332,7 +344,7 @@
       "file": "tests/e2e/specs/controls.spec.ts",
       "title": "AT-26 the theme control switches between light and dark and is remembered",
       "outcome": "passed",
-      "duration_s": 5.197,
+      "duration_s": 4.09,
       "evidence": "sandbox",
       "acceptance": [
         26
@@ -342,7 +354,7 @@
       "file": "tests/e2e/specs/controls.spec.ts",
       "title": "AT-26 settings: account, members and retention controls show the stored values",
       "outcome": "passed",
-      "duration_s": 1.989,
+      "duration_s": 1.551,
       "evidence": "sandbox",
       "acceptance": [
         26
@@ -352,7 +364,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: dashboard",
       "outcome": "passed",
-      "duration_s": 2.153,
+      "duration_s": 1.549,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -366,7 +378,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: assistant",
       "outcome": "passed",
-      "duration_s": 1.417,
+      "duration_s": 1.844,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -380,7 +392,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: profile and evidence",
       "outcome": "passed",
-      "duration_s": 6.645,
+      "duration_s": 4.414,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -401,7 +413,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: discovery and saved jobs",
       "outcome": "passed",
-      "duration_s": 1.681,
+      "duration_s": 1.231,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -415,7 +427,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: job detail",
       "outcome": "passed",
-      "duration_s": 2.04,
+      "duration_s": 1.999,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -429,7 +441,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: resume and ATS studio",
       "outcome": "passed",
-      "duration_s": 2.083,
+      "duration_s": 1.449,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -443,7 +455,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: letters",
       "outcome": "passed",
-      "duration_s": 2.035,
+      "duration_s": 1.941,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -457,7 +469,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: applications",
       "outcome": "passed",
-      "duration_s": 1.389,
+      "duration_s": 1.317,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -471,7 +483,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: application detail",
       "outcome": "passed",
-      "duration_s": 2.062,
+      "duration_s": 1.856,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -485,7 +497,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: approvals",
       "outcome": "passed",
-      "duration_s": 1.417,
+      "duration_s": 1.361,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -499,7 +511,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: CRM and inbox",
       "outcome": "passed",
-      "duration_s": 5.018,
+      "duration_s": 5.51,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -521,7 +533,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: interview calendar and coach",
       "outcome": "passed",
-      "duration_s": 1.884,
+      "duration_s": 1.079,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -535,7 +547,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: interview workspace",
       "outcome": "passed",
-      "duration_s": 5.057,
+      "duration_s": 5.024,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -557,7 +569,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: typed interview session",
       "outcome": "passed",
-      "duration_s": 3.62,
+      "duration_s": 1.02,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -571,7 +583,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: mock interview session",
       "outcome": "passed",
-      "duration_s": 1.322,
+      "duration_s": 1.027,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -585,7 +597,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: salary and skills",
       "outcome": "passed",
-      "duration_s": 3.513,
+      "duration_s": 2.225,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -603,7 +615,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: skills link",
       "outcome": "passed",
-      "duration_s": 2.319,
+      "duration_s": 1.462,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -617,7 +629,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: agents",
       "outcome": "passed",
-      "duration_s": 2.902,
+      "duration_s": 2.29,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -635,7 +647,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: workflows",
       "outcome": "passed",
-      "duration_s": 2.076,
+      "duration_s": 1.4,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -649,7 +661,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: policies",
       "outcome": "passed",
-      "duration_s": 1.664,
+      "duration_s": 1.587,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -663,7 +675,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: policy detail",
       "outcome": "passed",
-      "duration_s": 5.802,
+      "duration_s": 4.853,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -684,7 +696,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: providers",
       "outcome": "passed",
-      "duration_s": 3.139,
+      "duration_s": 3.145,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -703,7 +715,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: costs",
       "outcome": "passed",
-      "duration_s": 10.898,
+      "duration_s": 1.507,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -717,7 +729,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: integrations",
       "outcome": "passed",
-      "duration_s": 3.84,
+      "duration_s": 3.473,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -737,7 +749,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: reports",
       "outcome": "passed",
-      "duration_s": 5.045,
+      "duration_s": 3.899,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -758,7 +770,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: audit",
       "outcome": "passed",
-      "duration_s": 1.477,
+      "duration_s": 1.341,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -772,7 +784,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: settings",
       "outcome": "passed",
-      "duration_s": 4.922,
+      "duration_s": 4.275,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -793,7 +805,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: notifications",
       "outcome": "passed",
-      "duration_s": 1.418,
+      "duration_s": 1.177,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -807,7 +819,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 page opens without console errors or failed requests: presentation view",
       "outcome": "passed",
-      "duration_s": 1.295,
+      "duration_s": 1.066,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -821,7 +833,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 every navigation link leads to a working page",
       "outcome": "passed",
-      "duration_s": 17.501,
+      "duration_s": 13.914,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -855,7 +867,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 sign-in and registration pages open for a signed-out visitor",
       "outcome": "passed",
-      "duration_s": 1.791,
+      "duration_s": 1.128,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -869,7 +881,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 dark theme renders every major page without errors",
       "outcome": "passed",
-      "duration_s": 46.053,
+      "duration_s": 35.639,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -890,7 +902,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 narrow screens: navigation opens from the menu button and pages do not overflow",
       "outcome": "passed",
-      "duration_s": 12.974,
+      "duration_s": 9.335,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -913,7 +925,7 @@
       "file": "tests/e2e/specs/pages.spec.ts",
       "title": "AT-25 keyboard: the navigation and a page's controls are reachable without a mouse",
       "outcome": "passed",
-      "duration_s": 4.141,
+      "duration_s": 2.775,
       "evidence": "sandbox",
       "acceptance": [
         25
@@ -926,7 +938,7 @@
       "file": "tests/e2e/specs/panel.spec.ts",
       "title": "AT-53 desktop panel (browser build): connects with an access token only and always shows the capture state",
       "outcome": "passed",
-      "duration_s": 5.688,
+      "duration_s": 5.032,
       "evidence": "sandbox",
       "acceptance": [
         53
@@ -940,7 +952,7 @@
       "file": "tests/e2e/specs/panel.spec.ts",
       "title": "AT-53 desktop panel: answer (Ctrl+Enter), regenerate (button and R), simplify (S) and expand (E), with provider and latency",
       "outcome": "passed",
-      "duration_s": 6.627,
+      "duration_s": 6.066,
       "evidence": "sandbox",
       "acceptance": [
         53
@@ -953,7 +965,7 @@
           "expand": 169
         },
         "provider": "Re-worded by sandbox-private",
-        "latency": "First words 330 ms (target 2 s), Short answer 347 ms (target 4 s), Full answer 410 ms (target 8 s)",
+        "latency": "First words 239 ms (target 2 s), Short answer 248 ms (target 4 s), Full answer 292 ms (target 8 s)",
         "screenshot": "tests/evidence/e2e/panel/answer.jpg"
       }
     },
@@ -961,7 +973,7 @@
       "file": "tests/e2e/specs/panel.spec.ts",
       "title": "AT-53 desktop panel: the answer language chosen in the panel is sent with the question",
       "outcome": "passed",
-      "duration_s": 3.681,
+      "duration_s": 2.077,
       "evidence": "sandbox",
       "acceptance": [
         53
@@ -980,7 +992,7 @@
       "file": "tests/e2e/specs/panel.spec.ts",
       "title": "AT-53 desktop panel: text size by keys and buttons, kept after a reload",
       "outcome": "passed",
-      "duration_s": 1.543,
+      "duration_s": 1.173,
       "evidence": "sandbox",
       "acceptance": [
         53
@@ -993,7 +1005,7 @@
       "file": "tests/e2e/specs/panel.spec.ts",
       "title": "AT-53 desktop panel: light and dark theme by key (T) and by button",
       "outcome": "passed",
-      "duration_s": 0.918,
+      "duration_s": 0.86,
       "evidence": "sandbox",
       "acceptance": [
         53
@@ -1010,7 +1022,7 @@
       "file": "tests/e2e/specs/panel.spec.ts",
       "title": "AT-53 desktop panel: pause and resume by key (P) and by button; a paused session takes no question",
       "outcome": "passed",
-      "duration_s": 3.633,
+      "duration_s": 4.551,
       "evidence": "sandbox",
       "acceptance": [
         53
@@ -1023,7 +1035,7 @@
       "file": "tests/e2e/specs/panel.spec.ts",
       "title": "AT-53 desktop panel: clear by key (C) and by button removes the question, the answer and earlier turns",
       "outcome": "passed",
-      "duration_s": 2.447,
+      "duration_s": 4.19,
       "evidence": "sandbox",
       "acceptance": [
         53
@@ -1036,7 +1048,7 @@
       "file": "tests/e2e/specs/panel.spec.ts",
       "title": "AT-53 desktop panel: shortcut list (?), single keys switched off, host actions, focus (/) and stop (Shift+S)",
       "outcome": "passed",
-      "duration_s": 3.182,
+      "duration_s": 3.012,
       "evidence": "sandbox",
       "acceptance": [
         53
@@ -1050,7 +1062,7 @@
       "file": "tests/e2e/specs/panel.spec.ts",
       "title": "AT-53 native Tauri shell: packaged window, system-wide shortcuts and credential store",
       "outcome": "skipped",
-      "duration_s": 0.001,
+      "duration_s": 0,
       "evidence": "local",
       "acceptance": [
         53
@@ -1064,7 +1076,7 @@
       "file": "tests/e2e/specs/presentation.spec.ts",
       "title": "AT-52 the private note exists in the private workspace (control)",
       "outcome": "passed",
-      "duration_s": 2.223,
+      "duration_s": 2.198,
       "evidence": "sandbox",
       "acceptance": [
         52
@@ -1074,7 +1086,7 @@
       "file": "tests/e2e/specs/presentation.spec.ts",
       "title": "AT-52 presentation view excludes private notes on screen, in the page source and in every API answer",
       "outcome": "passed",
-      "duration_s": 2.38,
+      "duration_s": 2.241,
       "evidence": "sandbox",
       "acceptance": [
         52
@@ -1097,7 +1109,7 @@
       "file": "tests/e2e/specs/presentation.spec.ts",
       "title": "AT-52 presentation view with a session shows the panel and still no private notes",
       "outcome": "passed",
-      "duration_s": 2.338,
+      "duration_s": 2.157,
       "evidence": "sandbox",
       "acceptance": [
         52
@@ -1110,7 +1122,7 @@
       "file": "tests/e2e/specs/presentation.spec.ts",
       "title": "AT-52 the in-page preview of the presentation view leaves the notes out while they are on the same page",
       "outcome": "passed",
-      "duration_s": 2.583,
+      "duration_s": 1.879,
       "evidence": "sandbox",
       "acceptance": [
         52

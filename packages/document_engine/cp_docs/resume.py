@@ -15,7 +15,7 @@ from typing import Any, Literal
 from cp_contracts.taxonomy import SKILL_BY_KEY, TOPICS, find_skills
 from pydantic import BaseModel, Field
 
-from .claims import PFact, check_claim
+from .claims import ACHIEVEMENT_VERBS, PFact, check_claim, numbers_in
 from .extract import fmt_month
 
 Length = Literal["one_page", "two_page", "executive"]
@@ -444,6 +444,19 @@ def build_cover_letter(facts: list[PFact], jd: JDTerms, *, recipient_name: str |
         paragraphs=paragraphs,
         meta={"job_id": jd.job_id, "employer": jd.employer, "job_title": jd.title, "variant_key": variant.key},
     )
+
+
+def faithful_rewrite(old: str, new: str) -> bool:
+    """Whether a model's wording of one line says no more than the line it replaces. Stricter than
+    ``check_claim``, which it does not replace: that one compares with the evidence, this one with the draft."""
+    if not 0.6 * len(old) <= len(new) <= 1.25 * len(old) + 10 or numbers_in(new) != numbers_in(old):
+        return False
+    verbs = {v.lower() for p in (ACHIEVEMENT_VERBS, _VERB_INITIAL) for v in p.findall(new)}
+    said = {w.rstrip(".") for w in re.findall(r"[\w&+.-]+", old.lower())}
+    if any(not set(v.split()) <= said for v in verbs):  # "supported" must not become "led"
+        return False
+    names = re.findall(r"(?<=[^.!?:] )[A-Z][\w&+-]*", new)
+    return "[" not in new and all(n.lower() in said or n == "I" for n in names)
 
 
 def validate_letter(content: LetterContent, facts: list[PFact]) -> list[dict[str, Any]]:

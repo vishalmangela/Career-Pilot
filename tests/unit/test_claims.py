@@ -39,3 +39,28 @@ def test_award_in_a_resume_bullet_is_checked_against_the_linked_fact():
 ])
 def test_ordinary_sentences_are_not_treated_as_awards(text):
     assert check_personal_claims(text, FACTS).ok, honours_in(text)
+
+
+OLD = "Managed 24x7 cloud support for 40 customers on Azure, and supported the ITIL audit."
+
+
+@pytest.mark.parametrize(("new", "ok"), [
+    ("Managed round-the-clock Azure cloud support for 40 customers on a 24x7 basis and supported the ITIL audit.", True),
+    ("Managed 24x7 Azure cloud support for 40 customers, and led the ITIL audit.", False),  # a larger role
+    ("Managed 24x7 Azure cloud support for 45 customers, and supported the ITIL audit.", False),  # another number
+    ("Managed 24x7 Azure cloud support, and supported the ITIL audit.", False),  # a number lost
+    ("Managed 24x7 cloud support for 40 customers on Azure, and supported the Contoso audit.", False),  # a new name
+    ("Managed 24x7 cloud support for 40 customers on Azure, and supported the [confidential] audit.", False),
+    ("Managed 24x7 support, 40 customers.", False),
+    ("", False),
+])
+def test_a_reworded_line_may_say_no_more_than_its_draft(new, ok):
+    from cp_docs.resume import faithful_rewrite
+
+    assert faithful_rewrite(OLD, new) is ok
+
+
+def test_a_verb_hidden_inside_another_word_is_still_a_new_claim():
+    from cp_docs.resume import faithful_rewrite
+
+    assert not faithful_rewrite("Handled incidents for the storage team.", "Led incidents for the storage team.")

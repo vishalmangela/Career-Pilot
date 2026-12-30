@@ -481,3 +481,42 @@ async def test_06_pdf_and_docx_extraction_and_layout_are_compared(api, make_user
     evidence_note(fields=rep["fields_total"], text_similarity=rep["text_similarity"], pdf_pages=rep["pdf"]["page_count"],
                   docx_visual_render="not performed: the sandboxed office converter is not configured on this host (LibreOffice is not installed)",
                   uploaded_formats_agree=len(essentials(fa)))
+
+
+async def test_a_model_may_reword_a_resume_and_a_letter_but_adds_nothing(api, sandbox, monkeypatch):
+    from cp_api.domain import gateway
+
+    await h.onboard(api)
+    job = await h.import_jd(api)
+    plain = (await api.post("/studio/resumes", {"variant_key": "cloud_ops_head"}))["revision"]["content"]
+    plain_letter = (await api.post("/studio/letters", {"job_id": job["id"]}))["revision"]["content"]
+
+    # a public service that may not receive personal data is not asked at all
+    public = await h.add_provider(api, sandbox, "public")
+    r = await api.post("/studio/resumes", {"variant_key": "cloud_ops_head"})
+    assert r["revision"]["content"]["experience"] == plain["experience"] and await sandbox.llm_requests("public") == []
+
+    # approved for it, the simulator invents achievements: none of them is stored
+    await api.post(f"/providers/{public['id']}/destination", {"approved": True, "sensitive": True})
+    await sandbox.llm("public", behaviour="invent")
+    r = await api.post("/studio/resumes", {"variant_key": "cloud_ops_head"})
+    assert len(await sandbox.llm_requests("public")) >= 1
+    assert r["revision"]["content"]["experience"] == plain["experience"] and r["revision"]["export_status"] == "ok"
+
+    # one harmless rewording and one inflated line: the first is used, the second keeps its draft
+    async def model(ctx, agent_key, prompt_key, variables, **kw):
+        assert kw["sensitive"] is True
+        lines = variables["draft"].split("\n")
+        lines[0] = "- " + lines[0].rstrip(".") + ", as recorded."
+        lines[1] = lines[1].rstrip(".") + ", winning 97% praise from Contoso."
+        return gateway.ModelOutcome(used=True, text="\n".join(lines), provider="public", prompt_version=prompt_key)
+
+    monkeypatch.setattr(gateway, "model_call", model)
+    r = (await api.post("/studio/resumes", {"variant_key": "cloud_ops_head"}))["revision"]
+    before, after = ([c["text"] for c in [*x["highlights"], *[b for role in x["experience"] for b in role["bullets"]]]] for x in (plain, r["content"]))
+    assert after[0] == before[0].rstrip(".") + ", as recorded." and after[1:] == before[1:] and r["export_status"] == "ok"
+    letter = (await api.post("/studio/letters", {"job_id": job["id"]}))["revision"]["content"]
+    was, now = ([p["text"] for p in x["paragraphs"]] for x in (plain_letter, letter))
+    assert sum(a != b for a, b in zip(was, now, strict=True)) == 1 and "Contoso" not in str(now)
+    runs = await api.get("/agents/resume_writing/runs")
+    assert any((x.get("output_redacted") or {}).get("wording", {}).get("reworded") == 1 for x in runs), runs[:1]

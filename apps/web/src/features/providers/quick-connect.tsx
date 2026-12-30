@@ -94,13 +94,13 @@ export function QuickConnect() {
         <Checkbox
           className="sm:col-span-2"
           label={`Allow my career details and interview questions to be sent to ${s.company}`}
-          hint="Needed for AI-written interview answers, resumes and letters. Without it, those are written by the built-in rules."
+          hint="Needed for AI wording in interview answers, resumes, cover letters and the assistant. Without it, the built-in rules write them."
           checked={personal}
           onChange={(e) => setPersonal(e.target.checked)}
           data-testid="quick-personal"
         />
         <p className="text-sm text-ink-2 sm:col-span-2">
-          By connecting, you allow CareerPilot to send job texts{service === "openai" ? " and interview audio you agreed to capture" : ""} to {s.company}, which charges your account. The key is stored encrypted.
+          By connecting, you allow CareerPilot to use {s.company}, which charges your account{service === "openai" ? ", and to send it interview audio you agreed to capture" : ""}. The key is stored encrypted.
           {service === "openai" ? " The daily limit does not cover audio." : ""}
         </p>
         <Button type="submit" variant="primary" busy={connect.isPending} data-testid="quick-connect">
