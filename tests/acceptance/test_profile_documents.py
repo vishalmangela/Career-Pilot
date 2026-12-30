@@ -92,6 +92,31 @@ async def test_01_resume_facts_trace_to_their_source_pages(api, make_user, evide
     evidence_note(facts=counts, pages=2, checked="every fact's excerpt is on the page it cites")
 
 
+async def test_accepting_a_resume_fills_the_profile_in_one_step(api, make_user):
+    async def send(client: Any, **form: str) -> dict[str, Any]:
+        return await client.post("/profile/documents", expect=201, data={"kind": "resume", **form},
+                                 files={"file": ("aarav.pdf", synthetic.resume_pdf(), "application/pdf")})
+
+    out = await send(api, accept="true")
+    facts = await api.get("/profile/facts")
+    done = [f for f in facts if f["status"] == "verified"]
+    left = [f for f in facts if f["status"] != "verified"]
+    assert done and len(done) == out["accepted"]["verified"] and all(f["publishable"] for f in done)
+    # contradictions and expired credentials are never accepted wholesale
+    assert {f["status"] for f in left} <= {"conflicting", "expired"} and len(left) == out["accepted"]["waiting"]
+    prefs = await api.get("/profile/preferences")
+    assert prefs["target_roles"] and prefs["locations"]
+
+    # what the candidate already chose stays; without the statement nothing is verified
+    other = await make_user()
+    mine = await other.get("/profile/preferences")
+    await other.put("/profile/preferences", {**mine, "target_roles": ["My own choice"]})
+    first = await send(other)
+    assert "accepted" not in first and not [f for f in await other.get("/profile/facts") if f["status"] == "verified"]
+    assert (await send(other, accept="true"))["accepted"]["verified"] == len(done)
+    assert (await other.get("/profile/preferences"))["target_roles"] == ["My own choice"]
+
+
 @pytest.mark.acceptance(2)
 async def test_02_conflicting_employment_dates_are_flagged(api, evidence_note):
     resume = (await h.upload_resume(api))["document"]

@@ -19,6 +19,7 @@ export function DocumentsTab() {
   const [kind, setKind] = useState("resume");
   const [conf, setConf] = useState("restricted");
   const [extract, setExtract] = useState(true);
+  const [accept, setAccept] = useState(true);
   const [picked, setPicked] = useState<string | null>(null);
   const [result, setResult] = useState<Rec | null>(null);
   const download = useDownload();
@@ -31,6 +32,7 @@ export function DocumentsTab() {
       form.append("kind", kind);
       form.append("confidentiality", conf);
       form.append("extract", String(extract));
+      form.append("accept", String(accept && extract && kind === "resume"));
       return api.upload<Rec>("/profile/documents", form);
     },
     {
@@ -85,7 +87,7 @@ export function DocumentsTab() {
     <>
       <Panel className="mb-5">
         <h3>Add a document</h3>
-        <p className="mt-1 text-sm text-ink-2">PDF, Word or text. The file is scanned, then read for facts. Whatever is found waits for your verification and is never used before that.</p>
+        <p className="mt-1 text-sm text-ink-2">PDF, Word or text. The file is scanned, then read for facts. With your own resume, one upload fills your profile and empty preferences. Other documents wait for your verification.</p>
         <form
           className="mt-4 grid items-end gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
           onSubmit={(e) => {
@@ -120,11 +122,24 @@ export function DocumentsTab() {
             Upload
           </Button>
           <Checkbox label="Read facts from it now" checked={extract} onChange={(e) => setExtract(e.target.checked)} className="md:col-span-4" />
+          {kind === "resume" && extract ? (
+            <Checkbox
+              label="This is my resume and it is correct. Fill my profile from it and allow it in my documents."
+              checked={accept}
+              onChange={(e) => setAccept(e.target.checked)}
+              className="md:col-span-4"
+              data-testid="doc-accept"
+            />
+          ) : null}
         </form>
         {result ? (
           <Notice tone="terrain" className="mt-4" title="Stored">
             {(() => {
               const x = (result.extraction ?? result) as Rec;
+              const a = result.accepted as Rec | undefined;
+              if (a) {
+                return `Your profile is filled: ${a.verified} fact${a.verified === 1 ? "" : "s"} added and ready to use.${(a.preferences_filled as string[]).length ? ` Preferences filled: ${(a.preferences_filled as string[]).map(humanize).join(", ")}.` : ""}${a.waiting ? ` ${a.waiting} contradict each other or have expired and need your decision on the Facts tab.` : ""} You can correct anything on the Facts tab.`;
+              }
               const n = x.facts_created ?? (Array.isArray(x.created) ? x.created.length : undefined);
               return n !== undefined ? `${n} new fact${n === 1 ? "" : "s"} found. They wait for your verification on the Facts tab.${x.open_conflicts ? ` ${x.open_conflicts} open contradiction${x.open_conflicts === 1 ? "" : "s"} to resolve.` : ""}` : "Open the Facts tab to review what was found.";
             })()}

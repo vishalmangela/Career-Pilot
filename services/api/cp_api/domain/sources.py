@@ -16,6 +16,7 @@ for submission, and says ``live`` only after a successful run against the real s
 
 from __future__ import annotations
 
+import re
 import uuid
 from datetime import datetime, timedelta
 from typing import Any
@@ -34,6 +35,19 @@ from . import jobs
 
 SYNC_EVERY = timedelta(hours=4)  # the specification's default discovery interval
 MAX_SOURCES = 50
+
+# Employers whose public boards listed openings in India when they were read on 2026-12-30.
+# shortcut: a fixed list for one country, extend it (or key it by country) when candidates elsewhere need it
+STARTER_BOARDS: dict[str, dict[str, str]] = {
+    "greenhouse": {"okta": "Okta", "mongodb": "MongoDB", "zscaler": "Zscaler", "purestorage": "Pure Storage",
+                   "databricks": "Databricks", "sigmoid": "Sigmoid", "rubrik": "Rubrik", "inmobi": "InMobi",
+                   "highradius": "HighRadius", "nice": "NICE", "netskope": "Netskope", "twilio": "Twilio",
+                   "sumologic": "Sumo Logic", "druva": "Druva", "elastic": "Elastic", "commvault": "Commvault",
+                   "gitlab": "GitLab"},
+    "lever": {"paytm": "Paytm", "meesho": "Meesho", "hevodata": "Hevo Data", "zeta": "Zeta", "saviynt": "Saviynt",
+              "jumpcloud": "JumpCloud", "coupa": "Coupa"},
+}
+STARTER_PLACES = ["India", "Mumbai", "Pune", "Bengaluru", "Bangalore", "Hyderabad", "Gurgaon", "Gurugram", "Noida", "Chennai", "Delhi"]
 
 
 class SourceIn(BaseModel):
@@ -60,7 +74,15 @@ def _clean_config(kind: str, config: dict[str, Any]) -> dict[str, Any]:
     except FeedError as e:
         raise Unprocessable(str(e), code="bad_source_config") from e
     employer = str(config.get("employer") or "").strip()[:200]
-    return {**clean, **({"employer": employer} if employer else {})}
+    places = config.get("places") or []
+    if not isinstance(places, list) or len(places) > 40 or not all(isinstance(p, str) and 0 < len(p.strip()) <= 80 for p in places):
+        raise Unprocessable("places must be a list of at most 40 place names", code="bad_source_config")
+    return {**clean, **({"employer": employer} if employer else {}), **({"places": [p.strip() for p in places]} if places else {})}
+
+
+def _in_places(location: str | None, places: list[str]) -> bool:
+    """Whole words only: "India" does not match "Indiana"."""
+    return any(re.search(rf"\b{re.escape(p)}\b", location or "", re.I) for p in places)
 
 
 def source_view(src: m.JobSource) -> dict[str, Any]:
@@ -153,6 +175,28 @@ async def create_source(ctx: Ctx, body: SourceIn) -> dict[str, Any]:
     return source_view(src)
 
 
+async def connect_starters(ctx: Ctx) -> dict[str, int]:
+    """Connect the known employers' public boards in one step. The scheduler reads them; nothing is fetched here."""
+    ctx.require(Role.MEMBER)
+    if feed_mode() == "disabled":
+        raise PolicyBlocked("reading job feeds is disabled on this installation", code="job_feeds_disabled")
+    out = {"connected": 0, "already": 0}
+    for kind, boards in STARTER_BOARDS.items():
+        name_field = "board_token" if kind == "greenhouse" else "site"
+        have = {r.config.get(name_field) for r in (await ctx.db.execute(scoped(ctx, m.JobSource).where(m.JobSource.source_key == kind))).scalars()}
+        for token, employer in boards.items():
+            if token in have:
+                out["already"] += 1
+                continue
+            try:
+                await create_source(ctx, SourceIn(source_key=kind, label=employer, config={
+                    name_field: token, "employer": employer, "places": STARTER_PLACES}))
+                out["connected"] += 1
+            except Conflict:  # the same name is already in use, or the limit of sources is reached
+                out["already"] += 1
+    return out
+
+
 async def update_source(ctx: Ctx, source_id: uuid.UUID, body: SourcePatch) -> dict[str, Any]:
     ctx.require(Role.MEMBER)
     src = await owned(ctx, m.JobSource, source_id, lock=True, what="job source")
@@ -238,6 +282,8 @@ async def sync_source(ctx: Ctx, source_id: uuid.UUID, *, now: datetime | None = 
         raise Unavailable(f"could not read {cap.label}: {e}", code=f"feed_{e.reason}") from e
     employer = src.config.get("employer") or (src.label if src.label != cap.label else None)
     items = [i if i.employer else i.model_copy(update={"employer": employer}) for i in res.items]
+    if src.config.get("places"):
+        items = [i for i in items if _in_places(i.location, src.config["places"])]
     imported = await jobs.import_jobs(ctx, [RawJob(**i.model_dump()) for i in items], now=now) if items else {
         "created": 0, "updated": 0, "duplicates": 0, "revised": 0, "unchanged": 0, "items": []}
     gone = sorted(set(known) - set(res.markers)) if res.complete else []

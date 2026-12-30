@@ -76,3 +76,8 @@
 - First attempt at the native build: the panel builds and 13 crates compile, then linking fails - the MSVC build tools and the Windows SDK are not installed (B-01, now with the exact errors). The Rust sources pass cargo fmt --check, so they parse; they are still not type-checked.
 - Found by running the workflow's own lint command (ruff check . over the whole repository): the import order in database/migrations/env.py would have failed the CI lint step. The locally recorded command covered only some folders. Fixed, and a test now runs the workflow's command.
 
+## 2026-12-30 - Less typing: the resume fills the profile, employers connect in one step
+
+- Uploading a resume can confirm it in the same step: its facts are verified and approved for use, and empty target roles, locations and industries are filled from it. Conflicting and expired facts still wait for the candidate; an API token cannot confirm.
+- Twenty-four employers with public Greenhouse or Lever boards can be connected with one button, or by the first confirmed resume where feeds are live. Only their postings in India are imported; the scheduler reads them every four hours.
+

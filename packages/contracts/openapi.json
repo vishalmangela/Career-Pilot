@@ -291,6 +291,11 @@
    },
    "Body_upload_api_profile_documents_post": {
     "properties": {
+     "accept": {
+      "default": false,
+      "title": "Accept",
+      "type": "boolean"
+     },
      "confidentiality": {
       "default": "restricted",
       "title": "Confidentiality",
@@ -9408,6 +9413,32 @@
      }
     },
     "summary": "Create",
+    "tags": [
+     "job sources"
+    ]
+   }
+  },
+  "/api/job-sources/connect-starters": {
+   "post": {
+    "description": "Connect a list of employers' public boards at once; the scheduler then reads them.",
+    "operationId": "connect_starters_api_job_sources_connect_starters_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "integer"
+         },
+         "title": "Response Connect Starters Api Job Sources Connect Starters Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Connect Starters",
     "tags": [
      "job sources"
     ]

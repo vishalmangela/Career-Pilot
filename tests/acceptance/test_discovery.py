@@ -126,6 +126,21 @@ async def test_10_dedupe_alerts_and_cross_postings(api, sandbox, evidence_note):
                   "similar text"], alert_input="mock", feed="sandbox")
 
 
+async def test_starter_employers_connect_in_one_step_and_only_their_local_jobs_arrive(api, sandbox, monkeypatch):
+    from cp_api.domain import sources
+
+    monkeypatch.setattr(sources, "STARTER_BOARDS", {"greenhouse": {"harbourline": "Harbourline Technologies"}, "lever": {"corvane": "Corvane Digital"}})
+    await board(sandbox, "greenhouse", "harbourline", [
+        posting(7101, "VP Cloud", "Mumbai, India", "Harbourline Technologies"),
+        posting(7102, "Director Cloud", "Indianapolis, Indiana", "Harbourline Technologies")])
+    assert await api.post("/job-sources/connect-starters") == {"connected": 2, "already": 0}
+    assert await api.post("/job-sources/connect-starters") == {"connected": 0, "already": 2}
+    src = next(s for s in await api.get("/job-sources") if s["source_key"] == "greenhouse")
+    sync = await api.post(f"/job-sources/{src['id']}/sync")
+    assert (sync["listed"], sync["created"]) == (2, 1), sync
+    assert [j["title"] for j in await all_jobs(api)] == ["VP Cloud"]
+
+
 async def test_feed_sync_is_incremental_paged_and_expires_removed_postings(api, sandbox, make_user, evidence_note, monkeypatch):
     await h.onboard(api)
     monkeypatch.setattr(feeds.LeverFeed, "page", 2)            # small pages so paging is exercised with few postings

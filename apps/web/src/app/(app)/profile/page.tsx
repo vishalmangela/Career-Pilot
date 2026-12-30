@@ -40,12 +40,17 @@ export default function ProfilePage() {
           className="mb-6"
           title="Start with your own documents"
           action={
+            <>
+            <Button variant="primary" onClick={() => setTab("documents")} data-testid="onboarding-upload">
+              Upload my resume
+            </Button>
             <Button onClick={() => draft.mutate()} busy={draft.isPending} data-testid="onboarding-draft">
               Create the optional starting draft
             </Button>
+            </>
           }
         >
-          Upload your resume under Documents and verify what is read from it. If this installation provides a starting draft, you can create it instead: every item arrives unverified, you can edit or reject each one, and nothing from it is used until you verify it.
+          Upload your resume under Documents and your profile is filled from it. If this installation provides a starting draft, you can create it instead: every item arrives unverified, you can edit or reject each one, and nothing from it is used until you verify it.
         </Notice>
       ) : null}
 

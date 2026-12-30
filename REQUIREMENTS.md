@@ -7,8 +7,8 @@
 | PENDING | 0 | 0 |
 | IN_PROGRESS | 1 | 0 |
 | IMPLEMENTED | 5 | 1 |
-| TESTED | 79 | 52 |
-| VERIFIED | 4 | 2 |
+| TESTED | 80 | 52 |
+| VERIFIED | 3 | 2 |
 | FAILED | 0 | 0 |
 | BLOCKED | 1 | 0 |
 
@@ -57,7 +57,7 @@
 
 | ID | Requirement | Owner module | Code | Depends on | Tests | Evidence | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
-| R-4.1 | Optional editable onboarding draft that requires verification before publication; target roles and locations | Profile and evidence | services/api/cp_api/domain/profile.py, services/api/cp_api/routers/profile.py | - | AT-25 | sandbox | VERIFIED | The draft creates unverified facts only. Automated tests use a synthetic candidate, never the draft. |
+| R-4.1 | Optional editable onboarding draft that requires verification before publication; target roles and locations | Profile and evidence | services/api/cp_api/domain/profile.py, services/api/cp_api/routers/profile.py | - | AT-25 | local, sandbox | TESTED | The draft creates unverified facts only. Automated tests use a synthetic candidate, never the draft. A candidate may confirm a whole resume while uploading it; conflicting and expired facts still wait for them. |
 | R-4.2 | Candidate-editable topics; import of resumes, letters, certificates and other evidence from PDF, DOCX, TXT, CSV and approved images | Profile and evidence | packages/document_engine/cp_docs/extract.py, packages/document_engine/cp_docs/parse.py | - | AT-01 | local | TESTED | Image and scanned-page text is read by Tesseract in the installed stack (tested there with synthetic images). On a host without Tesseract the image is stored with a warning and no text (D-41). |
 | R-4.3 | Facts carry ID, source, page, excerpt, confidence, date, confidentiality and approval; statuses unverified, verified, conflicting, expired, rejected | Profile and evidence | services/api/cp_api/domain/profile.py | - | AT-01, AT-02 | local | TESTED | - |
 | R-4.4 | Flag conflicting dates, overlaps, expired credentials and inconsistent metrics | Profile and evidence | services/api/cp_api/domain/profile.py | - | AT-02 | local | TESTED | - |

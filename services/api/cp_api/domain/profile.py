@@ -403,6 +403,27 @@ async def verify_facts(ctx: Ctx, fact_ids: list[uuid.UUID], *, disclosure_approv
     return {"verified": done, "skipped": skipped}
 
 
+async def accept_document(ctx: Ctx, doc_id: uuid.UUID) -> dict[str, Any]:
+    """The candidate vouches for a whole document: verify what was read from it and fill empty preferences.
+
+    Contradicting and expired facts still wait for a decision; preferences already set are never changed."""
+    _candidate_only(ctx, "accept a document as correct")
+    facts = await list_facts(ctx, document_id=doc_id, limit=2000)
+    result = await verify_facts(ctx, [f.id for f in facts if f.status == FactStatus.UNVERIFIED], disclosure_approved=True)
+    verified = [f for f in facts if f.status == FactStatus.VERIFIED]
+    found = {
+        "target_roles": [f.value.get("title") for f in verified if f.fact_type == "employment" and f.is_current],
+        "locations": [f.value["city"].title() for f in verified if f.fact_type == "contact" and f.value.get("city")],
+        "industries": [f.value.get("industry_key") for f in verified if f.fact_type == "industry"],
+    }
+    prefs = (await get_prefs(ctx)).model_dump()
+    filled = {k: list(dict.fromkeys(x for x in v if x)) for k, v in found.items() if not prefs[k] and any(v)}
+    if filled:
+        await put_prefs(ctx, Prefs(**{**prefs, **filled}))
+    waiting = sum(f.status in (FactStatus.CONFLICTING, FactStatus.EXPIRED) for f in facts)
+    return {"verified": len(result["verified"]), "waiting": waiting, "preferences_filled": sorted(filled)}
+
+
 async def set_fact_status(ctx: Ctx, fact_id: uuid.UUID, action: Literal["reject", "restore", "approve_disclosure",
                                                                          "revoke_disclosure"]) -> m.CareerFact:
     _candidate_only(ctx, "change fact status")

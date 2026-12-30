@@ -14,7 +14,8 @@ from .. import models as m
 from ..config import get_settings
 from ..core import Ctx, scoped
 from ..deps import get_ctx, rate_limit, row, rows
-from ..domain import profile
+from ..domain import profile, sources
+from ..errors import Forbidden
 
 router = APIRouter(prefix="/profile", tags=["profile"])
 
@@ -61,15 +62,21 @@ async def onboarding_draft(ctx: Ctx = Depends(get_ctx)) -> dict[str, Any]:
 
 @router.post("/documents", status_code=201)
 async def upload(file: UploadFile = File(...), kind: str = Form("resume"), confidentiality: str = Form("restricted"),
-                 extract: bool = Form(True), ctx: Ctx = Depends(get_ctx)) -> dict[str, Any]:
+                 extract: bool = Form(True), accept: bool = Form(False), ctx: Ctx = Depends(get_ctx)) -> dict[str, Any]:
     s = get_settings()
     await rate_limit(f"upload:{ctx.user_id}", s.upload_rate_per_hour, 3600)
+    if accept and not ctx.human:
+        raise Forbidden("only the candidate can accept a document as correct")
     data = await file.read(s.max_upload_mb * 1024 * 1024 + 1)
     doc = await profile.upload_document(ctx, filename=file.filename or "upload", data=data, kind=kind,
                                         confidentiality=confidentiality)
     out: dict[str, Any] = {"document": row(doc)}
     if extract:
         out["extraction"] = await profile.extract_document(ctx, doc.id)
+        if accept:
+            out["accepted"] = await profile.accept_document(ctx, doc.id)
+            if sources.feed_mode() == "live" and not await sources.list_sources(ctx):
+                out["job_sources"] = await sources.connect_starters(ctx)
     return out
 
 

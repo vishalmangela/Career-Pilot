@@ -124,6 +124,7 @@ function Sources() {
   const configured = useGet<Rec[]>("/job-sources");
   const [category, setCategory] = useState("");
   const [adding, setAdding] = useState<Rec | null>(null);
+  const connect = useAct(() => api.post<Rec>("/job-sources/connect-starters"), { success: (r) => (r.connected ? `${r.connected} employers connected. Their jobs in India arrive within the next hour and are refreshed every 4 hours.` : "All of these employers are already connected.") });
   return (
     <>
       <Section
@@ -131,6 +132,9 @@ function Sources() {
         className="mt-0"
         lead="Only sources with a documented public feed or an API you are authorised to use can be listed automatically. Everything else arrives through your own alert e-mails, links, pasted text and files."
       >
+        <Button className="mb-3" variant="primary" onClick={() => connect.mutate()} busy={connect.isPending} disabled={!matrix.data || matrix.data.mode === "disabled"} data-testid="connect-starters">
+          Connect employers automatically
+        </Button>
         <QueryState query={configured} what="Your sources" empty={<EmptyState title="No source connected">Choose a source with a public feed in the table below, or import postings under <Link href="/jobs">Discovery</Link>.</EmptyState>}>
           {(rows) => (
             <ul className="flex flex-col gap-2" data-testid="sources-list">

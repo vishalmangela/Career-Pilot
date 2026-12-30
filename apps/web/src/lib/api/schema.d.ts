@@ -1584,6 +1584,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/job-sources/connect-starters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Connect Starters
+         * @description Connect a list of employers' public boards at once; the scheduler then reads them.
+         */
+        post: operations["connect_starters_api_job_sources_connect_starters_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/job-sources/matrix": {
         parameters: {
             query?: never;
@@ -3610,6 +3630,11 @@ export interface components {
         };
         /** Body_upload_api_profile_documents_post */
         Body_upload_api_profile_documents_post: {
+            /**
+             * Accept
+             * @default false
+             */
+            accept: boolean;
             /**
              * Confidentiality
              * @default restricted
@@ -8358,6 +8383,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    connect_starters_api_job_sources_connect_starters_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
                 };
             };
         };

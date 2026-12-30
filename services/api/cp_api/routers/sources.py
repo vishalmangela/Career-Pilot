@@ -31,6 +31,12 @@ async def create(body: sources.SourceIn, ctx: Ctx = Depends(get_ctx)) -> dict[st
     return await sources.create_source(ctx, body)
 
 
+@router.post("/job-sources/connect-starters")
+async def connect_starters(ctx: Ctx = Depends(get_ctx)) -> dict[str, int]:
+    """Connect a list of employers' public boards at once; the scheduler then reads them."""
+    return await sources.connect_starters(ctx)
+
+
 @router.patch("/job-sources/{source_id}")
 async def update(source_id: uuid.UUID, body: sources.SourcePatch, ctx: Ctx = Depends(get_ctx)) -> dict[str, Any]:
     return await sources.update_source(ctx, source_id, body)

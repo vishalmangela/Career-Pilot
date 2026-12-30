@@ -311,7 +311,8 @@ requirements:
     tests: [25]
     status: IMPLEMENTED
     evidence: local
-    notes: "The draft creates unverified facts only. Automated tests use a synthetic candidate, never the draft."
+    nodes: ["tests/acceptance/test_profile_documents.py::test_accepting_a_resume_fills_the_profile_in_one_step"]
+    notes: "The draft creates unverified facts only. Automated tests use a synthetic candidate, never the draft. A candidate may confirm a whole resume while uploading it; conflicting and expired facts still wait for them."
   - id: R-4.2
     section: 4
     title: "Candidate-editable topics; import of resumes, letters, certificates and other evidence from PDF, DOCX, TXT, CSV and approved images"
@@ -367,6 +368,7 @@ requirements:
       - "tests/contract/test_job_feeds.py::test_lever_pages_with_skip_and_limit_and_selects_the_region"
       - "tests/contract/test_job_feeds.py::test_smartrecruiters_lists_with_limit_offset_then_reads_each_posting"
       - "tests/contract/test_job_feeds.py::test_adapters_fail_closed"
+      - "tests/acceptance/test_discovery.py::test_starter_employers_connect_in_one_step_and_only_their_local_jobs_arrive"
     status: IMPLEMENTED
     evidence: mock
     notes: "Public feed adapters (Greenhouse, Lever, SmartRecruiters) follow the published endpoints and are contract-tested against recorded shapes; CP_JOB_FEEDS keeps them off by default."
@@ -1081,3 +1083,8 @@ changelog:
       - "The companion's Rust crates are locked: Cargo.lock written by cargo (463 packages, crates.io only, each with a checksum). The installer workflow always builds with --locked and checks the formatting of the Rust sources; one test compares the lockfile with Cargo.toml, another lets cargo confirm it offline where cargo is available."
       - "First attempt at the native build: the panel builds and 13 crates compile, then linking fails - the MSVC build tools and the Windows SDK are not installed (B-01, now with the exact errors). The Rust sources pass cargo fmt --check, so they parse; they are still not type-checked."
       - "Found by running the workflow's own lint command (ruff check . over the whole repository): the import order in database/migrations/env.py would have failed the CI lint step. The locally recorded command covered only some folders. Fixed, and a test now runs the workflow's command."
+  - date: 2026-12-30
+    title: "Less typing: the resume fills the profile, employers connect in one step"
+    changes:
+      - "Uploading a resume can confirm it in the same step: its facts are verified and approved for use, and empty target roles, locations and industries are filled from it. Conflicting and expired facts still wait for the candidate; an API token cannot confirm."
+      - "Twenty-four employers with public Greenhouse or Lever boards can be connected with one button, or by the first confirmed resume where feeds are live. Only their postings in India are imported; the scheduler reads them every four hours."

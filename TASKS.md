@@ -7,8 +7,8 @@
 | PENDING | 0 | 0 |
 | IN_PROGRESS | 1 | 0 |
 | IMPLEMENTED | 5 | 1 |
-| TESTED | 79 | 52 |
-| VERIFIED | 4 | 2 |
+| TESTED | 80 | 52 |
+| VERIFIED | 3 | 2 |
 | FAILED | 0 | 0 |
 | BLOCKED | 1 | 0 |
 
@@ -35,7 +35,7 @@
 | R-10.2 | Report of exact commands, results, skipped cases, evidence paths, connector capabilities, credential dependencies, limitations, release risks and the next unblocked task | - |
 | AT-53 | Test all desktop controls and shortcuts on a supported Windows host | - |
 
-## Tested (passing; not in the latest full regression run) (131)
+## Tested (passing; not in the latest full regression run) (132)
 
 | ID | Item | Next step |
 |---|---|---|
@@ -62,6 +62,7 @@
 | R-3.8 | Redaction, prompt versions, model comparison, usage reporting, quota reservations, timeouts, backoff, circuit breakers and cancellation | - |
 | R-3.9 | 30 responsibilities registered as independently configurable capabilities (ID, typed I/O, permitted tools, provider selection, budget, timeout, retries, enable switch, redacted run history) | - |
 | R-3.10 | Deterministic authorization, scoring and state changes; no chains of 30 model calls; agents cannot grant permissions or approve their own external actions | - |
+| R-4.1 | Optional editable onboarding draft that requires verification before publication; target roles and locations | - |
 | R-4.2 | Candidate-editable topics; import of resumes, letters, certificates and other evidence from PDF, DOCX, TXT, CSV and approved images | - |
 | R-4.3 | Facts carry ID, source, page, excerpt, confidence, date, confidentiality and approval; statuses unverified, verified, conflicting, expired, rejected | - |
 | R-4.4 | Flag conflicting dates, overlaps, expired credentials and inconsistent metrics | - |
@@ -171,12 +172,11 @@
 | AT-54 | Recover network interruption without stale answers | - |
 | AT-55 | Run the complete flow with the same application ID and document revisions throughout | - |
 
-## Verified in the latest full regression run (6)
+## Verified in the latest full regression run (5)
 
 | ID | Item | Next step |
 |---|---|---|
 | R-2.2 | apps/web: Next.js, TypeScript, Tailwind, shadcn/ui, TanStack Query, React Hook Form, Zod, Recharts, React Flow | - |
-| R-4.1 | Optional editable onboarding draft that requires verification before publication; target roles and locations | - |
 | R-8.1 | Responsive, keyboard-accessible light and dark layouts; searchable tables, filters, loading, empty, failure and recovery states; the full navigation | - |
 | R-8.2 | Live agent activity, decisions with evidence, pending approvals, risks, upcoming interviews; Kanban and table tracking with timelines | - |
 | AT-25 | Exercise every major page in a real browser | - |
