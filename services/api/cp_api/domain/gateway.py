@@ -503,11 +503,20 @@ def _masker(terms: list[str] | None):  # type: ignore[no-untyped-def]
     plain = {t.strip() for t in (terms or []) if t and len(t.strip()) >= 3}
     # structured records are sent as JSON, where quotes and accented letters are written differently
     forms = plain | {json.dumps(t, ensure_ascii=a)[1:-1] for t in plain for a in (True, False)}
-    pat = re.compile("|".join(re.escape(t) for t in sorted(forms, key=len, reverse=True)), re.IGNORECASE) if forms else None
+    # a lookahead finds every start, so terms that overlap each other are all found
+    pats = [re.compile(f"(?=({re.escape(t)}))", re.IGNORECASE) for t in forms]
 
     def mask(text: str) -> str:
         out = redact_text(text, pii=True, limit=None)
-        return pat.sub("[confidential]", out) if pat else out
+        spans: list[list[int]] = []
+        for start, end in sorted(hit.span(1) for pat in pats for hit in pat.finditer(out)):
+            if spans and start < spans[-1][1]:
+                spans[-1][1] = max(spans[-1][1], end)
+            else:
+                spans.append([start, end])
+        for start, end in reversed(spans):
+            out = out[:start] + "[confidential]" + out[end:]
+        return out
 
     return mask
 

@@ -437,3 +437,11 @@ def test_a_confidential_term_is_masked_in_text_and_inside_json(term):
     mask = _masker([term])
     for sent in (f"Worked for {term}.", f"Worked for {term.upper()}.", json.dumps({"c": term}), json.dumps({"c": term}, ensure_ascii=False)):
         assert mask(sent).count("[confidential]") == 1, sent
+
+
+def test_overlapping_confidential_terms_leave_nothing_behind():
+    from cp_api.domain.gateway import _masker
+
+    mask = _masker(["North Bank", "Bank Holdings of Zurich", "Zurich"])
+    assert mask("For North Bank Holdings of Zurich, then Zurich.") == "For [confidential], then [confidential]."
+    assert _masker(None)("Nothing to hide.") == "Nothing to hide."
