@@ -1,0 +1,2 @@
+# Trivy settings, read from the directory it runs in (.github/workflows/security.yml).
+ignorefile: .trivyignore.yaml

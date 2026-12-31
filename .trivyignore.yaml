@@ -1,0 +1,8 @@
+# Accepted findings. Each one names the only file it applies to and why it is not a defect.
+misconfigurations:
+  - id: DS-0002
+    paths: [infrastructure/docker/Dockerfile.ops]
+    statement: One-shot backup/restore tool that must restore file ownership. It listens on no port and compose.prod.yml drops all but four capabilities.
+  - id: KSV-0109
+    paths: [infrastructure/kubernetes/configmap.yaml]
+    statement: CP_SECRET_ENV_SHARED is an on/off setting. Only its name looks like a secret.

@@ -93,6 +93,7 @@ spec:
               memory: 1536Mi
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
           volumeMounts:
@@ -100,10 +101,14 @@ spec:
               mountPath: /var/lib/postgresql/data
             - name: run
               mountPath: /var/run/postgresql
+            - name: tmp
+              mountPath: /tmp
             - name: shm
               mountPath: /dev/shm
       volumes:
         - name: run
+          emptyDir: {}
+        - name: tmp
           emptyDir: {}
         - name: shm
           emptyDir:

@@ -352,3 +352,16 @@ async def test_a_created_record_is_committed_before_the_response_leaves(app):
              "client": ("127.0.0.77", 50000), "server": ("testserver", 80), "state": {}}
     await app(scope, receive, send)
     assert seen == {"status": 201, "visible": 1}
+
+
+async def test_signed_out_pages_learn_whether_registration_is_open(make_user, monkeypatch):
+    """A production installation refuses registration, yet its sign-in page offered it. What the page is told and
+    what the API enforces come from the same setting."""
+    from cp_api.config import get_settings
+
+    api = await make_user()
+    assert await api.get("/auth/registration") == {"open": True}
+    monkeypatch.setattr(get_settings(), "allow_registration", False)
+    assert await api.get("/auth/registration") == {"open": False}
+    await api.post("/auth/register", {"email": "closed@example.com", "password": "Synthetic-closed-7q-phrase", "full_name": "Closed"},
+                   expect=403)

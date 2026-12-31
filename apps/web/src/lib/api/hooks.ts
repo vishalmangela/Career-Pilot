@@ -88,6 +88,16 @@ export type Me = {
   environment: { external_actions: string; env: string };
 };
 
+/** Whether this installation lets visitors create an account. Unknown (undefined data) until the API answered. */
+export function useRegistration() {
+  return useQuery<{ open: boolean }, ApiError>({
+    queryKey: ["/auth/registration"],
+    queryFn: ({ signal }) => api.get<{ open: boolean }>("/auth/registration", { signal }),
+    staleTime: 60_000,
+    retry: false,
+  });
+}
+
 /** The signed-in user. Also hands the CSRF token to the client. */
 export function useMe(enabled = true) {
   return useQuery<Me, ApiError>({

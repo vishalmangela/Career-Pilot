@@ -173,7 +173,7 @@ def test_only_the_sign_in_routes_and_probes_answer_without_a_session():
     assert len(routes) > 200  # the walk really reached the API's routers
     open_routes = {(m, p + r.path) for p, r in routes for m in r.methods if get_ctx not in calls(r.dependant, set())}
     assert open_routes == {
-        ("POST", "/api/auth/register"), ("POST", "/api/auth/login"), ("POST", "/api/auth/logout"),
+        ("GET", "/api/auth/registration"), ("POST", "/api/auth/register"), ("POST", "/api/auth/login"), ("POST", "/api/auth/logout"),
         ("GET", "/api/auth/sso/providers"), ("GET", "/api/auth/sso/{provider}/start"), ("GET", "/api/auth/sso/{provider}/callback"),
         ("POST", "/api/auth/sso/complete"),
         ("GET", "/api/events"),  # reads the session itself: a stream cannot use the request-scoped database session
@@ -445,3 +445,18 @@ def test_overlapping_confidential_terms_leave_nothing_behind():
     mask = _masker(["North Bank", "Bank Holdings of Zurich", "Zurich"])
     assert mask("For North Bank Holdings of Zurich, then Zurich.") == "For [confidential], then [confidential]."
     assert _masker(None)("Nothing to hide.") == "Nothing to hide."
+
+
+def test_shell_scripts_are_executable_in_the_repository():
+    """The README and the Makefile call scripts/*.sh directly, and upgrade.sh calls backup.sh. Committed from
+    Windows without the executable bit, each of them ended with "Permission denied" on Linux."""
+    import pathlib
+    import subprocess
+
+    root = pathlib.Path(__file__).resolve().parents[2]
+    done = subprocess.run(["git", "ls-files", "-s", "--", "scripts/*.sh"], cwd=root, capture_output=True, text=True, check=False)  # noqa: S607
+    if done.returncode != 0 or not done.stdout.strip():
+        pytest.skip("not a git checkout")
+    entries = [line.split(None, 3) for line in done.stdout.splitlines()]
+    sourced = {"scripts/_common.sh"}  # read by the others, never run
+    assert [e[3] for e in entries if e[0] != "100755" and e[3] not in sourced] == []
